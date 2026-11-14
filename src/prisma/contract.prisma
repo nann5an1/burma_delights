@@ -3,8 +3,10 @@
 
 model USERDETAILS {
   sUB       String(storage: varchar) @id(map: "USERDETAILS_pkey") @map("SUB")
-  cREATEDAT DateTime(precision: 6)   @default(now()) @map("CREATED_AT")
+  cREATEDAT TimestamptzJsDate(6)    @default(now()) @map("CREATED_AT")
   lASTLOGIN DateTime(precision: 6)?  @map("LAST_LOGIN")
+  sTATUS    Boolean                  @default(false) @map("STATUS")
+  eMAIL     String?                  @map("EMAIL")
 
   @@rls
 }

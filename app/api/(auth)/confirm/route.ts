@@ -1,11 +1,12 @@
 // app/api/auth/signup/route.ts
 // POST /api/auth/signup -> creates the Cognito account; Cognito emails a 6-digit code.
 
-import { ConfirmSignUpCommand, SignUpCommand } from "@aws-sdk/client-cognito-identity-provider";
+import { ConfirmSignUpCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { z } from "zod";
 import { cognito, generateHash } from "@/lib/cognito";
 import { env } from "@/lib/env";
 import { NO_STORE, cognitoErrorResponse, forbidden, invalid, isSameOrigin, readJson } from "@/lib/http";
+import { updateAccount } from "../../(profile)/account";
 
 // Request:  { email: string, password: string }
 // Success:  200 { ok: true, next: "confirm" }
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
     SecretHash: generateHash(email)
     }));
     
-    
+    await updateAccount(email);
     //success and to confirm the account creation
     return Response.json({ ok: true }, { headers: NO_STORE });
   } catch (e) {

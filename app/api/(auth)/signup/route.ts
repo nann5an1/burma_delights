@@ -6,6 +6,7 @@ import { z } from "zod";
 import { cognito, generateHash } from "@/lib/cognito";
 import { env } from "@/lib/env";
 import { cognitoErrorResponse, forbidden, invalid, isSameOrigin, readJson } from "@/lib/http";
+import { createAccount } from "../../(profile)/account";
 
 // Request:  { email: string, password: string }
 // Success:  200 { ok: true, next: "confirm" }
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
     if(!parsed.success) return invalid();
         
         const { email, password } = parsed?.data;
-        await cognito().send(new SignUpCommand({
+        const result = await cognito().send(new SignUpCommand({
         ClientId: env.clientId,                         
         Username: email,                         
         Password: password,
@@ -35,6 +36,10 @@ export async function POST(req: Request) {
         SecretHash: generateHash(email)
       }));
     
+       if (!result.UserSub) {
+         throw new Error("Cognito signup response did not include a user ID");
+       }
+       await createAccount(result.UserSub, email);
     //success and to confirm the account creation
     return Response.json({ ok: true, next: "confirm" })
   } catch (e) {
