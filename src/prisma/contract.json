@@ -4,6 +4,26 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "DISHES": {
+      "model": "DISHES",
+      "namespace": "public"
+    },
+    "DISHINGREDIENTS": {
+      "model": "DISHINGREDIENTS",
+      "namespace": "public"
+    },
+    "INGREDIENTS": {
+      "model": "INGREDIENTS",
+      "namespace": "public"
+    },
+    "MEDALS": {
+      "model": "MEDALS",
+      "namespace": "public"
+    },
+    "PLAYERS": {
+      "model": "PLAYERS",
+      "namespace": "public"
+    },
     "USERDETAILS": {
       "model": "USERDETAILS",
       "namespace": "public"
@@ -13,6 +33,525 @@
     "namespaces": {
       "public": {
         "models": {
+          "DISHES": {
+            "fields": {
+              "cREATEDAT": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "dISHESID": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "fESTIVALFROM": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "fESTIVALTO": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "nAME": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sORTORDER": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "uNLOCKAFTERID": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "uNLOCKTYPE": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "dISHES": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "dISHESID"
+                  ],
+                  "targetFields": [
+                    "uNLOCKAFTERID"
+                  ]
+                },
+                "to": {
+                  "model": "DISHES",
+                  "namespace": "public"
+                }
+              },
+              "dISHINGREDIENTS": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "dISHESID"
+                  ],
+                  "targetFields": [
+                    "dISHID"
+                  ]
+                },
+                "to": {
+                  "model": "DISHINGREDIENTS",
+                  "namespace": "public"
+                }
+              },
+              "mEDALS": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "dISHESID"
+                  ],
+                  "targetFields": [
+                    "dISHID"
+                  ]
+                },
+                "to": {
+                  "model": "MEDALS",
+                  "namespace": "public"
+                }
+              },
+              "uNLOCKAFTER": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "uNLOCKAFTERID"
+                  ],
+                  "targetFields": [
+                    "dISHESID"
+                  ]
+                },
+                "to": {
+                  "model": "DISHES",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cREATEDAT": {
+                  "column": "CREATED_AT"
+                },
+                "dISHESID": {
+                  "column": "DISHES_ID"
+                },
+                "fESTIVALFROM": {
+                  "column": "FESTIVAL_FROM"
+                },
+                "fESTIVALTO": {
+                  "column": "FESTIVAL_TO"
+                },
+                "nAME": {
+                  "column": "NAME"
+                },
+                "sORTORDER": {
+                  "column": "SORT_ORDER"
+                },
+                "uNLOCKAFTERID": {
+                  "column": "UNLOCK_AFTER_ID"
+                },
+                "uNLOCKTYPE": {
+                  "column": "UNLOCK_TYPE"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DISHES"
+            }
+          },
+          "DISHINGREDIENTS": {
+            "fields": {
+              "cREATEDAT": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "dISHID": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "dISHINGREDIENTSID": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "iNGREDIENTID": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "qTY": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "dISH": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "dISHID"
+                  ],
+                  "targetFields": [
+                    "dISHESID"
+                  ]
+                },
+                "to": {
+                  "model": "DISHES",
+                  "namespace": "public"
+                }
+              },
+              "iNGREDIENT": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "iNGREDIENTID"
+                  ],
+                  "targetFields": [
+                    "iNGREDIENTSID"
+                  ]
+                },
+                "to": {
+                  "model": "INGREDIENTS",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cREATEDAT": {
+                  "column": "CREATED_AT"
+                },
+                "dISHID": {
+                  "column": "DISH_ID"
+                },
+                "dISHINGREDIENTSID": {
+                  "column": "DISHINGREDIENTS_ID"
+                },
+                "iNGREDIENTID": {
+                  "column": "INGREDIENT_ID"
+                },
+                "qTY": {
+                  "column": "QTY"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DISHINGREDIENTS"
+            }
+          },
+          "INGREDIENTS": {
+            "fields": {
+              "cREATEDAT": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "iNGREDIENTSID": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "nAME": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "dISHINGREDIENTS": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "iNGREDIENTSID"
+                  ],
+                  "targetFields": [
+                    "iNGREDIENTID"
+                  ]
+                },
+                "to": {
+                  "model": "DISHINGREDIENTS",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cREATEDAT": {
+                  "column": "CREATED_AT"
+                },
+                "iNGREDIENTSID": {
+                  "column": "INGREDIENTS_ID"
+                },
+                "nAME": {
+                  "column": "NAME"
+                }
+              },
+              "namespaceId": "public",
+              "table": "INGREDIENTS"
+            }
+          },
+          "MEDALS": {
+            "fields": {
+              "cREATEDAT": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "dISHID": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "eARNEDAT": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "mEDALSID": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "nAME": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pLAYERID": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sCORE": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "tIERRANK": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "dISH": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "dISHID"
+                  ],
+                  "targetFields": [
+                    "dISHESID"
+                  ]
+                },
+                "to": {
+                  "model": "DISHES",
+                  "namespace": "public"
+                }
+              },
+              "pLAYERS": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "mEDALSID"
+                  ],
+                  "targetFields": [
+                    "mEDALID"
+                  ]
+                },
+                "to": {
+                  "model": "PLAYERS",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cREATEDAT": {
+                  "column": "CREATED_AT"
+                },
+                "dISHID": {
+                  "column": "DISH_ID"
+                },
+                "eARNEDAT": {
+                  "column": "EARNED_AT"
+                },
+                "mEDALSID": {
+                  "column": "MEDALS_ID"
+                },
+                "nAME": {
+                  "column": "NAME"
+                },
+                "pLAYERID": {
+                  "column": "PLAYER_ID"
+                },
+                "sCORE": {
+                  "column": "SCORE"
+                },
+                "tIERRANK": {
+                  "column": "TIER_RANK"
+                }
+              },
+              "namespaceId": "public",
+              "table": "MEDALS"
+            }
+          },
+          "PLAYERS": {
+            "fields": {
+              "cREATEDAT": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "mEDALID": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "pLAYERSID": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "uSERSUB": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "mEDAL": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "mEDALID"
+                  ],
+                  "targetFields": [
+                    "mEDALSID"
+                  ]
+                },
+                "to": {
+                  "model": "MEDALS",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cREATEDAT": {
+                  "column": "CREATED_AT"
+                },
+                "mEDALID": {
+                  "column": "MEDAL_ID"
+                },
+                "pLAYERSID": {
+                  "column": "PLAYERS_ID"
+                },
+                "uSERSUB": {
+                  "column": "USER_SUB"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PLAYERS"
+            }
+          },
           "USERDETAILS": {
             "fields": {
               "cREATEDAT": {
@@ -110,6 +649,31 @@
       "public": {
         "entries": {
           "rls": {
+            "DISHES": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "DISHES"
+            },
+            "DISHINGREDIENTS": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "DISHINGREDIENTS"
+            },
+            "INGREDIENTS": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "INGREDIENTS"
+            },
+            "MEDALS": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "MEDALS"
+            },
+            "PLAYERS": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "PLAYERS"
+            },
             "USERDETAILS": {
               "kind": "rls",
               "namespaceId": "public",
@@ -117,6 +681,388 @@
             }
           },
           "table": {
+            "DISHES": {
+              "columns": {
+                "CREATED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "DISHES_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "FESTIVAL_FROM": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "FESTIVAL_TO": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "NAME": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "SORT_ORDER": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": true
+                },
+                "UNLOCK_AFTER_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "UNLOCK_TYPE": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "DISHES_UNLOCK_AFTER_ID_fkey",
+                  "source": {
+                    "columns": [
+                      "UNLOCK_AFTER_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISHES"
+                  },
+                  "target": {
+                    "columns": [
+                      "DISHES_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISHES"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "DISHES_ID"
+                ],
+                "name": "DISHES_pkey"
+              },
+              "uniques": []
+            },
+            "DISHINGREDIENTS": {
+              "columns": {
+                "CREATED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "DISHINGREDIENTS_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "DISH_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "INGREDIENT_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "QTY": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "DISHINGREDIENTS_DISH_ID_fkey",
+                  "source": {
+                    "columns": [
+                      "DISH_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISHINGREDIENTS"
+                  },
+                  "target": {
+                    "columns": [
+                      "DISHES_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISHES"
+                  }
+                },
+                {
+                  "name": "DISHINGREDIENTS_INGREDIENT_ID_fkey",
+                  "source": {
+                    "columns": [
+                      "INGREDIENT_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISHINGREDIENTS"
+                  },
+                  "target": {
+                    "columns": [
+                      "INGREDIENTS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "INGREDIENTS"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "DISHINGREDIENTS_ID"
+                ],
+                "name": "DISHINGREDIENTS_pkey"
+              },
+              "uniques": []
+            },
+            "INGREDIENTS": {
+              "columns": {
+                "CREATED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "INGREDIENTS_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "NAME": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "INGREDIENTS_ID"
+                ],
+                "name": "INGREDIENTS_pkey"
+              },
+              "uniques": []
+            },
+            "MEDALS": {
+              "columns": {
+                "CREATED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "DISH_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": true
+                },
+                "EARNED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "MEDALS_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "NAME": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "PLAYER_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": true
+                },
+                "SCORE": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "TIER_RANK": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "MEDALS_DISH_ID_fkey",
+                  "source": {
+                    "columns": [
+                      "DISH_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MEDALS"
+                  },
+                  "target": {
+                    "columns": [
+                      "DISHES_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISHES"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "MEDALS_ID"
+                ],
+                "name": "MEDALS_pkey"
+              },
+              "uniques": []
+            },
+            "PLAYERS": {
+              "columns": {
+                "CREATED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "MEDAL_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": true
+                },
+                "PLAYERS_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "USER_SUB": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "PLAYERS_MEDAL_ID_fkey",
+                  "source": {
+                    "columns": [
+                      "MEDAL_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PLAYERS"
+                  },
+                  "target": {
+                    "columns": [
+                      "MEDALS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MEDALS"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "PLAYERS_ID"
+                ],
+                "name": "PLAYERS_pkey"
+              },
+              "uniques": []
+            },
             "USERDETAILS": {
               "columns": {
                 "CREATED_AT": {
@@ -188,7 +1134,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8ea44c9e90bfb5e91f150525aff066ba119d4391ddf83530083f58c4e4d97ba9"
+    "storageHash": "2c1b1e2fb265e0c831577947542ab6b7be7d81832afae70a84e5c80290adb5bd"
   },
   "capabilities": {
     "postgres": {

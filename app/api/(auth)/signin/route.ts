@@ -73,6 +73,11 @@ export async function POST(req: Request) {
         .where({ sUB: cognitoSub })
         .update({ lASTLOGIN: now});
 
+    await db.orm.public.PLAYERS.create({
+      uSERSUB: cognitoSub,
+      cREATEDAT: now,
+      mEDALID: null,
+    });
 
     // STEP 8: put the tokens in httpOnly cookies
     await setAuthCookies({ 

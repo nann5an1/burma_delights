@@ -1,9 +1,72 @@
 // use prisma-8
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 
+model DISHES {
+  dISHESID        Uuid                    @id(map: "DISHES_pkey") @default(sql`gen_random_uuid()`) @map("DISHES_ID")
+  nAME            String?                 @map("NAME")
+  sORTORDER       BigInt?                 @map("SORT_ORDER")
+  uNLOCKTYPE      String                  @map("UNLOCK_TYPE")
+  uNLOCKAFTERID   Uuid                    @default(sql`gen_random_uuid()`) @map("UNLOCK_AFTER_ID")
+  fESTIVALFROM    DateTime(precision: 6)? @map("FESTIVAL_FROM")
+  fESTIVALTO      DateTime(precision: 6)? @map("FESTIVAL_TO")
+  cREATEDAT       DateTime(precision: 6)  @default(now()) @map("CREATED_AT")
+  dISHINGREDIENTS DISHINGREDIENTS[]
+  mEDALS          MEDALS[]
+  uNLOCKAFTER     DISHES                  @relation(name: "DISHES_UNLOCK_AFTER_ID_fkey", fields: [uNLOCKAFTERID], references: [dISHESID], map: "DISHES_UNLOCK_AFTER_ID_fkey", index: false)
+  dISHES          DISHES[]                @relation(name: "DISHES_UNLOCK_AFTER_ID_fkey")
+
+  @@rls
+}
+
+model INGREDIENTS {
+  iNGREDIENTSID   Uuid                   @id(map: "INGREDIENTS_pkey") @default(sql`gen_random_uuid()`) @map("INGREDIENTS_ID")
+  nAME            String                 @map("NAME")
+  cREATEDAT       DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  dISHINGREDIENTS DISHINGREDIENTS[]
+
+  @@rls
+}
+
+model DISHINGREDIENTS {
+  dISHINGREDIENTSID Uuid                   @id(map: "DISHINGREDIENTS_pkey") @default(sql`gen_random_uuid()`) @map("DISHINGREDIENTS_ID")
+  dISHID            Uuid                   @default(sql`gen_random_uuid()`) @map("DISH_ID")
+  iNGREDIENTID      Uuid                   @default(sql`gen_random_uuid()`) @map("INGREDIENT_ID")
+  qTY               BigInt?                @map("QTY")
+  cREATEDAT         DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  dISH              DISHES                 @relation(fields: [dISHID], references: [dISHESID], map: "DISHINGREDIENTS_DISH_ID_fkey", index: false)
+  iNGREDIENT        INGREDIENTS            @relation(fields: [iNGREDIENTID], references: [iNGREDIENTSID], map: "DISHINGREDIENTS_INGREDIENT_ID_fkey", index: false)
+
+  @@rls
+}
+
+model MEDALS {
+  mEDALSID  Uuid                   @id(map: "MEDALS_pkey") @default(sql`gen_random_uuid()`) @map("MEDALS_ID")
+  pLAYERID  Uuid?                  @default(sql`gen_random_uuid()`) @map("PLAYER_ID")
+  dISHID    Uuid?                  @default(sql`gen_random_uuid()`) @map("DISH_ID")
+  nAME      String?                @map("NAME")
+  sCORE     BigInt                 @map("SCORE")
+  eARNEDAT  DateTime(precision: 6) @map("EARNED_AT")
+  tIERRANK  String                 @map("TIER_RANK")
+  cREATEDAT DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  pLAYERS   PLAYERS[]
+  dISH      DISHES?                @relation(fields: [dISHID], references: [dISHESID], map: "MEDALS_DISH_ID_fkey", index: false)
+
+  @@rls
+}
+
+model PLAYERS {
+  pLAYERSID Uuid                   @id(map: "PLAYERS_pkey") @default(sql`gen_random_uuid()`) @map("PLAYERS_ID")
+  uSERSUB   String                 @map("USER_SUB")
+  mEDALID   Uuid?                  @default(sql`gen_random_uuid()`) @map("MEDAL_ID")
+  cREATEDAT DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  mEDAL     MEDALS?                @relation(fields: [mEDALID], references: [mEDALSID], map: "PLAYERS_MEDAL_ID_fkey", index: false)
+
+  @@rls
+}
+
 model USERDETAILS {
   sUB       String(storage: varchar) @id(map: "USERDETAILS_pkey") @map("SUB")
-  cREATEDAT TimestamptzJsDate(6)    @default(now()) @map("CREATED_AT")
+  cREATEDAT DateTime(precision: 6)   @default(now()) @map("CREATED_AT")
   lASTLOGIN DateTime(precision: 6)?  @map("LAST_LOGIN")
   sTATUS    Boolean                  @default(false) @map("STATUS")
   eMAIL     String?                  @map("EMAIL")

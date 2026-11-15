@@ -34,6 +34,11 @@ export async function setAuthCookies(t: {
   }
 }
 
+export async function getAuthCookies(){
+  const jar = await cookies();
+  jar.get(ACCESS_COOKIE)
+}
+
 export async function clearAuthCookies() {
   const jar = await cookies();
   // maxAge 0 deletes a cookie, but ONLY if name AND path match how it was set.
