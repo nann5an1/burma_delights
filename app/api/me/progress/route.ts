@@ -18,77 +18,71 @@ export async function GET() {
         .select(
           "dISHESID",
           "nAME",
-          "sORTORDER",
-          "uNLOCKTYPE",
-          "uNLOCKAFTERID",
+          "uNLOCKAFTERDISHID",
           "fESTIVALFROM",
           "fESTIVALTO",
         )
         .all(),
       db.orm.public.PLAYERS
         .where({ uSERSUB: userSub })
-        .select("mEDALID")
+        .select("pLAYERSID")
         .all(),
     ]);
 
-    const medalIds = players.flatMap((player) =>
-      player.mEDALID === null ? [] : [player.mEDALID],
-    );
+    const playerIds = players.map((player) => player.pLAYERSID);
     const medals =
-      medalIds.length === 0
+      playerIds.length === 0
         ? []
         : await db.orm.public.MEDALS
-            .where((medal) => medal.mEDALSID.in(medalIds))
+            .where((medal) => medal.pLAYERID.in(playerIds))
             .select("mEDALSID", "dISHID", "tIERRANK")
             .all();
 
     const dishById = new Map(dishes.map((dish) => [dish.dISHESID, dish]));
-    const medalByDish = new Map<string, string>();
+    const medalByDish = new Map<bigint, string>();
     for (const medal of medals) {
-      if (medal.dISHID !== null) {
-        medalByDish.set(medal.dISHID, medal.tIERRANK.toLowerCase());
+      if (medal.dISHID !== null && medal.tIERRANK !== null) {
+        medalByDish.set(medal.dISHID, String(medal.tIERRANK));
       }
     }
 
-    const dishId = (id: string) => dishById.get(id)?.nAME ?? id;
+    const dishId = (id: bigint) =>
+      dishById.get(id)?.nAME ?? id.toString();
     const dishProgress = dishes
       .sort((a, b) => {
-        const orderA = Number(a.sORTORDER ?? 0);
-        const orderB = Number(b.sORTORDER ?? 0);
-        return orderA < orderB ? -1 : orderA > orderB ? 1 : 0;
+        return a.dISHESID < b.dISHESID
+          ? -1
+          : a.dISHESID > b.dISHESID
+            ? 1
+            : 0;
       })
       .map((dish) => {
         const medal = medalByDish.get(dish.dISHESID) ?? null;
         const startsAt = dish.fESTIVALFROM?.getTime();
         const endsAt = dish.fESTIVALTO?.getTime();
-        const isFestival =
-          dish.uNLOCKTYPE.toLowerCase().includes("festival") ||
-          startsAt !== undefined ||
-          endsAt !== undefined;
         const hasFestivalWindow = startsAt !== undefined || endsAt !== undefined;
         const festivalClosed =
-          isFestival &&
           hasFestivalWindow &&
           ((startsAt !== undefined && now.getTime() < startsAt) ||
             (endsAt !== undefined && now.getTime() > endsAt));
         const isUnlocked =
-          dish.uNLOCKAFTERID === dish.dISHESID ||
-          medalByDish.has(dish.uNLOCKAFTERID);
+          dish.uNLOCKAFTERDISHID === null ||
+          medalByDish.has(dish.uNLOCKAFTERDISHID);
         const status = festivalClosed
           ? "festival-closed"
           : isUnlocked
             ? "open"
             : "locked";
         const progress = {
-          id: dish.nAME ?? dish.dISHESID,
+          id: dish.nAME ?? dish.dISHESID.toString(),
           status,
           medal,
         };
 
-        if (status === "locked") {
+        if (status === "locked" && dish.uNLOCKAFTERDISHID !== null) {
           return {
             ...progress,
-            lockedBy: dishId(dish.uNLOCKAFTERID),
+            lockedBy: dishId(dish.uNLOCKAFTERDISHID),
           };
         }
         return progress;

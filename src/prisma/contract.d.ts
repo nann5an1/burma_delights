@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2c1b1e2fb265e0c831577947542ab6b7be7d81832afae70a84e5c80290adb5bd'>;
+  StorageHashBase<'f3cd108dd245571eb7a41413f2547b7f7a071d9df836eaf6751180a5a2004650'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -308,20 +308,37 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_COOKINGSESSIONS = {
+    cOOKINGSESSIONSID: FieldOutputTypes['public']['COOKINGSESSIONS']['cOOKINGSESSIONSID'];
+    cREATEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['cREATEDAT'];
+    dISHID: FieldOutputTypes['public']['COOKINGSESSIONS']['dISHID'];
+    pAUSEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['pAUSEDAT'];
+    pAUSEDTOTALMS: FieldOutputTypes['public']['COOKINGSESSIONS']['pAUSEDTOTALMS'];
+    pLAYERID: FieldOutputTypes['public']['COOKINGSESSIONS']['pLAYERID'];
+    sERVEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['sERVEDAT'];
+    sESSIONSTATUS: FieldOutputTypes['public']['COOKINGSESSIONS']['sESSIONSTATUS'];
+    sTARTEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['sTARTEDAT'];
+    sTEPIDX: FieldOutputTypes['public']['COOKINGSESSIONS']['sTEPIDX'];
+    tIMERSTARTEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['tIMERSTARTEDAT'];
+    uPDATEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['uPDATEDAT'];
+    dISH: public_DISHES | null;
+    pLAYER: public_PLAYERS | null;
+    readonly [RelationKeys]?: 'dISH' | 'pLAYER';
+  };
   export type public_DISHES = {
     cREATEDAT: FieldOutputTypes['public']['DISHES']['cREATEDAT'];
     dISHESID: FieldOutputTypes['public']['DISHES']['dISHESID'];
     fESTIVALFROM: FieldOutputTypes['public']['DISHES']['fESTIVALFROM'];
     fESTIVALTO: FieldOutputTypes['public']['DISHES']['fESTIVALTO'];
     nAME: FieldOutputTypes['public']['DISHES']['nAME'];
-    sORTORDER: FieldOutputTypes['public']['DISHES']['sORTORDER'];
-    uNLOCKAFTERID: FieldOutputTypes['public']['DISHES']['uNLOCKAFTERID'];
-    uNLOCKTYPE: FieldOutputTypes['public']['DISHES']['uNLOCKTYPE'];
+    uNLOCKAFTERDISHID: FieldOutputTypes['public']['DISHES']['uNLOCKAFTERDISHID'];
+    cOOKINGSESSIONS: public_COOKINGSESSIONS[];
     dISHES: public_DISHES[];
     dISHINGREDIENTS: public_DISHINGREDIENTS[];
     mEDALS: public_MEDALS[];
-    uNLOCKAFTER: public_DISHES;
-    readonly [RelationKeys]?: 'dISHES' | 'dISHINGREDIENTS' | 'mEDALS' | 'uNLOCKAFTER';
+    uNLOCKAFTERDISH: public_DISHES | null;
+    readonly [RelationKeys]?:
+      'cOOKINGSESSIONS' | 'dISHES' | 'dISHINGREDIENTS' | 'mEDALS' | 'uNLOCKAFTERDISH';
   };
   export type public_DISHINGREDIENTS = {
     cREATEDAT: FieldOutputTypes['public']['DISHINGREDIENTS']['cREATEDAT'];
@@ -329,14 +346,15 @@ export namespace Models {
     dISHINGREDIENTSID: FieldOutputTypes['public']['DISHINGREDIENTS']['dISHINGREDIENTSID'];
     iNGREDIENTID: FieldOutputTypes['public']['DISHINGREDIENTS']['iNGREDIENTID'];
     qTY: FieldOutputTypes['public']['DISHINGREDIENTS']['qTY'];
-    dISH: public_DISHES;
-    iNGREDIENT: public_INGREDIENTS;
+    dISH: public_DISHES | null;
+    iNGREDIENT: public_INGREDIENTS | null;
     readonly [RelationKeys]?: 'dISH' | 'iNGREDIENT';
   };
   export type public_INGREDIENTS = {
     cREATEDAT: FieldOutputTypes['public']['INGREDIENTS']['cREATEDAT'];
     iNGREDIENTSID: FieldOutputTypes['public']['INGREDIENTS']['iNGREDIENTSID'];
     nAME: FieldOutputTypes['public']['INGREDIENTS']['nAME'];
+    nOTNEEDEDHINT: FieldOutputTypes['public']['INGREDIENTS']['nOTNEEDEDHINT'];
     dISHINGREDIENTS: public_DISHINGREDIENTS[];
     readonly [RelationKeys]?: 'dISHINGREDIENTS';
   };
@@ -345,21 +363,21 @@ export namespace Models {
     dISHID: FieldOutputTypes['public']['MEDALS']['dISHID'];
     eARNEDAT: FieldOutputTypes['public']['MEDALS']['eARNEDAT'];
     mEDALSID: FieldOutputTypes['public']['MEDALS']['mEDALSID'];
-    nAME: FieldOutputTypes['public']['MEDALS']['nAME'];
     pLAYERID: FieldOutputTypes['public']['MEDALS']['pLAYERID'];
     sCORE: FieldOutputTypes['public']['MEDALS']['sCORE'];
     tIERRANK: FieldOutputTypes['public']['MEDALS']['tIERRANK'];
     dISH: public_DISHES | null;
-    pLAYERS: public_PLAYERS[];
-    readonly [RelationKeys]?: 'dISH' | 'pLAYERS';
+    pLAYER: public_PLAYERS | null;
+    readonly [RelationKeys]?: 'dISH' | 'pLAYER';
   };
   export type public_PLAYERS = {
     cREATEDAT: FieldOutputTypes['public']['PLAYERS']['cREATEDAT'];
-    mEDALID: FieldOutputTypes['public']['PLAYERS']['mEDALID'];
+    nAME: FieldOutputTypes['public']['PLAYERS']['nAME'];
     pLAYERSID: FieldOutputTypes['public']['PLAYERS']['pLAYERSID'];
     uSERSUB: FieldOutputTypes['public']['PLAYERS']['uSERSUB'];
-    mEDAL: public_MEDALS | null;
-    readonly [RelationKeys]?: 'mEDAL';
+    cOOKINGSESSIONS: public_COOKINGSESSIONS[];
+    mEDALS: public_MEDALS[];
+    readonly [RelationKeys]?: 'cOOKINGSESSIONS' | 'mEDALS';
   };
   export type public_USERDETAILS = {
     cREATEDAT: FieldOutputTypes['public']['USERDETAILS']['cREATEDAT'];
@@ -373,6 +391,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    COOKINGSESSIONS: Models.public_COOKINGSESSIONS;
     DISHES: Models.public_DISHES;
     DISHINGREDIENTS: Models.public_DISHINGREDIENTS;
     INGREDIENTS: Models.public_INGREDIENTS;
@@ -405,6 +424,202 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly COOKING_SESSIONS: {
+              columns: {
+                readonly COOKING_SESSIONS_ID: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'gen_random_uuid()';
+                  };
+                  readonly many: false;
+                };
+                readonly CREATED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly DISH_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly PAUSED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly PAUSED_TOTAL_MS: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly PLAYER_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly SERVED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly SESSION_STATUS: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly STARTED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly STEP_IDX: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly TIMER_STARTED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly UPDATED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['COOKING_SESSIONS_ID'];
+                readonly name: 'COOKING_SESSIONS_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'COOKING_SESSIONS';
+                    readonly columns: readonly ['DISH_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISHES';
+                    readonly columns: readonly ['DISHES_ID'];
+                  };
+                  readonly name: 'COOKING_SESSIONS_DISH_ID_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'COOKING_SESSIONS';
+                    readonly columns: readonly ['PLAYER_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PLAYERS';
+                    readonly columns: readonly ['PLAYERS_ID'];
+                  };
+                  readonly name: 'COOKING_SESSIONS_PLAYER_ID_fkey';
+                },
+              ];
+            };
+            readonly DISH_INGREDIENTS: {
+              columns: {
+                readonly CREATED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly DISH_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly DISH_INGREDIENTS_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly INGREDIENT_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly QTY: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['DISH_INGREDIENTS_ID'];
+                readonly name: 'DISH_INGREDIENTS_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_INGREDIENTS';
+                    readonly columns: readonly ['DISH_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISHES';
+                    readonly columns: readonly ['DISHES_ID'];
+                  };
+                  readonly name: 'DISH_INGREDIENTS_DISH_ID_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_INGREDIENTS';
+                    readonly columns: readonly ['INGREDIENT_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'INGREDIENTS';
+                    readonly columns: readonly ['INGREDIENTS_ID'];
+                  };
+                  readonly name: 'DISH_INGREDIENTS_INGREDIENT_ID_fkey';
+                },
+              ];
+            };
             readonly DISHES: {
               columns: {
                 readonly CREATED_AT: {
@@ -416,12 +631,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly DISHES_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
+                    readonly expression: 'autoincrement()';
                   };
                   readonly many: false;
                 };
@@ -445,26 +660,10 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly SORT_ORDER: {
+                readonly UNLOCK_AFTER_DISH_ID: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
                   readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly UNLOCK_AFTER_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
-                  };
-                  readonly many: false;
-                };
-                readonly UNLOCK_TYPE: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
                   readonly many: false;
                 };
               };
@@ -479,96 +678,14 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'DISHES';
-                    readonly columns: readonly ['UNLOCK_AFTER_ID'];
+                    readonly columns: readonly ['UNLOCK_AFTER_DISH_ID'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'DISHES';
                     readonly columns: readonly ['DISHES_ID'];
                   };
-                  readonly name: 'DISHES_UNLOCK_AFTER_ID_fkey';
-                },
-              ];
-            };
-            readonly DISHINGREDIENTS: {
-              columns: {
-                readonly CREATED_AT: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 6 };
-                  readonly many: false;
-                };
-                readonly DISHINGREDIENTS_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
-                  };
-                  readonly many: false;
-                };
-                readonly DISH_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
-                  };
-                  readonly many: false;
-                };
-                readonly INGREDIENT_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
-                  };
-                  readonly many: false;
-                };
-                readonly QTY: {
-                  readonly dataType: 'pg/int8';
-                  readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-              };
-              primaryKey: {
-                readonly columns: readonly ['DISHINGREDIENTS_ID'];
-                readonly name: 'DISHINGREDIENTS_pkey';
-              };
-              uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'DISHINGREDIENTS';
-                    readonly columns: readonly ['DISH_ID'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'DISHES';
-                    readonly columns: readonly ['DISHES_ID'];
-                  };
-                  readonly name: 'DISHINGREDIENTS_DISH_ID_fkey';
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'DISHINGREDIENTS';
-                    readonly columns: readonly ['INGREDIENT_ID'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'INGREDIENTS';
-                    readonly columns: readonly ['INGREDIENTS_ID'];
-                  };
-                  readonly name: 'DISHINGREDIENTS_INGREDIENT_ID_fkey';
+                  readonly name: 'DISHES_UNLOCK_AFTER_DISH_ID_fkey';
                 },
               ];
             };
@@ -583,19 +700,25 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly INGREDIENTS_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
+                    readonly expression: 'autoincrement()';
                   };
                   readonly many: false;
                 };
                 readonly NAME: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly NOT_NEEDED_HINT: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -618,58 +741,44 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly DISH_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
                   readonly nullable: true;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
-                  };
                   readonly many: false;
                 };
                 readonly EARNED_AT: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
                 readonly MEDALS_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
+                    readonly expression: 'autoincrement()';
                   };
-                  readonly many: false;
-                };
-                readonly NAME: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly PLAYER_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
                   readonly nullable: true;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
-                  };
                   readonly many: false;
                 };
                 readonly SCORE: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly TIER_RANK: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -693,6 +802,19 @@ type ContractBase = Omit<
                   };
                   readonly name: 'MEDALS_DISH_ID_fkey';
                 },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MEDALS';
+                    readonly columns: readonly ['PLAYER_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PLAYERS';
+                    readonly columns: readonly ['PLAYERS_ID'];
+                  };
+                  readonly name: 'MEDALS_PLAYER_ID_fkey';
+                },
               ];
             };
             readonly PLAYERS: {
@@ -705,30 +827,26 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
-                readonly MEDAL_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
+                readonly NAME: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: true;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
-                  };
                   readonly many: false;
                 };
                 readonly PLAYERS_ID: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'function';
-                    readonly expression: 'gen_random_uuid()';
+                    readonly expression: 'autoincrement()';
                   };
                   readonly many: false;
                 };
                 readonly USER_SUB: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -736,23 +854,11 @@ type ContractBase = Omit<
                 readonly columns: readonly ['PLAYERS_ID'];
                 readonly name: 'PLAYERS_pkey';
               };
-              uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'PLAYERS';
-                    readonly columns: readonly ['MEDAL_ID'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'MEDALS';
-                    readonly columns: readonly ['MEDALS_ID'];
-                  };
-                  readonly name: 'PLAYERS_MEDAL_ID_fkey';
-                },
+              uniques: readonly [
+                { readonly columns: readonly ['USER_SUB']; readonly name: 'PLAYERS_USER_SUB_key' },
               ];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly USERDETAILS: {
               columns: {
@@ -815,8 +921,12 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly COOKING_SESSIONS: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'COOKINGSESSIONS';
+    };
     readonly DISHES: { readonly namespace: 'public' & NamespaceId; readonly model: 'DISHES' };
-    readonly DISHINGREDIENTS: {
+    readonly DISH_INGREDIENTS: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DISHINGREDIENTS';
     };
@@ -835,6 +945,130 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly COOKINGSESSIONS: {
+            readonly fields: {
+              readonly cOOKINGSESSIONSID: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly cREATEDAT: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly dISHID: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly pAUSEDAT: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly pAUSEDTOTALMS: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly pLAYERID: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly sERVEDAT: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly sESSIONSTATUS: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sTARTEDAT: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly sTEPIDX: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly tIMERSTARTEDAT: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly uPDATEDAT: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly dISH: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DISHES';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['dISHID'];
+                  readonly targetFields: readonly ['dISHESID'];
+                };
+              };
+              readonly pLAYER: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PLAYERS';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['pLAYERID'];
+                  readonly targetFields: readonly ['pLAYERSID'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'COOKING_SESSIONS';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly cOOKINGSESSIONSID: { readonly column: 'COOKING_SESSIONS_ID' };
+                readonly cREATEDAT: { readonly column: 'CREATED_AT' };
+                readonly dISHID: { readonly column: 'DISH_ID' };
+                readonly pAUSEDAT: { readonly column: 'PAUSED_AT' };
+                readonly pAUSEDTOTALMS: { readonly column: 'PAUSED_TOTAL_MS' };
+                readonly pLAYERID: { readonly column: 'PLAYER_ID' };
+                readonly sERVEDAT: { readonly column: 'SERVED_AT' };
+                readonly sESSIONSTATUS: { readonly column: 'SESSION_STATUS' };
+                readonly sTARTEDAT: { readonly column: 'STARTED_AT' };
+                readonly sTEPIDX: { readonly column: 'STEP_IDX' };
+                readonly tIMERSTARTEDAT: { readonly column: 'TIMER_STARTED_AT' };
+                readonly uPDATEDAT: { readonly column: 'UPDATED_AT' };
+              };
+            };
+          };
           readonly DISHES: {
             readonly fields: {
               readonly cREATEDAT: {
@@ -847,7 +1081,7 @@ type ContractBase = Omit<
               };
               readonly dISHESID: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly fESTIVALFROM: {
                 readonly nullable: true;
@@ -869,20 +1103,23 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly sORTORDER: {
+              readonly uNLOCKAFTERDISHID: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly uNLOCKAFTERID: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly uNLOCKTYPE: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
             };
             readonly relations: {
+              readonly cOOKINGSESSIONS: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'COOKINGSESSIONS';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['dISHESID'];
+                  readonly targetFields: readonly ['dISHID'];
+                };
+              };
               readonly dISHES: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -891,7 +1128,7 @@ type ContractBase = Omit<
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['dISHESID'];
-                  readonly targetFields: readonly ['uNLOCKAFTERID'];
+                  readonly targetFields: readonly ['uNLOCKAFTERDISHID'];
                 };
               };
               readonly dISHINGREDIENTS: {
@@ -916,15 +1153,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['dISHID'];
                 };
               };
-              readonly uNLOCKAFTER: {
+              readonly uNLOCKAFTERDISH: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'DISHES';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['uNLOCKAFTERID'];
+                  readonly localFields: readonly ['uNLOCKAFTERDISHID'];
                   readonly targetFields: readonly ['dISHESID'];
                 };
               };
@@ -938,9 +1175,7 @@ type ContractBase = Omit<
                 readonly fESTIVALFROM: { readonly column: 'FESTIVAL_FROM' };
                 readonly fESTIVALTO: { readonly column: 'FESTIVAL_TO' };
                 readonly nAME: { readonly column: 'NAME' };
-                readonly sORTORDER: { readonly column: 'SORT_ORDER' };
-                readonly uNLOCKAFTERID: { readonly column: 'UNLOCK_AFTER_ID' };
-                readonly uNLOCKTYPE: { readonly column: 'UNLOCK_TYPE' };
+                readonly uNLOCKAFTERDISHID: { readonly column: 'UNLOCK_AFTER_DISH_ID' };
               };
             };
           };
@@ -955,16 +1190,16 @@ type ContractBase = Omit<
                 };
               };
               readonly dISHID: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly dISHINGREDIENTSID: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly iNGREDIENTID: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly qTY: {
                 readonly nullable: true;
@@ -978,7 +1213,7 @@ type ContractBase = Omit<
                   readonly model: 'DISHES';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['dISHID'];
                   readonly targetFields: readonly ['dISHESID'];
@@ -990,7 +1225,7 @@ type ContractBase = Omit<
                   readonly model: 'INGREDIENTS';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['iNGREDIENTID'];
                   readonly targetFields: readonly ['iNGREDIENTSID'];
@@ -998,12 +1233,12 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'DISHINGREDIENTS';
+              readonly table: 'DISH_INGREDIENTS';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly cREATEDAT: { readonly column: 'CREATED_AT' };
                 readonly dISHID: { readonly column: 'DISH_ID' };
-                readonly dISHINGREDIENTSID: { readonly column: 'DISHINGREDIENTS_ID' };
+                readonly dISHINGREDIENTSID: { readonly column: 'DISH_INGREDIENTS_ID' };
                 readonly iNGREDIENTID: { readonly column: 'INGREDIENT_ID' };
                 readonly qTY: { readonly column: 'QTY' };
               };
@@ -1021,10 +1256,14 @@ type ContractBase = Omit<
               };
               readonly iNGREDIENTSID: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly nAME: {
-                readonly nullable: false;
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nOTNEEDEDHINT: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
@@ -1048,6 +1287,7 @@ type ContractBase = Omit<
                 readonly cREATEDAT: { readonly column: 'CREATED_AT' };
                 readonly iNGREDIENTSID: { readonly column: 'INGREDIENTS_ID' };
                 readonly nAME: { readonly column: 'NAME' };
+                readonly nOTNEEDEDHINT: { readonly column: 'NOT_NEEDED_HINT' };
               };
             };
           };
@@ -1063,10 +1303,10 @@ type ContractBase = Omit<
               };
               readonly dISHID: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly eARNEDAT: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1075,23 +1315,19 @@ type ContractBase = Omit<
               };
               readonly mEDALSID: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly nAME: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly pLAYERID: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly sCORE: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly tIERRANK: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
             };
             readonly relations: {
@@ -1107,15 +1343,16 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['dISHESID'];
                 };
               };
-              readonly pLAYERS: {
+              readonly pLAYER: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'PLAYERS';
                 };
-                readonly cardinality: '1:N';
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['mEDALSID'];
-                  readonly targetFields: readonly ['mEDALID'];
+                  readonly localFields: readonly ['pLAYERID'];
+                  readonly targetFields: readonly ['pLAYERSID'];
                 };
               };
             };
@@ -1127,7 +1364,6 @@ type ContractBase = Omit<
                 readonly dISHID: { readonly column: 'DISH_ID' };
                 readonly eARNEDAT: { readonly column: 'EARNED_AT' };
                 readonly mEDALSID: { readonly column: 'MEDALS_ID' };
-                readonly nAME: { readonly column: 'NAME' };
                 readonly pLAYERID: { readonly column: 'PLAYER_ID' };
                 readonly sCORE: { readonly column: 'SCORE' };
                 readonly tIERRANK: { readonly column: 'TIER_RANK' };
@@ -1144,30 +1380,40 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly mEDALID: {
+              readonly nAME: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly pLAYERSID: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
               readonly uSERSUB: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
-              readonly mEDAL: {
+              readonly cOOKINGSESSIONS: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'COOKINGSESSIONS';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['pLAYERSID'];
+                  readonly targetFields: readonly ['pLAYERID'];
+                };
+              };
+              readonly mEDALS: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'MEDALS';
                 };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['mEDALID'];
-                  readonly targetFields: readonly ['mEDALSID'];
+                  readonly localFields: readonly ['pLAYERSID'];
+                  readonly targetFields: readonly ['pLAYERID'];
                 };
               };
             };
@@ -1176,7 +1422,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly cREATEDAT: { readonly column: 'CREATED_AT' };
-                readonly mEDALID: { readonly column: 'MEDAL_ID' };
+                readonly nAME: { readonly column: 'NAME' };
                 readonly pLAYERSID: { readonly column: 'PLAYERS_ID' };
                 readonly uSERSUB: { readonly column: 'USER_SUB' };
               };

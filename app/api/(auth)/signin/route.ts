@@ -7,7 +7,7 @@ import { getVerifier } from "@/lib/auth";
 import { cognito, generateHash } from "@/lib/cognito";
 import { setAuthCookies } from "@/lib/cookies";
 import { env } from "@/lib/env";
-import { NO_STORE, cognitoErrorResponse, forbidden, invalid, isSameOrigin, readJson } from "@/lib/http";
+import { NO_STORE, cognitoErrorResponse, forbidden, invalid, isSameOrigin } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
 // Request:  { email: string, password: string }
@@ -73,11 +73,14 @@ export async function POST(req: Request) {
         .where({ sUB: cognitoSub })
         .update({ lASTLOGIN: now});
 
-    await db.orm.public.PLAYERS.create({
-      uSERSUB: cognitoSub,
-      cREATEDAT: now,
-      mEDALID: null,
-    });
+    const players = await db.orm.public.PLAYERS
+      .where({ uSERSUB: cognitoSub })
+      .select("pLAYERSID")
+      .all();
+
+    if (players.length === 0) {
+      await db.orm.public.PLAYERS.create({ uSERSUB: cognitoSub });
+    }
 
     // STEP 8: put the tokens in httpOnly cookies
     await setAuthCookies({ 
