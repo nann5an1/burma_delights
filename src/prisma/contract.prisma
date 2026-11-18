@@ -1,98 +1,290 @@
 // use prisma-8
-// Inferred from live schema; includes the app's nullable unique PLAYERS.USER_SUB mapping.
+// Burma Delights data contract.
+// TypeScript names are camelCase fields / PascalCase models. @map / @@map keep the existing
+// UPPER_SNAKE database names, so renaming a TypeScript name never touches the database.
+// Decisions behind this schema: docs/db-design-review.md §8.
+//
+// RLS: every table has RLS on with NO policies = deny-all for Supabase's anon/authenticated roles.
+// Only the server (role `postgres`, BYPASSRLS) talks to the database. Never add a browser client.
 
-model DISHES {
-  dISHESID          BigInt                  @id(map: "DISHES_pkey") @default(autoincrement()) @map("DISHES_ID")
-  nAME              String?                 @map("NAME")
-  uNLOCKAFTERDISHID BigInt?                 @map("UNLOCK_AFTER_DISH_ID")
-  fESTIVALFROM      DateTime(precision: 6)? @map("FESTIVAL_FROM")
-  fESTIVALTO        DateTime(precision: 6)? @map("FESTIVAL_TO")
-  cREATEDAT         DateTime(precision: 6)  @default(now()) @map("CREATED_AT")
-  cOOKINGSESSIONS   COOKINGSESSIONS[]
-  dISHINGREDIENTS   DISHINGREDIENTS[]
-  mEDALS            MEDALS[]
-  uNLOCKAFTERDISH   DISHES?                 @relation(name: "DISHES_UNLOCK_AFTER_DISH_ID_fkey", fields: [uNLOCKAFTERDISHID], references: [dISHESID], map: "DISHES_UNLOCK_AFTER_DISH_ID_fkey", index: false)
-  dISHES            DISHES[]                @relation(name: "DISHES_UNLOCK_AFTER_DISH_ID_fkey")
-
-  @@rls
+// ─── Enums (stored as text, enforced by generated CHECK constraints) ───────────────────────────
+enum SessionStatus {
+  @@type("pg/text@1")
+  shopping = "shopping"
+  cooking = "cooking"
+  serving = "serving"
+  served = "served"
+  abandoned = "abandoned"
 }
 
-model PLAYERS {
-  pLAYERSID       BigInt                 @id(map: "PLAYERS_pkey") @default(autoincrement()) @map("PLAYERS_ID")
-  nAME            String?                @map("NAME")
-  uSERSUB         String?                @unique(map: "PLAYERS_USER_SUB_key") @map("USER_SUB")
-  cREATEDAT       DateTime(precision: 6) @default(now()) @map("CREATED_AT")
-  cOOKINGSESSIONS COOKINGSESSIONS[]
-  mEDALS          MEDALS[]
-
-  @@rls
+enum MarketStall {
+  @@type("pg/text@1")
+  fish = "fish"
+  meat = "meat"
+  produce = "produce"
+  dryGoods = "dry_goods"
 }
 
-model COOKINGSESSIONS {
-  cOOKINGSESSIONSID Uuid                    @id(map: "COOKING_SESSIONS_pkey") @default(sql`gen_random_uuid()`) @map("COOKING_SESSIONS_ID")
-  dISHID            BigInt?                 @map("DISH_ID")
-  sESSIONSTATUS     String?                 @map("SESSION_STATUS")
-  sTEPIDX           BigInt?                 @map("STEP_IDX")
-  pAUSEDAT          DateTime(precision: 6)? @map("PAUSED_AT")
-  tIMERSTARTEDAT    DateTime(precision: 6)? @map("TIMER_STARTED_AT")
-  pAUSEDTOTALMS     DateTime(precision: 6)? @map("PAUSED_TOTAL_MS")
-  sTARTEDAT         DateTime(precision: 6)? @map("STARTED_AT")
-  uPDATEDAT         DateTime(precision: 6)? @map("UPDATED_AT")
-  sERVEDAT          DateTime(precision: 6)? @map("SERVED_AT")
-  cREATEDAT         DateTime(precision: 6)  @default(now()) @map("CREATED_AT")
-  pLAYERID          BigInt?                 @map("PLAYER_ID")
-  dISH              DISHES?                 @relation(fields: [dISHID], references: [dISHESID], map: "COOKING_SESSIONS_DISH_ID_fkey", index: false)
-  pLAYER            PLAYERS?                @relation(fields: [pLAYERID], references: [pLAYERSID], map: "COOKING_SESSIONS_PLAYER_ID_fkey", index: false)
-
-  @@rls
-  @@map("COOKING_SESSIONS")
+enum KitchenTool {
+  @@type("pg/text@1")
+  board = "board"
+  mortar = "mortar"
+  pot = "pot"
+  pan = "pan"
+  bowl = "bowl"
 }
 
-model INGREDIENTS {
-  iNGREDIENTSID   BigInt                 @id(map: "INGREDIENTS_pkey") @default(autoincrement()) @map("INGREDIENTS_ID")
-  nAME            String?                @map("NAME")
-  nOTNEEDEDHINT   String?                @map("NOT_NEEDED_HINT")
-  cREATEDAT       DateTime(precision: 6) @default(now()) @map("CREATED_AT")
-  dISHINGREDIENTS DISHINGREDIENTS[]
-
-  @@rls
+enum StepAction {
+  @@type("pg/text@1")
+  chop = "chop"
+  pound = "pound"
+  toast = "toast"
+  fry = "fry"
+  boil = "boil"
+  simmer = "simmer"
+  stir = "stir"
+  add = "add"
+  mix = "mix"
 }
 
-model DISHINGREDIENTS {
-  dISHINGREDIENTSID BigInt                 @id(map: "DISH_INGREDIENTS_pkey") @default(autoincrement()) @map("DISH_INGREDIENTS_ID")
-  dISHID            BigInt?                @map("DISH_ID")
-  iNGREDIENTID      BigInt?                @map("INGREDIENT_ID")
-  qTY               BigInt?                @map("QTY")
-  cREATEDAT         DateTime(precision: 6) @default(now()) @map("CREATED_AT")
-  dISH              DISHES?                @relation(fields: [dISHID], references: [dISHESID], map: "DISH_INGREDIENTS_DISH_ID_fkey", index: false)
-  iNGREDIENT        INGREDIENTS?           @relation(fields: [iNGREDIENTID], references: [iNGREDIENTSID], map: "DISH_INGREDIENTS_INGREDIENT_ID_fkey", index: false)
+// ─── Catalog (same for every player) ──────────────────────────────────────────────────────────
+model Dish {
+  id                BigInt                  @id(map: "DISHES_pkey") @default(autoincrement()) @map("DISHES_ID")
+  slug              String                  @unique(map: "DISHES_SLUG_key") @map("SLUG")
+  name              String                  @map("NAME")
+  description       String?                 @map("DESCRIPTION")
+  story             String?                 @map("STORY")
+  grandmaLine       String?                 @map("GRANDMA_LINE")
+  sortOrder         Int                     @default(0) @map("SORT_ORDER")
+  festivalName      String?                 @map("FESTIVAL_NAME")
+  unlockAfterDishId BigInt?                 @map("UNLOCK_AFTER_DISH_ID")
+  festivalFrom      DateTime(precision: 6)? @map("FESTIVAL_FROM")
+  festivalTo        DateTime(precision: 6)? @map("FESTIVAL_TO")
+  createdAt         DateTime(precision: 6)  @default(now()) @map("CREATED_AT")
+  // Restrict: deleting a prerequisite must never silently unlock the dishes that depend on it.
+  unlockAfterDish   Dish?                   @relation(name: "DISHES_UNLOCK_AFTER_DISH_ID_fkey", fields: [unlockAfterDishId], references: [id], map: "DISHES_UNLOCK_AFTER_DISH_ID_fkey", onDelete: Restrict)
+  unlocks           Dish[]                  @relation(name: "DISHES_UNLOCK_AFTER_DISH_ID_fkey")
+  ingredients       DishIngredient[]
+  steps             DishStep[]
+  garnishes         DishGarnish[]
+  cookingSessions   CookingSession[]
+  medals            Medal[]
 
+  @@index([unlockAfterDishId], name: "DISHES_UNLOCK_AFTER_DISH_ID_idx")
+  @@check(expression: sql`"FESTIVAL_FROM" IS NULL OR "FESTIVAL_TO" IS NULL OR "FESTIVAL_FROM" <= "FESTIVAL_TO"`, name: "DISHES_festival_window")
+  @@check(expression: sql`"UNLOCK_AFTER_DISH_ID" IS NULL OR "UNLOCK_AFTER_DISH_ID" <> "DISHES_ID"`, name: "DISHES_no_self_unlock")
+  @@check(expression: sql`"SLUG" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "DISHES_slug_format")
+  @@rls
+  @@map("DISHES")
+}
+
+model Ingredient {
+  id              BigInt                 @id(map: "INGREDIENTS_pkey") @default(autoincrement()) @map("INGREDIENTS_ID")
+  slug            String                 @unique(map: "INGREDIENTS_SLUG_key") @map("SLUG")
+  name            String                 @map("NAME")
+  stall           MarketStall            @map("STALL")
+  swatch          String?                @map("SWATCH") // hex colour for the market/list dot, e.g. #E8C77A
+  createdAt       DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  dishIngredients DishIngredient[]
+  stepIngredients DishStepIngredient[]
+  basketItems     SessionBasketItem[]
+
+  @@check(expression: sql`"SLUG" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "INGREDIENTS_slug_format")
+  @@check(expression: sql`"SWATCH" IS NULL OR "SWATCH" ~ '^#[0-9A-Fa-f]{6}$'`, name: "INGREDIENTS_swatch_hex")
+  @@rls
+  @@map("INGREDIENTS")
+}
+
+/// What the market shows for a dish: required ingredients, plus look-alikes (isRequired = false).
+model DishIngredient {
+  id            BigInt                 @id(map: "DISH_INGREDIENTS_pkey") @default(autoincrement()) @map("DISH_INGREDIENTS_ID")
+  dishId        BigInt                 @map("DISH_ID")
+  ingredientId  BigInt                 @map("INGREDIENT_ID")
+  isRequired    Boolean                @map("IS_REQUIRED")
+  wrongPickHint String?                @map("WRONG_PICK_HINT") // the vendor's line when a look-alike is picked
+  createdAt     DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  dish          Dish                   @relation(fields: [dishId], references: [id], map: "DISH_INGREDIENTS_DISH_ID_fkey", onDelete: Cascade, index: false) // covered by the (DISH_ID, INGREDIENT_ID) unique key
+  ingredient    Ingredient             @relation(fields: [ingredientId], references: [id], map: "DISH_INGREDIENTS_INGREDIENT_ID_fkey", onDelete: Restrict)
+
+  @@unique([dishId, ingredientId], map: "DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key")
+  @@index([ingredientId], name: "DISH_INGREDIENTS_INGREDIENT_ID_idx")
+  @@check(expression: sql`"IS_REQUIRED" OR "WRONG_PICK_HINT" IS NOT NULL`, name: "DISH_INGREDIENTS_lookalike_has_hint")
   @@rls
   @@map("DISH_INGREDIENTS")
 }
 
-model MEDALS {
-  mEDALSID  BigInt                  @id(map: "MEDALS_pkey") @default(autoincrement()) @map("MEDALS_ID")
-  pLAYERID  BigInt?                 @map("PLAYER_ID")
-  dISHID    BigInt?                 @map("DISH_ID")
-  tIERRANK  BigInt?                 @map("TIER_RANK")
-  sCORE     BigInt?                 @map("SCORE")
-  eARNEDAT  DateTime(precision: 6)? @map("EARNED_AT")
-  cREATEDAT DateTime(precision: 6)  @default(now()) @map("CREATED_AT")
-  dISH      DISHES?                 @relation(fields: [dISHID], references: [dISHESID], map: "MEDALS_DISH_ID_fkey", index: false)
-  pLAYER    PLAYERS?                @relation(fields: [pLAYERID], references: [pLAYERSID], map: "MEDALS_PLAYER_ID_fkey", index: false)
+/// One kitchen step card. `position` is 1-based and unique per dish.
+model DishStep {
+  id              BigInt                 @id(map: "DISH_STEPS_pkey") @default(autoincrement()) @map("DISH_STEPS_ID")
+  dishId          BigInt                 @map("DISH_ID")
+  position        Int                    @map("POSITION")
+  title           String                 @map("TITLE")
+  action          StepAction             @map("ACTION")
+  tool            KitchenTool            @map("TOOL")
+  durationSeconds Int?                   @map("DURATION_SECONDS") // timed steps only (e.g. simmer)
+  tip             String?                @map("TIP")
+  createdAt       DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  dish            Dish                   @relation(fields: [dishId], references: [id], map: "DISH_STEPS_DISH_ID_fkey", onDelete: Cascade, index: false) // covered by (DISH_ID, POSITION)
+  ingredients     DishStepIngredient[]
+  results         SessionStepResult[]
 
+  @@unique([dishId, position], map: "DISH_STEPS_DISH_ID_POSITION_key")
+  @@check(expression: sql`"POSITION" >= 1`, name: "DISH_STEPS_position_positive")
+  @@check(expression: sql`"DURATION_SECONDS" IS NULL OR "DURATION_SECONDS" > 0`, name: "DISH_STEPS_duration_positive")
   @@rls
+  @@map("DISH_STEPS")
 }
 
-model USERDETAILS {
-  sUB       String(storage: varchar) @id(map: "USERDETAILS_pkey") @map("SUB")
-  cREATEDAT DateTime(precision: 6)   @default(now()) @map("CREATED_AT")
-  lASTLOGIN DateTime(precision: 6)?  @map("LAST_LOGIN")
-  sTATUS    Boolean                  @default(false) @map("STATUS")
-  eMAIL     String?                  @map("EMAIL")
+/// Which basket ingredients a step uses (dragged onto the step's tool).
+model DishStepIngredient {
+  stepId       BigInt     @map("STEP_ID")
+  ingredientId BigInt     @map("INGREDIENT_ID")
+  step         DishStep   @relation(fields: [stepId], references: [id], map: "DISH_STEP_INGREDIENTS_STEP_ID_fkey", onDelete: Cascade, index: false) // covered by the primary key
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], map: "DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey", onDelete: Restrict)
+
+  @@id([stepId, ingredientId], map: "DISH_STEP_INGREDIENTS_pkey")
+  @@index([ingredientId], name: "DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx")
+  @@rls
+  @@map("DISH_STEP_INGREDIENTS")
+}
+
+/// Toppings offered on the serve screen. isClassic = counts toward the medal.
+model DishGarnish {
+  id        BigInt                 @id(map: "DISH_GARNISHES_pkey") @default(autoincrement()) @map("DISH_GARNISHES_ID")
+  dishId    BigInt                 @map("DISH_ID")
+  name      String                 @map("NAME")
+  isClassic Boolean                @default(true) @map("IS_CLASSIC")
+  position  Int                    @map("POSITION")
+  createdAt DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  dish      Dish                   @relation(fields: [dishId], references: [id], map: "DISH_GARNISHES_DISH_ID_fkey", onDelete: Cascade, index: false) // covered by (DISH_ID, NAME)
+  picks     SessionGarnish[]
+
+  @@unique([dishId, name], map: "DISH_GARNISHES_DISH_ID_NAME_key")
+  @@unique([dishId, position], map: "DISH_GARNISHES_DISH_ID_POSITION_key")
+  @@check(expression: sql`"POSITION" >= 1`, name: "DISH_GARNISHES_position_positive")
+  @@rls
+  @@map("DISH_GARNISHES")
+}
+
+// ─── Players and their runs ───────────────────────────────────────────────────────────────────
+
+/// One row per Cognito user (sub). Created at sign-up, updated at every sign-in.
+model Player {
+  id              BigInt                  @id(map: "PLAYERS_pkey") @default(autoincrement()) @map("PLAYERS_ID")
+  name            String?                 @map("NAME")
+  userSub         String                  @unique(map: "PLAYERS_USER_SUB_key") @map("USER_SUB")
+  email           String                  @map("EMAIL")
+  emailVerified   Boolean                 @default(false) @map("EMAIL_VERIFIED")
+  lastLoginAt     DateTime(precision: 6)? @map("LAST_LOGIN")
+  createdAt       DateTime(precision: 6)  @default(now()) @map("CREATED_AT")
+  cookingSessions CookingSession[]
+  medals          Medal[]
 
   @@rls
+  @@map("PLAYERS")
+}
+
+/// One play-through of one dish. At most one unfinished run per player (partial unique index).
+model CookingSession {
+  id             Uuid                    @id(map: "COOKING_SESSIONS_pkey") @default(sql`gen_random_uuid()`) @map("COOKING_SESSIONS_ID")
+  dishId         BigInt                  @map("DISH_ID")
+  playerId       BigInt                  @map("PLAYER_ID")
+  status         SessionStatus           @default(shopping) @map("SESSION_STATUS")
+  stepIdx        Int                     @default(0) @map("STEP_IDX") // number of kitchen steps completed
+  wrongPicks     Int                     @default(0) @map("WRONG_PICKS")
+  timerStartedAt DateTime(precision: 6)? @map("TIMER_STARTED_AT") // when the current step started
+  pausedAt       DateTime(precision: 6)? @map("PAUSED_AT") // set = paused (in any phase)
+  pausedTotalMs  BigInt                  @default(0) @map("PAUSED_TOTAL_MS")
+  startedAt      DateTime(precision: 6)  @default(now()) @map("STARTED_AT")
+  updatedAt      DateTime(precision: 6)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("UPDATED_AT")
+  servedAt       DateTime(precision: 6)? @map("SERVED_AT")
+  score          Int?                    @map("SCORE") // 0–100, set when served
+  tierRank       Int?                    @map("TIER_RANK") // 1 gold, 2 silver, 3 bronze; set when served
+  createdAt      DateTime(precision: 6)  @default(now()) @map("CREATED_AT")
+  dish           Dish                    @relation(fields: [dishId], references: [id], map: "COOKING_SESSIONS_DISH_ID_fkey", onDelete: Restrict)
+  player         Player                  @relation(fields: [playerId], references: [id], map: "COOKING_SESSIONS_PLAYER_ID_fkey", onDelete: Cascade)
+  basketItems    SessionBasketItem[]
+  stepResults    SessionStepResult[]
+  garnishes      SessionGarnish[]
+  medals         Medal[]
+
+  @@index([playerId], name: "COOKING_SESSIONS_PLAYER_ID_idx")
+  @@index([dishId], name: "COOKING_SESSIONS_DISH_ID_idx")
+  @@index([playerId], unique: true, where: sql`"SESSION_STATUS" NOT IN ('served', 'abandoned')`, name: "COOKING_SESSIONS_one_active_per_player")
+  @@check(expression: sql`"STEP_IDX" >= 0 AND "WRONG_PICKS" >= 0 AND "PAUSED_TOTAL_MS" >= 0`, name: "COOKING_SESSIONS_counters_non_negative")
+  @@check(expression: sql`"SCORE" IS NULL OR "SCORE" BETWEEN 0 AND 100`, name: "COOKING_SESSIONS_score_range")
+  @@check(expression: sql`"TIER_RANK" IS NULL OR "TIER_RANK" BETWEEN 1 AND 3`, name: "COOKING_SESSIONS_tier_range")
+  @@check(expression: sql`("SESSION_STATUS" = 'served') = ("SERVED_AT" IS NOT NULL AND "SCORE" IS NOT NULL AND "TIER_RANK" IS NOT NULL)`, name: "COOKING_SESSIONS_served_has_result")
+  @@rls
+  @@map("COOKING_SESSIONS")
+}
+
+/// Ingredients currently in a run's market basket (required ones and wrong picks alike).
+model SessionBasketItem {
+  sessionId    Uuid                   @map("SESSION_ID")
+  ingredientId BigInt                 @map("INGREDIENT_ID")
+  addedAt      DateTime(precision: 6) @default(now()) @map("ADDED_AT")
+  session      CookingSession         @relation(fields: [sessionId], references: [id], map: "SESSION_BASKET_ITEMS_SESSION_ID_fkey", onDelete: Cascade, index: false) // covered by the primary key
+  ingredient   Ingredient             @relation(fields: [ingredientId], references: [id], map: "SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey", onDelete: Restrict)
+
+  @@id([sessionId, ingredientId], map: "SESSION_BASKET_ITEMS_pkey")
+  @@index([ingredientId], name: "SESSION_BASKET_ITEMS_INGREDIENT_ID_idx")
+  @@rls
+  @@map("SESSION_BASKET_ITEMS")
+}
+
+/// Server-recorded outcome of each kitchen step, so "on time" can't be faked by the client.
+model SessionStepResult {
+  sessionId   Uuid                   @map("SESSION_ID")
+  stepId      BigInt                 @map("STEP_ID")
+  startedAt   DateTime(precision: 6) @map("STARTED_AT")
+  completedAt DateTime(precision: 6) @map("COMPLETED_AT")
+  onTime      Boolean                @map("ON_TIME")
+  mistakes    Int                    @default(0) @map("MISTAKES")
+  session     CookingSession         @relation(fields: [sessionId], references: [id], map: "SESSION_STEP_RESULTS_SESSION_ID_fkey", onDelete: Cascade, index: false) // covered by the primary key
+  step        DishStep               @relation(fields: [stepId], references: [id], map: "SESSION_STEP_RESULTS_STEP_ID_fkey", onDelete: Restrict)
+
+  @@id([sessionId, stepId], map: "SESSION_STEP_RESULTS_pkey")
+  @@index([stepId], name: "SESSION_STEP_RESULTS_STEP_ID_idx")
+  @@check(expression: sql`"COMPLETED_AT" >= "STARTED_AT" AND "MISTAKES" >= 0`, name: "SESSION_STEP_RESULTS_sane")
+  @@rls
+  @@map("SESSION_STEP_RESULTS")
+}
+
+/// Toppings the player put on the bowl at the serve screen.
+model SessionGarnish {
+  sessionId Uuid           @map("SESSION_ID")
+  garnishId BigInt         @map("GARNISH_ID")
+  session   CookingSession @relation(fields: [sessionId], references: [id], map: "SESSION_GARNISHES_SESSION_ID_fkey", onDelete: Cascade, index: false) // covered by the primary key
+  garnish   DishGarnish    @relation(fields: [garnishId], references: [id], map: "SESSION_GARNISHES_GARNISH_ID_fkey", onDelete: Restrict)
+
+  @@id([sessionId, garnishId], map: "SESSION_GARNISHES_pkey")
+  @@index([garnishId], name: "SESSION_GARNISHES_GARNISH_ID_idx")
+  @@rls
+  @@map("SESSION_GARNISHES")
+}
+
+/// Best medal per player per dish (every attempt's score lives on its CookingSession).
+model Medal {
+  id        BigInt                 @id(map: "MEDALS_pkey") @default(autoincrement()) @map("MEDALS_ID")
+  playerId  BigInt                 @map("PLAYER_ID")
+  dishId    BigInt                 @map("DISH_ID")
+  sessionId Uuid                   @map("SESSION_ID") // the run that earned this (best) medal
+  tierRank  Int                    @map("TIER_RANK") // 1 gold, 2 silver, 3 bronze
+  score     Int                    @map("SCORE")
+  earnedAt  DateTime(precision: 6) @default(now()) @map("EARNED_AT")
+  createdAt DateTime(precision: 6) @default(now()) @map("CREATED_AT")
+  dish      Dish                   @relation(fields: [dishId], references: [id], map: "MEDALS_DISH_ID_fkey", onDelete: Restrict)
+  player    Player                 @relation(fields: [playerId], references: [id], map: "MEDALS_PLAYER_ID_fkey", onDelete: Cascade, index: false) // covered by (PLAYER_ID, DISH_ID)
+  session   CookingSession         @relation(fields: [sessionId], references: [id], map: "MEDALS_SESSION_ID_fkey", onDelete: Restrict)
+
+  @@unique([playerId, dishId], map: "MEDALS_PLAYER_ID_DISH_ID_key")
+  @@index([dishId], name: "MEDALS_DISH_ID_idx")
+  @@index([sessionId], name: "MEDALS_SESSION_ID_idx")
+  @@check(expression: sql`"TIER_RANK" BETWEEN 1 AND 3`, name: "MEDALS_tier_range")
+  @@check(expression: sql`"SCORE" BETWEEN 0 AND 100`, name: "MEDALS_score_range")
+  @@rls
+  @@map("MEDALS")
 }
 
 namespace extensions {

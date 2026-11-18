@@ -23,8 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'f3cd108dd245571eb7a41413f2547b7f7a071d9df836eaf6751180a5a2004650'>;
-export type ExecutionHash = ExecutionHashBase<string>;
+  StorageHashBase<'5fcd9cf54769a6bc14eb67fd93fa0f79cba0a88ead1507f57703bf523cf7894f'>;
+export type ExecutionHash =
+  ExecutionHashBase<'c65fd731482cd78f4d976db9d84343146141b2fba2d648729ab6cb23ea398962'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -274,7 +275,36 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly CookingSession: {
+        readonly status: {
+          readonly output: 'shopping' | 'cooking' | 'serving' | 'served' | 'abandoned';
+          readonly input: 'shopping' | 'cooking' | 'serving' | 'served' | 'abandoned';
+        };
+      };
+      readonly DishStep: {
+        readonly action: {
+          readonly output:
+            'chop' | 'pound' | 'toast' | 'fry' | 'boil' | 'simmer' | 'stir' | 'add' | 'mix';
+          readonly input:
+            'chop' | 'pound' | 'toast' | 'fry' | 'boil' | 'simmer' | 'stir' | 'add' | 'mix';
+        };
+        readonly tool: {
+          readonly output: 'board' | 'mortar' | 'pot' | 'pan' | 'bowl';
+          readonly input: 'board' | 'mortar' | 'pot' | 'pan' | 'bowl';
+        };
+      };
+      readonly Ingredient: {
+        readonly stall: {
+          readonly output: 'fish' | 'meat' | 'produce' | 'dry_goods';
+          readonly input: 'fish' | 'meat' | 'produce' | 'dry_goods';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -291,7 +321,34 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly COOKING_SESSIONS: {
+      readonly SESSION_STATUS: {
+        readonly output: 'shopping' | 'cooking' | 'serving' | 'served' | 'abandoned';
+        readonly input: 'shopping' | 'cooking' | 'serving' | 'served' | 'abandoned';
+      };
+    };
+    readonly DISH_STEPS: {
+      readonly ACTION: {
+        readonly output:
+          'chop' | 'pound' | 'toast' | 'fry' | 'boil' | 'simmer' | 'stir' | 'add' | 'mix';
+        readonly input:
+          'chop' | 'pound' | 'toast' | 'fry' | 'boil' | 'simmer' | 'stir' | 'add' | 'mix';
+      };
+      readonly TOOL: {
+        readonly output: 'board' | 'mortar' | 'pot' | 'pan' | 'bowl';
+        readonly input: 'board' | 'mortar' | 'pot' | 'pan' | 'bowl';
+      };
+    };
+    readonly INGREDIENTS: {
+      readonly STALL: {
+        readonly output: 'fish' | 'meat' | 'produce' | 'dry_goods';
+        readonly input: 'fish' | 'meat' | 'produce' | 'dry_goods';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -308,96 +365,184 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
-  export type public_COOKINGSESSIONS = {
-    cOOKINGSESSIONSID: FieldOutputTypes['public']['COOKINGSESSIONS']['cOOKINGSESSIONSID'];
-    cREATEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['cREATEDAT'];
-    dISHID: FieldOutputTypes['public']['COOKINGSESSIONS']['dISHID'];
-    pAUSEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['pAUSEDAT'];
-    pAUSEDTOTALMS: FieldOutputTypes['public']['COOKINGSESSIONS']['pAUSEDTOTALMS'];
-    pLAYERID: FieldOutputTypes['public']['COOKINGSESSIONS']['pLAYERID'];
-    sERVEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['sERVEDAT'];
-    sESSIONSTATUS: FieldOutputTypes['public']['COOKINGSESSIONS']['sESSIONSTATUS'];
-    sTARTEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['sTARTEDAT'];
-    sTEPIDX: FieldOutputTypes['public']['COOKINGSESSIONS']['sTEPIDX'];
-    tIMERSTARTEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['tIMERSTARTEDAT'];
-    uPDATEDAT: FieldOutputTypes['public']['COOKINGSESSIONS']['uPDATEDAT'];
-    dISH: public_DISHES | null;
-    pLAYER: public_PLAYERS | null;
-    readonly [RelationKeys]?: 'dISH' | 'pLAYER';
-  };
-  export type public_DISHES = {
-    cREATEDAT: FieldOutputTypes['public']['DISHES']['cREATEDAT'];
-    dISHESID: FieldOutputTypes['public']['DISHES']['dISHESID'];
-    fESTIVALFROM: FieldOutputTypes['public']['DISHES']['fESTIVALFROM'];
-    fESTIVALTO: FieldOutputTypes['public']['DISHES']['fESTIVALTO'];
-    nAME: FieldOutputTypes['public']['DISHES']['nAME'];
-    uNLOCKAFTERDISHID: FieldOutputTypes['public']['DISHES']['uNLOCKAFTERDISHID'];
-    cOOKINGSESSIONS: public_COOKINGSESSIONS[];
-    dISHES: public_DISHES[];
-    dISHINGREDIENTS: public_DISHINGREDIENTS[];
-    mEDALS: public_MEDALS[];
-    uNLOCKAFTERDISH: public_DISHES | null;
+  export type public_CookingSession = {
+    createdAt: FieldOutputTypes['public']['CookingSession']['createdAt'];
+    dishId: FieldOutputTypes['public']['CookingSession']['dishId'];
+    id: FieldOutputTypes['public']['CookingSession']['id'];
+    pausedAt: FieldOutputTypes['public']['CookingSession']['pausedAt'];
+    pausedTotalMs: FieldOutputTypes['public']['CookingSession']['pausedTotalMs'];
+    playerId: FieldOutputTypes['public']['CookingSession']['playerId'];
+    score: FieldOutputTypes['public']['CookingSession']['score'];
+    servedAt: FieldOutputTypes['public']['CookingSession']['servedAt'];
+    startedAt: FieldOutputTypes['public']['CookingSession']['startedAt'];
+    status: FieldOutputTypes['public']['CookingSession']['status'];
+    stepIdx: FieldOutputTypes['public']['CookingSession']['stepIdx'];
+    tierRank: FieldOutputTypes['public']['CookingSession']['tierRank'];
+    timerStartedAt: FieldOutputTypes['public']['CookingSession']['timerStartedAt'];
+    updatedAt: FieldOutputTypes['public']['CookingSession']['updatedAt'];
+    wrongPicks: FieldOutputTypes['public']['CookingSession']['wrongPicks'];
+    basketItems: public_SessionBasketItem[];
+    dish: public_Dish;
+    garnishes: public_SessionGarnish[];
+    medals: public_Medal[];
+    player: public_Player;
+    stepResults: public_SessionStepResult[];
     readonly [RelationKeys]?:
-      'cOOKINGSESSIONS' | 'dISHES' | 'dISHINGREDIENTS' | 'mEDALS' | 'uNLOCKAFTERDISH';
+      'basketItems' | 'dish' | 'garnishes' | 'medals' | 'player' | 'stepResults';
   };
-  export type public_DISHINGREDIENTS = {
-    cREATEDAT: FieldOutputTypes['public']['DISHINGREDIENTS']['cREATEDAT'];
-    dISHID: FieldOutputTypes['public']['DISHINGREDIENTS']['dISHID'];
-    dISHINGREDIENTSID: FieldOutputTypes['public']['DISHINGREDIENTS']['dISHINGREDIENTSID'];
-    iNGREDIENTID: FieldOutputTypes['public']['DISHINGREDIENTS']['iNGREDIENTID'];
-    qTY: FieldOutputTypes['public']['DISHINGREDIENTS']['qTY'];
-    dISH: public_DISHES | null;
-    iNGREDIENT: public_INGREDIENTS | null;
-    readonly [RelationKeys]?: 'dISH' | 'iNGREDIENT';
+  export type public_Dish = {
+    createdAt: FieldOutputTypes['public']['Dish']['createdAt'];
+    description: FieldOutputTypes['public']['Dish']['description'];
+    festivalFrom: FieldOutputTypes['public']['Dish']['festivalFrom'];
+    festivalName: FieldOutputTypes['public']['Dish']['festivalName'];
+    festivalTo: FieldOutputTypes['public']['Dish']['festivalTo'];
+    grandmaLine: FieldOutputTypes['public']['Dish']['grandmaLine'];
+    id: FieldOutputTypes['public']['Dish']['id'];
+    name: FieldOutputTypes['public']['Dish']['name'];
+    slug: FieldOutputTypes['public']['Dish']['slug'];
+    sortOrder: FieldOutputTypes['public']['Dish']['sortOrder'];
+    story: FieldOutputTypes['public']['Dish']['story'];
+    unlockAfterDishId: FieldOutputTypes['public']['Dish']['unlockAfterDishId'];
+    cookingSessions: public_CookingSession[];
+    garnishes: public_DishGarnish[];
+    ingredients: public_DishIngredient[];
+    medals: public_Medal[];
+    steps: public_DishStep[];
+    unlockAfterDish: public_Dish | null;
+    unlocks: public_Dish[];
+    readonly [RelationKeys]?:
+      | 'cookingSessions'
+      | 'garnishes'
+      | 'ingredients'
+      | 'medals'
+      | 'steps'
+      | 'unlockAfterDish'
+      | 'unlocks';
   };
-  export type public_INGREDIENTS = {
-    cREATEDAT: FieldOutputTypes['public']['INGREDIENTS']['cREATEDAT'];
-    iNGREDIENTSID: FieldOutputTypes['public']['INGREDIENTS']['iNGREDIENTSID'];
-    nAME: FieldOutputTypes['public']['INGREDIENTS']['nAME'];
-    nOTNEEDEDHINT: FieldOutputTypes['public']['INGREDIENTS']['nOTNEEDEDHINT'];
-    dISHINGREDIENTS: public_DISHINGREDIENTS[];
-    readonly [RelationKeys]?: 'dISHINGREDIENTS';
+  export type public_DishGarnish = {
+    createdAt: FieldOutputTypes['public']['DishGarnish']['createdAt'];
+    dishId: FieldOutputTypes['public']['DishGarnish']['dishId'];
+    id: FieldOutputTypes['public']['DishGarnish']['id'];
+    isClassic: FieldOutputTypes['public']['DishGarnish']['isClassic'];
+    name: FieldOutputTypes['public']['DishGarnish']['name'];
+    position: FieldOutputTypes['public']['DishGarnish']['position'];
+    dish: public_Dish;
+    picks: public_SessionGarnish[];
+    readonly [RelationKeys]?: 'dish' | 'picks';
   };
-  export type public_MEDALS = {
-    cREATEDAT: FieldOutputTypes['public']['MEDALS']['cREATEDAT'];
-    dISHID: FieldOutputTypes['public']['MEDALS']['dISHID'];
-    eARNEDAT: FieldOutputTypes['public']['MEDALS']['eARNEDAT'];
-    mEDALSID: FieldOutputTypes['public']['MEDALS']['mEDALSID'];
-    pLAYERID: FieldOutputTypes['public']['MEDALS']['pLAYERID'];
-    sCORE: FieldOutputTypes['public']['MEDALS']['sCORE'];
-    tIERRANK: FieldOutputTypes['public']['MEDALS']['tIERRANK'];
-    dISH: public_DISHES | null;
-    pLAYER: public_PLAYERS | null;
-    readonly [RelationKeys]?: 'dISH' | 'pLAYER';
+  export type public_DishIngredient = {
+    createdAt: FieldOutputTypes['public']['DishIngredient']['createdAt'];
+    dishId: FieldOutputTypes['public']['DishIngredient']['dishId'];
+    id: FieldOutputTypes['public']['DishIngredient']['id'];
+    ingredientId: FieldOutputTypes['public']['DishIngredient']['ingredientId'];
+    isRequired: FieldOutputTypes['public']['DishIngredient']['isRequired'];
+    wrongPickHint: FieldOutputTypes['public']['DishIngredient']['wrongPickHint'];
+    dish: public_Dish;
+    ingredient: public_Ingredient;
+    readonly [RelationKeys]?: 'dish' | 'ingredient';
   };
-  export type public_PLAYERS = {
-    cREATEDAT: FieldOutputTypes['public']['PLAYERS']['cREATEDAT'];
-    nAME: FieldOutputTypes['public']['PLAYERS']['nAME'];
-    pLAYERSID: FieldOutputTypes['public']['PLAYERS']['pLAYERSID'];
-    uSERSUB: FieldOutputTypes['public']['PLAYERS']['uSERSUB'];
-    cOOKINGSESSIONS: public_COOKINGSESSIONS[];
-    mEDALS: public_MEDALS[];
-    readonly [RelationKeys]?: 'cOOKINGSESSIONS' | 'mEDALS';
+  export type public_DishStep = {
+    action: FieldOutputTypes['public']['DishStep']['action'];
+    createdAt: FieldOutputTypes['public']['DishStep']['createdAt'];
+    dishId: FieldOutputTypes['public']['DishStep']['dishId'];
+    durationSeconds: FieldOutputTypes['public']['DishStep']['durationSeconds'];
+    id: FieldOutputTypes['public']['DishStep']['id'];
+    position: FieldOutputTypes['public']['DishStep']['position'];
+    tip: FieldOutputTypes['public']['DishStep']['tip'];
+    title: FieldOutputTypes['public']['DishStep']['title'];
+    tool: FieldOutputTypes['public']['DishStep']['tool'];
+    dish: public_Dish;
+    ingredients: public_DishStepIngredient[];
+    results: public_SessionStepResult[];
+    readonly [RelationKeys]?: 'dish' | 'ingredients' | 'results';
   };
-  export type public_USERDETAILS = {
-    cREATEDAT: FieldOutputTypes['public']['USERDETAILS']['cREATEDAT'];
-    eMAIL: FieldOutputTypes['public']['USERDETAILS']['eMAIL'];
-    lASTLOGIN: FieldOutputTypes['public']['USERDETAILS']['lASTLOGIN'];
-    sTATUS: FieldOutputTypes['public']['USERDETAILS']['sTATUS'];
-    sUB: FieldOutputTypes['public']['USERDETAILS']['sUB'];
-    readonly [RelationKeys]?: never;
+  export type public_DishStepIngredient = {
+    ingredientId: FieldOutputTypes['public']['DishStepIngredient']['ingredientId'];
+    stepId: FieldOutputTypes['public']['DishStepIngredient']['stepId'];
+    ingredient: public_Ingredient;
+    step: public_DishStep;
+    readonly [RelationKeys]?: 'ingredient' | 'step';
+  };
+  export type public_Ingredient = {
+    createdAt: FieldOutputTypes['public']['Ingredient']['createdAt'];
+    id: FieldOutputTypes['public']['Ingredient']['id'];
+    name: FieldOutputTypes['public']['Ingredient']['name'];
+    slug: FieldOutputTypes['public']['Ingredient']['slug'];
+    stall: FieldOutputTypes['public']['Ingredient']['stall'];
+    swatch: FieldOutputTypes['public']['Ingredient']['swatch'];
+    basketItems: public_SessionBasketItem[];
+    dishIngredients: public_DishIngredient[];
+    stepIngredients: public_DishStepIngredient[];
+    readonly [RelationKeys]?: 'basketItems' | 'dishIngredients' | 'stepIngredients';
+  };
+  export type public_Medal = {
+    createdAt: FieldOutputTypes['public']['Medal']['createdAt'];
+    dishId: FieldOutputTypes['public']['Medal']['dishId'];
+    earnedAt: FieldOutputTypes['public']['Medal']['earnedAt'];
+    id: FieldOutputTypes['public']['Medal']['id'];
+    playerId: FieldOutputTypes['public']['Medal']['playerId'];
+    score: FieldOutputTypes['public']['Medal']['score'];
+    sessionId: FieldOutputTypes['public']['Medal']['sessionId'];
+    tierRank: FieldOutputTypes['public']['Medal']['tierRank'];
+    dish: public_Dish;
+    player: public_Player;
+    session: public_CookingSession;
+    readonly [RelationKeys]?: 'dish' | 'player' | 'session';
+  };
+  export type public_Player = {
+    createdAt: FieldOutputTypes['public']['Player']['createdAt'];
+    email: FieldOutputTypes['public']['Player']['email'];
+    emailVerified: FieldOutputTypes['public']['Player']['emailVerified'];
+    id: FieldOutputTypes['public']['Player']['id'];
+    lastLoginAt: FieldOutputTypes['public']['Player']['lastLoginAt'];
+    name: FieldOutputTypes['public']['Player']['name'];
+    userSub: FieldOutputTypes['public']['Player']['userSub'];
+    cookingSessions: public_CookingSession[];
+    medals: public_Medal[];
+    readonly [RelationKeys]?: 'cookingSessions' | 'medals';
+  };
+  export type public_SessionBasketItem = {
+    addedAt: FieldOutputTypes['public']['SessionBasketItem']['addedAt'];
+    ingredientId: FieldOutputTypes['public']['SessionBasketItem']['ingredientId'];
+    sessionId: FieldOutputTypes['public']['SessionBasketItem']['sessionId'];
+    ingredient: public_Ingredient;
+    session: public_CookingSession;
+    readonly [RelationKeys]?: 'ingredient' | 'session';
+  };
+  export type public_SessionGarnish = {
+    garnishId: FieldOutputTypes['public']['SessionGarnish']['garnishId'];
+    sessionId: FieldOutputTypes['public']['SessionGarnish']['sessionId'];
+    garnish: public_DishGarnish;
+    session: public_CookingSession;
+    readonly [RelationKeys]?: 'garnish' | 'session';
+  };
+  export type public_SessionStepResult = {
+    completedAt: FieldOutputTypes['public']['SessionStepResult']['completedAt'];
+    mistakes: FieldOutputTypes['public']['SessionStepResult']['mistakes'];
+    onTime: FieldOutputTypes['public']['SessionStepResult']['onTime'];
+    sessionId: FieldOutputTypes['public']['SessionStepResult']['sessionId'];
+    startedAt: FieldOutputTypes['public']['SessionStepResult']['startedAt'];
+    stepId: FieldOutputTypes['public']['SessionStepResult']['stepId'];
+    session: public_CookingSession;
+    step: public_DishStep;
+    readonly [RelationKeys]?: 'session' | 'step';
   };
 }
 
 export declare const models: {
   public: {
-    COOKINGSESSIONS: Models.public_COOKINGSESSIONS;
-    DISHES: Models.public_DISHES;
-    DISHINGREDIENTS: Models.public_DISHINGREDIENTS;
-    INGREDIENTS: Models.public_INGREDIENTS;
-    MEDALS: Models.public_MEDALS;
-    PLAYERS: Models.public_PLAYERS;
-    USERDETAILS: Models.public_USERDETAILS;
+    CookingSession: Models.public_CookingSession;
+    Dish: Models.public_Dish;
+    DishGarnish: Models.public_DishGarnish;
+    DishIngredient: Models.public_DishIngredient;
+    DishStep: Models.public_DishStep;
+    DishStepIngredient: Models.public_DishStepIngredient;
+    Ingredient: Models.public_Ingredient;
+    Medal: Models.public_Medal;
+    Player: Models.public_Player;
+    SessionBasketItem: Models.public_SessionBasketItem;
+    SessionGarnish: Models.public_SessionGarnish;
+    SessionStepResult: Models.public_SessionStepResult;
   };
 };
 
@@ -447,7 +592,7 @@ type ContractBase = Omit<
                 readonly DISH_ID: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly PAUSED_AT: {
@@ -458,15 +603,24 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly PAUSED_TOTAL_MS: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
-                  readonly typeParams: { readonly precision: 6 };
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int8@1', '0'>;
+                  };
                   readonly many: false;
                 };
                 readonly PLAYER_ID: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly SCORE: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -480,19 +634,34 @@ type ContractBase = Omit<
                 readonly SESSION_STATUS: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'shopping'>;
+                  };
                   readonly many: false;
                 };
                 readonly STARTED_AT: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
                 readonly STEP_IDX: {
-                  readonly dataType: 'pg/int8';
-                  readonly codecId: 'pg/int8@1';
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly TIER_RANK: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -506,8 +675,19 @@ type ContractBase = Omit<
                 readonly UPDATED_AT: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly WRONG_PICKS: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
               };
@@ -516,7 +696,27 @@ type ContractBase = Omit<
                 readonly name: 'COOKING_SESSIONS_pkey';
               };
               uniques: readonly [];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'COOKING_SESSIONS_DISH_ID_idx_81337318';
+                  readonly prefix: 'COOKING_SESSIONS_DISH_ID_idx';
+                  readonly columns: readonly ['DISH_ID'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'COOKING_SESSIONS_PLAYER_ID_idx_38dbe959';
+                  readonly prefix: 'COOKING_SESSIONS_PLAYER_ID_idx';
+                  readonly columns: readonly ['PLAYER_ID'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'COOKING_SESSIONS_one_active_per_player_3c3d89d7';
+                  readonly prefix: 'COOKING_SESSIONS_one_active_per_player';
+                  readonly columns: readonly ['PLAYER_ID'];
+                  readonly where: "\"SESSION_STATUS\" NOT IN ('served', 'abandoned')";
+                  readonly unique: true;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
@@ -546,6 +746,86 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly DISH_GARNISHES: {
+              columns: {
+                readonly CREATED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly DISH_GARNISHES_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly DISH_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly IS_CLASSIC: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly NAME: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly POSITION: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['DISH_GARNISHES_ID'];
+                readonly name: 'DISH_GARNISHES_pkey';
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['DISH_ID', 'NAME'];
+                  readonly name: 'DISH_GARNISHES_DISH_ID_NAME_key';
+                },
+                {
+                  readonly columns: readonly ['DISH_ID', 'POSITION'];
+                  readonly name: 'DISH_GARNISHES_DISH_ID_POSITION_key';
+                },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_GARNISHES';
+                    readonly columns: readonly ['DISH_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISHES';
+                    readonly columns: readonly ['DISHES_ID'];
+                  };
+                  readonly name: 'DISH_GARNISHES_DISH_ID_fkey';
+                },
+              ];
+            };
             readonly DISH_INGREDIENTS: {
               columns: {
                 readonly CREATED_AT: {
@@ -559,7 +839,7 @@ type ContractBase = Omit<
                 readonly DISH_ID: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly DISH_INGREDIENTS_ID: {
@@ -575,12 +855,18 @@ type ContractBase = Omit<
                 readonly INGREDIENT_ID: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
-                readonly QTY: {
-                  readonly dataType: 'pg/int8';
-                  readonly codecId: 'pg/int8@1';
+                readonly IS_REQUIRED: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly WRONG_PICK_HINT: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -589,8 +875,20 @@ type ContractBase = Omit<
                 readonly columns: readonly ['DISH_INGREDIENTS_ID'];
                 readonly name: 'DISH_INGREDIENTS_pkey';
               };
-              uniques: readonly [];
-              indexes: readonly [];
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['DISH_ID', 'INGREDIENT_ID'];
+                  readonly name: 'DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624';
+                  readonly prefix: 'DISH_INGREDIENTS_INGREDIENT_ID_idx';
+                  readonly columns: readonly ['INGREDIENT_ID'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
@@ -620,6 +918,153 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly DISH_STEP_INGREDIENTS: {
+              columns: {
+                readonly INGREDIENT_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly STEP_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['STEP_ID', 'INGREDIENT_ID'];
+                readonly name: 'DISH_STEP_INGREDIENTS_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624';
+                  readonly prefix: 'DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx';
+                  readonly columns: readonly ['INGREDIENT_ID'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_STEP_INGREDIENTS';
+                    readonly columns: readonly ['STEP_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_STEPS';
+                    readonly columns: readonly ['DISH_STEPS_ID'];
+                  };
+                  readonly name: 'DISH_STEP_INGREDIENTS_STEP_ID_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_STEP_INGREDIENTS';
+                    readonly columns: readonly ['INGREDIENT_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'INGREDIENTS';
+                    readonly columns: readonly ['INGREDIENTS_ID'];
+                  };
+                  readonly name: 'DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey';
+                },
+              ];
+            };
+            readonly DISH_STEPS: {
+              columns: {
+                readonly ACTION: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly CREATED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly DISH_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly DISH_STEPS_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly DURATION_SECONDS: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly POSITION: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly TIP: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly TITLE: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly TOOL: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['DISH_STEPS_ID'];
+                readonly name: 'DISH_STEPS_pkey';
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['DISH_ID', 'POSITION'];
+                  readonly name: 'DISH_STEPS_DISH_ID_POSITION_key';
+                },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_STEPS';
+                    readonly columns: readonly ['DISH_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISHES';
+                    readonly columns: readonly ['DISHES_ID'];
+                  };
+                  readonly name: 'DISH_STEPS_DISH_ID_fkey';
+                },
+              ];
+            };
             readonly DISHES: {
               columns: {
                 readonly CREATED_AT: {
@@ -628,6 +1073,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly DESCRIPTION: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly DISHES_ID: {
@@ -647,6 +1098,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
+                readonly FESTIVAL_NAME: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly FESTIVAL_TO: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -654,7 +1111,35 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
+                readonly GRANDMA_LINE: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly NAME: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly SLUG: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly SORT_ORDER: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly STORY: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -671,8 +1156,17 @@ type ContractBase = Omit<
                 readonly columns: readonly ['DISHES_ID'];
                 readonly name: 'DISHES_pkey';
               };
-              uniques: readonly [];
-              indexes: readonly [];
+              uniques: readonly [
+                { readonly columns: readonly ['SLUG']; readonly name: 'DISHES_SLUG_key' },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced';
+                  readonly prefix: 'DISHES_UNLOCK_AFTER_DISH_ID_idx';
+                  readonly columns: readonly ['UNLOCK_AFTER_DISH_ID'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
@@ -712,10 +1206,22 @@ type ContractBase = Omit<
                 readonly NAME: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
-                readonly NOT_NEEDED_HINT: {
+                readonly SLUG: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly STALL: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly SWATCH: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -726,7 +1232,9 @@ type ContractBase = Omit<
                 readonly columns: readonly ['INGREDIENTS_ID'];
                 readonly name: 'INGREDIENTS_pkey';
               };
-              uniques: readonly [];
+              uniques: readonly [
+                { readonly columns: readonly ['SLUG']; readonly name: 'INGREDIENTS_SLUG_key' },
+              ];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -743,13 +1251,14 @@ type ContractBase = Omit<
                 readonly DISH_ID: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly EARNED_AT: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
@@ -766,19 +1275,25 @@ type ContractBase = Omit<
                 readonly PLAYER_ID: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly SCORE: {
-                  readonly dataType: 'pg/int8';
-                  readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly SESSION_ID: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly TIER_RANK: {
-                  readonly dataType: 'pg/int8';
-                  readonly codecId: 'pg/int8@1';
-                  readonly nullable: true;
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
               };
@@ -786,8 +1301,26 @@ type ContractBase = Omit<
                 readonly columns: readonly ['MEDALS_ID'];
                 readonly name: 'MEDALS_pkey';
               };
-              uniques: readonly [];
-              indexes: readonly [];
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['PLAYER_ID', 'DISH_ID'];
+                  readonly name: 'MEDALS_PLAYER_ID_DISH_ID_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'MEDALS_DISH_ID_idx_81337318';
+                  readonly prefix: 'MEDALS_DISH_ID_idx';
+                  readonly columns: readonly ['DISH_ID'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MEDALS_SESSION_ID_idx_13b4c408';
+                  readonly prefix: 'MEDALS_SESSION_ID_idx';
+                  readonly columns: readonly ['SESSION_ID'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
@@ -815,6 +1348,19 @@ type ContractBase = Omit<
                   };
                   readonly name: 'MEDALS_PLAYER_ID_fkey';
                 },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MEDALS';
+                    readonly columns: readonly ['SESSION_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'COOKING_SESSIONS';
+                    readonly columns: readonly ['COOKING_SESSIONS_ID'];
+                  };
+                  readonly name: 'MEDALS_SESSION_ID_fkey';
+                },
               ];
             };
             readonly PLAYERS: {
@@ -824,6 +1370,29 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly EMAIL: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly EMAIL_VERIFIED: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly LAST_LOGIN: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
@@ -846,7 +1415,7 @@ type ContractBase = Omit<
                 readonly USER_SUB: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
               };
@@ -860,9 +1429,9 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly USERDETAILS: {
+            readonly SESSION_BASKET_ITEMS: {
               columns: {
-                readonly CREATED_AT: {
+                readonly ADDED_AT: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
@@ -870,40 +1439,232 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
-                readonly EMAIL: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly LAST_LOGIN: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
-                  readonly typeParams: { readonly precision: 6 };
-                  readonly many: false;
-                };
-                readonly STATUS: {
-                  readonly dataType: 'pg/bool';
-                  readonly codecId: 'pg/bool@1';
+                readonly INGREDIENT_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
                   readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
-                  };
                   readonly many: false;
                 };
-                readonly SUB: {
-                  readonly dataType: 'pg/varchar';
-                  readonly codecId: 'sql/varchar@1';
+                readonly SESSION_ID: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['SUB']; readonly name: 'USERDETAILS_pkey' };
+              primaryKey: {
+                readonly columns: readonly ['SESSION_ID', 'INGREDIENT_ID'];
+                readonly name: 'SESSION_BASKET_ITEMS_pkey';
+              };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624';
+                  readonly prefix: 'SESSION_BASKET_ITEMS_INGREDIENT_ID_idx';
+                  readonly columns: readonly ['INGREDIENT_ID'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SESSION_BASKET_ITEMS';
+                    readonly columns: readonly ['SESSION_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'COOKING_SESSIONS';
+                    readonly columns: readonly ['COOKING_SESSIONS_ID'];
+                  };
+                  readonly name: 'SESSION_BASKET_ITEMS_SESSION_ID_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SESSION_BASKET_ITEMS';
+                    readonly columns: readonly ['INGREDIENT_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'INGREDIENTS';
+                    readonly columns: readonly ['INGREDIENTS_ID'];
+                  };
+                  readonly name: 'SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey';
+                },
+              ];
+            };
+            readonly SESSION_GARNISHES: {
+              columns: {
+                readonly GARNISH_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly SESSION_ID: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['SESSION_ID', 'GARNISH_ID'];
+                readonly name: 'SESSION_GARNISHES_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SESSION_GARNISHES_GARNISH_ID_idx_72da2bde';
+                  readonly prefix: 'SESSION_GARNISHES_GARNISH_ID_idx';
+                  readonly columns: readonly ['GARNISH_ID'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SESSION_GARNISHES';
+                    readonly columns: readonly ['SESSION_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'COOKING_SESSIONS';
+                    readonly columns: readonly ['COOKING_SESSIONS_ID'];
+                  };
+                  readonly name: 'SESSION_GARNISHES_SESSION_ID_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SESSION_GARNISHES';
+                    readonly columns: readonly ['GARNISH_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_GARNISHES';
+                    readonly columns: readonly ['DISH_GARNISHES_ID'];
+                  };
+                  readonly name: 'SESSION_GARNISHES_GARNISH_ID_fkey';
+                },
+              ];
+            };
+            readonly SESSION_STEP_RESULTS: {
+              columns: {
+                readonly COMPLETED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly MISTAKES: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly ON_TIME: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly SESSION_ID: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly STARTED_AT: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly STEP_ID: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['SESSION_ID', 'STEP_ID'];
+                readonly name: 'SESSION_STEP_RESULTS_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f';
+                  readonly prefix: 'SESSION_STEP_RESULTS_STEP_ID_idx';
+                  readonly columns: readonly ['STEP_ID'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SESSION_STEP_RESULTS';
+                    readonly columns: readonly ['SESSION_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'COOKING_SESSIONS';
+                    readonly columns: readonly ['COOKING_SESSIONS_ID'];
+                  };
+                  readonly name: 'SESSION_STEP_RESULTS_SESSION_ID_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SESSION_STEP_RESULTS';
+                    readonly columns: readonly ['STEP_ID'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DISH_STEPS';
+                    readonly columns: readonly ['DISH_STEPS_ID'];
+                  };
+                  readonly name: 'SESSION_STEP_RESULTS_STEP_ID_fkey';
+                },
+              ];
+            };
+          };
+          readonly valueSet: {
+            readonly KitchenTool: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['board', 'mortar', 'pot', 'pan', 'bowl'];
+            };
+            readonly MarketStall: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['fish', 'meat', 'produce', 'dry_goods'];
+            };
+            readonly SessionStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['shopping', 'cooking', 'serving', 'served', 'abandoned'];
+            };
+            readonly StepAction: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'chop',
+                'pound',
+                'toast',
+                'fry',
+                'boil',
+                'simmer',
+                'stir',
+                'add',
+                'mix',
+              ];
             };
           };
         };
@@ -923,35 +1684,92 @@ type ContractBase = Omit<
   readonly roots: {
     readonly COOKING_SESSIONS: {
       readonly namespace: 'public' & NamespaceId;
-      readonly model: 'COOKINGSESSIONS';
+      readonly model: 'CookingSession';
     };
-    readonly DISHES: { readonly namespace: 'public' & NamespaceId; readonly model: 'DISHES' };
+    readonly DISHES: { readonly namespace: 'public' & NamespaceId; readonly model: 'Dish' };
+    readonly DISH_GARNISHES: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DishGarnish';
+    };
     readonly DISH_INGREDIENTS: {
       readonly namespace: 'public' & NamespaceId;
-      readonly model: 'DISHINGREDIENTS';
+      readonly model: 'DishIngredient';
+    };
+    readonly DISH_STEPS: { readonly namespace: 'public' & NamespaceId; readonly model: 'DishStep' };
+    readonly DISH_STEP_INGREDIENTS: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DishStepIngredient';
     };
     readonly INGREDIENTS: {
       readonly namespace: 'public' & NamespaceId;
-      readonly model: 'INGREDIENTS';
+      readonly model: 'Ingredient';
     };
-    readonly MEDALS: { readonly namespace: 'public' & NamespaceId; readonly model: 'MEDALS' };
-    readonly PLAYERS: { readonly namespace: 'public' & NamespaceId; readonly model: 'PLAYERS' };
-    readonly USERDETAILS: {
+    readonly MEDALS: { readonly namespace: 'public' & NamespaceId; readonly model: 'Medal' };
+    readonly PLAYERS: { readonly namespace: 'public' & NamespaceId; readonly model: 'Player' };
+    readonly SESSION_BASKET_ITEMS: {
       readonly namespace: 'public' & NamespaceId;
-      readonly model: 'USERDETAILS';
+      readonly model: 'SessionBasketItem';
+    };
+    readonly SESSION_GARNISHES: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SessionGarnish';
+    };
+    readonly SESSION_STEP_RESULTS: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SessionStepResult';
     };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
-          readonly COOKINGSESSIONS: {
+          readonly CookingSession: {
             readonly fields: {
-              readonly cOOKINGSESSIONSID: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly dishId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
-              readonly cREATEDAT: {
+              readonly pausedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly pausedTotalMs: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly playerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly score: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly servedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly startedAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -959,43 +1777,19 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly dISHID: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
-              };
-              readonly pAUSEDAT: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 6 };
-                };
-              };
-              readonly pAUSEDTOTALMS: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 6 };
-                };
-              };
-              readonly pLAYERID: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
-              };
-              readonly sERVEDAT: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 6 };
-                };
-              };
-              readonly sESSIONSTATUS: {
-                readonly nullable: true;
+              readonly status: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly sTARTEDAT: {
+              readonly stepIdx: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tierRank: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly timerStartedAt: {
                 readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1003,50 +1797,83 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly sTEPIDX: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
-              };
-              readonly tIMERSTARTEDAT: {
-                readonly nullable: true;
+              readonly updatedAt: {
+                readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly uPDATEDAT: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 6 };
-                };
+              readonly wrongPicks: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
-              readonly dISH: {
+              readonly basketItems: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'DISHES';
+                  readonly model: 'SessionBasketItem';
                 };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['dISHID'];
-                  readonly targetFields: readonly ['dISHESID'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sessionId'];
                 };
               };
-              readonly pLAYER: {
+              readonly dish: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Dish' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['dishId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly garnishes: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PLAYERS';
+                  readonly model: 'SessionGarnish';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sessionId'];
+                };
+              };
+              readonly medals: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Medal';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sessionId'];
+                };
+              };
+              readonly player: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Player';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['pLAYERID'];
-                  readonly targetFields: readonly ['pLAYERSID'];
+                  readonly localFields: readonly ['playerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly stepResults: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SessionStepResult';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sessionId'];
                 };
               };
             };
@@ -1054,24 +1881,27 @@ type ContractBase = Omit<
               readonly table: 'COOKING_SESSIONS';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly cOOKINGSESSIONSID: { readonly column: 'COOKING_SESSIONS_ID' };
-                readonly cREATEDAT: { readonly column: 'CREATED_AT' };
-                readonly dISHID: { readonly column: 'DISH_ID' };
-                readonly pAUSEDAT: { readonly column: 'PAUSED_AT' };
-                readonly pAUSEDTOTALMS: { readonly column: 'PAUSED_TOTAL_MS' };
-                readonly pLAYERID: { readonly column: 'PLAYER_ID' };
-                readonly sERVEDAT: { readonly column: 'SERVED_AT' };
-                readonly sESSIONSTATUS: { readonly column: 'SESSION_STATUS' };
-                readonly sTARTEDAT: { readonly column: 'STARTED_AT' };
-                readonly sTEPIDX: { readonly column: 'STEP_IDX' };
-                readonly tIMERSTARTEDAT: { readonly column: 'TIMER_STARTED_AT' };
-                readonly uPDATEDAT: { readonly column: 'UPDATED_AT' };
+                readonly createdAt: { readonly column: 'CREATED_AT' };
+                readonly dishId: { readonly column: 'DISH_ID' };
+                readonly id: { readonly column: 'COOKING_SESSIONS_ID' };
+                readonly pausedAt: { readonly column: 'PAUSED_AT' };
+                readonly pausedTotalMs: { readonly column: 'PAUSED_TOTAL_MS' };
+                readonly playerId: { readonly column: 'PLAYER_ID' };
+                readonly score: { readonly column: 'SCORE' };
+                readonly servedAt: { readonly column: 'SERVED_AT' };
+                readonly startedAt: { readonly column: 'STARTED_AT' };
+                readonly status: { readonly column: 'SESSION_STATUS' };
+                readonly stepIdx: { readonly column: 'STEP_IDX' };
+                readonly tierRank: { readonly column: 'TIER_RANK' };
+                readonly timerStartedAt: { readonly column: 'TIMER_STARTED_AT' };
+                readonly updatedAt: { readonly column: 'UPDATED_AT' };
+                readonly wrongPicks: { readonly column: 'WRONG_PICKS' };
               };
             };
           };
-          readonly DISHES: {
+          readonly Dish: {
             readonly fields: {
-              readonly cREATEDAT: {
+              readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1079,90 +1909,130 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly dISHESID: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
-              };
-              readonly fESTIVALFROM: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 6 };
-                };
-              };
-              readonly fESTIVALTO: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 6 };
-                };
-              };
-              readonly nAME: {
+              readonly description: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly uNLOCKAFTERDISHID: {
+              readonly festivalFrom: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly festivalName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly festivalTo: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly grandmaLine: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sortOrder: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly story: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly unlockAfterDishId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
             };
             readonly relations: {
-              readonly cOOKINGSESSIONS: {
+              readonly cookingSessions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'COOKINGSESSIONS';
+                  readonly model: 'CookingSession';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['dISHESID'];
-                  readonly targetFields: readonly ['dISHID'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['dishId'];
                 };
               };
-              readonly dISHES: {
+              readonly garnishes: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'DISHES';
+                  readonly model: 'DishGarnish';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['dISHESID'];
-                  readonly targetFields: readonly ['uNLOCKAFTERDISHID'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['dishId'];
                 };
               };
-              readonly dISHINGREDIENTS: {
+              readonly ingredients: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'DISHINGREDIENTS';
+                  readonly model: 'DishIngredient';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['dISHESID'];
-                  readonly targetFields: readonly ['dISHID'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['dishId'];
                 };
               };
-              readonly mEDALS: {
+              readonly medals: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'MEDALS';
+                  readonly model: 'Medal';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['dISHESID'];
-                  readonly targetFields: readonly ['dISHID'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['dishId'];
                 };
               };
-              readonly uNLOCKAFTERDISH: {
+              readonly steps: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'DISHES';
+                  readonly model: 'DishStep';
                 };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['dishId'];
+                };
+              };
+              readonly unlockAfterDish: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Dish' };
                 readonly cardinality: 'N:1';
                 readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['uNLOCKAFTERDISHID'];
-                  readonly targetFields: readonly ['dISHESID'];
+                  readonly localFields: readonly ['unlockAfterDishId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly unlocks: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Dish' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['unlockAfterDishId'];
                 };
               };
             };
@@ -1170,18 +2040,24 @@ type ContractBase = Omit<
               readonly table: 'DISHES';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly cREATEDAT: { readonly column: 'CREATED_AT' };
-                readonly dISHESID: { readonly column: 'DISHES_ID' };
-                readonly fESTIVALFROM: { readonly column: 'FESTIVAL_FROM' };
-                readonly fESTIVALTO: { readonly column: 'FESTIVAL_TO' };
-                readonly nAME: { readonly column: 'NAME' };
-                readonly uNLOCKAFTERDISHID: { readonly column: 'UNLOCK_AFTER_DISH_ID' };
+                readonly createdAt: { readonly column: 'CREATED_AT' };
+                readonly description: { readonly column: 'DESCRIPTION' };
+                readonly festivalFrom: { readonly column: 'FESTIVAL_FROM' };
+                readonly festivalName: { readonly column: 'FESTIVAL_NAME' };
+                readonly festivalTo: { readonly column: 'FESTIVAL_TO' };
+                readonly grandmaLine: { readonly column: 'GRANDMA_LINE' };
+                readonly id: { readonly column: 'DISHES_ID' };
+                readonly name: { readonly column: 'NAME' };
+                readonly slug: { readonly column: 'SLUG' };
+                readonly sortOrder: { readonly column: 'SORT_ORDER' };
+                readonly story: { readonly column: 'STORY' };
+                readonly unlockAfterDishId: { readonly column: 'UNLOCK_AFTER_DISH_ID' };
               };
             };
           };
-          readonly DISHINGREDIENTS: {
+          readonly DishGarnish: {
             readonly fields: {
-              readonly cREATEDAT: {
+              readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1189,46 +2065,113 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly dISHID: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
-              };
-              readonly dISHINGREDIENTSID: {
+              readonly dishId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly iNGREDIENTID: {
-                readonly nullable: true;
+              readonly id: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly qTY: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              readonly isClassic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
-              readonly dISH: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'DISHES';
-                };
+              readonly dish: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Dish' };
                 readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['dISHID'];
-                  readonly targetFields: readonly ['dISHESID'];
+                  readonly localFields: readonly ['dishId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
-              readonly iNGREDIENT: {
+              readonly picks: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'INGREDIENTS';
+                  readonly model: 'SessionGarnish';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['garnishId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DISH_GARNISHES';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'CREATED_AT' };
+                readonly dishId: { readonly column: 'DISH_ID' };
+                readonly id: { readonly column: 'DISH_GARNISHES_ID' };
+                readonly isClassic: { readonly column: 'IS_CLASSIC' };
+                readonly name: { readonly column: 'NAME' };
+                readonly position: { readonly column: 'POSITION' };
+              };
+            };
+          };
+          readonly DishIngredient: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly dishId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly ingredientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly isRequired: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly wrongPickHint: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly dish: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Dish' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['dishId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly ingredient: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Ingredient';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['iNGREDIENTID'];
-                  readonly targetFields: readonly ['iNGREDIENTSID'];
+                  readonly localFields: readonly ['ingredientId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
             };
@@ -1236,17 +2179,22 @@ type ContractBase = Omit<
               readonly table: 'DISH_INGREDIENTS';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly cREATEDAT: { readonly column: 'CREATED_AT' };
-                readonly dISHID: { readonly column: 'DISH_ID' };
-                readonly dISHINGREDIENTSID: { readonly column: 'DISH_INGREDIENTS_ID' };
-                readonly iNGREDIENTID: { readonly column: 'INGREDIENT_ID' };
-                readonly qTY: { readonly column: 'QTY' };
+                readonly createdAt: { readonly column: 'CREATED_AT' };
+                readonly dishId: { readonly column: 'DISH_ID' };
+                readonly id: { readonly column: 'DISH_INGREDIENTS_ID' };
+                readonly ingredientId: { readonly column: 'INGREDIENT_ID' };
+                readonly isRequired: { readonly column: 'IS_REQUIRED' };
+                readonly wrongPickHint: { readonly column: 'WRONG_PICK_HINT' };
               };
             };
           };
-          readonly INGREDIENTS: {
+          readonly DishStep: {
             readonly fields: {
-              readonly cREATEDAT: {
+              readonly action: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1254,29 +2202,193 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly iNGREDIENTSID: {
+              readonly dishId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly nAME: {
+              readonly durationSeconds: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tip: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly nOTNEEDEDHINT: {
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tool: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly dish: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Dish' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['dishId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly ingredients: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DishStepIngredient';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['stepId'];
+                };
+              };
+              readonly results: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SessionStepResult';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['stepId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DISH_STEPS';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly action: { readonly column: 'ACTION' };
+                readonly createdAt: { readonly column: 'CREATED_AT' };
+                readonly dishId: { readonly column: 'DISH_ID' };
+                readonly durationSeconds: { readonly column: 'DURATION_SECONDS' };
+                readonly id: { readonly column: 'DISH_STEPS_ID' };
+                readonly position: { readonly column: 'POSITION' };
+                readonly tip: { readonly column: 'TIP' };
+                readonly title: { readonly column: 'TITLE' };
+                readonly tool: { readonly column: 'TOOL' };
+              };
+            };
+          };
+          readonly DishStepIngredient: {
+            readonly fields: {
+              readonly ingredientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly stepId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+            };
+            readonly relations: {
+              readonly ingredient: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Ingredient';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ingredientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly step: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DishStep';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['stepId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DISH_STEP_INGREDIENTS';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly ingredientId: { readonly column: 'INGREDIENT_ID' };
+                readonly stepId: { readonly column: 'STEP_ID' };
+              };
+            };
+          };
+          readonly Ingredient: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stall: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly swatch: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
-              readonly dISHINGREDIENTS: {
+              readonly basketItems: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'DISHINGREDIENTS';
+                  readonly model: 'SessionBasketItem';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['iNGREDIENTSID'];
-                  readonly targetFields: readonly ['iNGREDIENTID'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ingredientId'];
+                };
+              };
+              readonly dishIngredients: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DishIngredient';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ingredientId'];
+                };
+              };
+              readonly stepIngredients: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DishStepIngredient';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ingredientId'];
                 };
               };
             };
@@ -1284,16 +2396,18 @@ type ContractBase = Omit<
               readonly table: 'INGREDIENTS';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly cREATEDAT: { readonly column: 'CREATED_AT' };
-                readonly iNGREDIENTSID: { readonly column: 'INGREDIENTS_ID' };
-                readonly nAME: { readonly column: 'NAME' };
-                readonly nOTNEEDEDHINT: { readonly column: 'NOT_NEEDED_HINT' };
+                readonly createdAt: { readonly column: 'CREATED_AT' };
+                readonly id: { readonly column: 'INGREDIENTS_ID' };
+                readonly name: { readonly column: 'NAME' };
+                readonly slug: { readonly column: 'SLUG' };
+                readonly stall: { readonly column: 'STALL' };
+                readonly swatch: { readonly column: 'SWATCH' };
               };
             };
           };
-          readonly MEDALS: {
+          readonly Medal: {
             readonly fields: {
-              readonly cREATEDAT: {
+              readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1301,58 +2415,71 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly dISHID: {
-                readonly nullable: true;
+              readonly dishId: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly eARNEDAT: {
-                readonly nullable: true;
+              readonly earnedAt: {
+                readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly mEDALSID: {
+              readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly pLAYERID: {
-                readonly nullable: true;
+              readonly playerId: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly sCORE: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              readonly score: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly tIERRANK: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              readonly sessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly tierRank: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
-              readonly dISH: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'DISHES';
-                };
+              readonly dish: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Dish' };
                 readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['dISHID'];
-                  readonly targetFields: readonly ['dISHESID'];
+                  readonly localFields: readonly ['dishId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
-              readonly pLAYER: {
+              readonly player: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PLAYERS';
+                  readonly model: 'Player';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['pLAYERID'];
-                  readonly targetFields: readonly ['pLAYERSID'];
+                  readonly localFields: readonly ['playerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly session: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CookingSession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sessionId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
             };
@@ -1360,19 +2487,20 @@ type ContractBase = Omit<
               readonly table: 'MEDALS';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly cREATEDAT: { readonly column: 'CREATED_AT' };
-                readonly dISHID: { readonly column: 'DISH_ID' };
-                readonly eARNEDAT: { readonly column: 'EARNED_AT' };
-                readonly mEDALSID: { readonly column: 'MEDALS_ID' };
-                readonly pLAYERID: { readonly column: 'PLAYER_ID' };
-                readonly sCORE: { readonly column: 'SCORE' };
-                readonly tIERRANK: { readonly column: 'TIER_RANK' };
+                readonly createdAt: { readonly column: 'CREATED_AT' };
+                readonly dishId: { readonly column: 'DISH_ID' };
+                readonly earnedAt: { readonly column: 'EARNED_AT' };
+                readonly id: { readonly column: 'MEDALS_ID' };
+                readonly playerId: { readonly column: 'PLAYER_ID' };
+                readonly score: { readonly column: 'SCORE' };
+                readonly sessionId: { readonly column: 'SESSION_ID' };
+                readonly tierRank: { readonly column: 'TIER_RANK' };
               };
             };
           };
-          readonly PLAYERS: {
+          readonly Player: {
             readonly fields: {
-              readonly cREATEDAT: {
+              readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1380,40 +2508,56 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly nAME: {
-                readonly nullable: true;
+              readonly email: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly pLAYERSID: {
+              readonly emailVerified: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly uSERSUB: {
+              readonly lastLoginAt: {
                 readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userSub: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
-              readonly cOOKINGSESSIONS: {
+              readonly cookingSessions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'COOKINGSESSIONS';
+                  readonly model: 'CookingSession';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['pLAYERSID'];
-                  readonly targetFields: readonly ['pLAYERID'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['playerId'];
                 };
               };
-              readonly mEDALS: {
+              readonly medals: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'MEDALS';
+                  readonly model: 'Medal';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['pLAYERSID'];
-                  readonly targetFields: readonly ['pLAYERID'];
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['playerId'];
                 };
               };
             };
@@ -1421,16 +2565,19 @@ type ContractBase = Omit<
               readonly table: 'PLAYERS';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly cREATEDAT: { readonly column: 'CREATED_AT' };
-                readonly nAME: { readonly column: 'NAME' };
-                readonly pLAYERSID: { readonly column: 'PLAYERS_ID' };
-                readonly uSERSUB: { readonly column: 'USER_SUB' };
+                readonly createdAt: { readonly column: 'CREATED_AT' };
+                readonly email: { readonly column: 'EMAIL' };
+                readonly emailVerified: { readonly column: 'EMAIL_VERIFIED' };
+                readonly id: { readonly column: 'PLAYERS_ID' };
+                readonly lastLoginAt: { readonly column: 'LAST_LOGIN' };
+                readonly name: { readonly column: 'NAME' };
+                readonly userSub: { readonly column: 'USER_SUB' };
               };
             };
           };
-          readonly USERDETAILS: {
+          readonly SessionBasketItem: {
             readonly fields: {
-              readonly cREATEDAT: {
+              readonly addedAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1438,40 +2585,249 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly eMAIL: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              readonly ingredientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
-              readonly lASTLOGIN: {
-                readonly nullable: true;
+              readonly sessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly ingredient: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Ingredient';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ingredientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly session: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CookingSession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SESSION_BASKET_ITEMS';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly addedAt: { readonly column: 'ADDED_AT' };
+                readonly ingredientId: { readonly column: 'INGREDIENT_ID' };
+                readonly sessionId: { readonly column: 'SESSION_ID' };
+              };
+            };
+          };
+          readonly SessionGarnish: {
+            readonly fields: {
+              readonly garnishId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly sessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly garnish: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DishGarnish';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['garnishId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly session: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CookingSession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SESSION_GARNISHES';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly garnishId: { readonly column: 'GARNISH_ID' };
+                readonly sessionId: { readonly column: 'SESSION_ID' };
+              };
+            };
+          };
+          readonly SessionStepResult: {
+            readonly fields: {
+              readonly completedAt: {
+                readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly sTATUS: {
+              readonly mistakes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly onTime: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
-              readonly sUB: {
+              readonly sessionId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly startedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly stepId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly session: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CookingSession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly step: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DishStep';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['stepId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
-              readonly table: 'USERDETAILS';
+              readonly table: 'SESSION_STEP_RESULTS';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly cREATEDAT: { readonly column: 'CREATED_AT' };
-                readonly eMAIL: { readonly column: 'EMAIL' };
-                readonly lASTLOGIN: { readonly column: 'LAST_LOGIN' };
-                readonly sTATUS: { readonly column: 'STATUS' };
-                readonly sUB: { readonly column: 'SUB' };
+                readonly completedAt: { readonly column: 'COMPLETED_AT' };
+                readonly mistakes: { readonly column: 'MISTAKES' };
+                readonly onTime: { readonly column: 'ON_TIME' };
+                readonly sessionId: { readonly column: 'SESSION_ID' };
+                readonly startedAt: { readonly column: 'STARTED_AT' };
+                readonly stepId: { readonly column: 'STEP_ID' };
               };
             };
           };
+        };
+        readonly enum: {
+          readonly KitchenTool: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'board'; readonly value: 'board' },
+              { readonly name: 'mortar'; readonly value: 'mortar' },
+              { readonly name: 'pot'; readonly value: 'pot' },
+              { readonly name: 'pan'; readonly value: 'pan' },
+              { readonly name: 'bowl'; readonly value: 'bowl' },
+            ];
+          };
+          readonly MarketStall: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'fish'; readonly value: 'fish' },
+              { readonly name: 'meat'; readonly value: 'meat' },
+              { readonly name: 'produce'; readonly value: 'produce' },
+              { readonly name: 'dryGoods'; readonly value: 'dry_goods' },
+            ];
+          };
+          readonly SessionStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'shopping'; readonly value: 'shopping' },
+              { readonly name: 'cooking'; readonly value: 'cooking' },
+              { readonly name: 'serving'; readonly value: 'serving' },
+              { readonly name: 'served'; readonly value: 'served' },
+              { readonly name: 'abandoned'; readonly value: 'abandoned' },
+            ];
+          };
+          readonly StepAction: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'chop'; readonly value: 'chop' },
+              { readonly name: 'pound'; readonly value: 'pound' },
+              { readonly name: 'toast'; readonly value: 'toast' },
+              { readonly name: 'fry'; readonly value: 'fry' },
+              { readonly name: 'boil'; readonly value: 'boil' },
+              { readonly name: 'simmer'; readonly value: 'simmer' },
+              { readonly name: 'stir'; readonly value: 'stir' },
+              { readonly name: 'add'; readonly value: 'add' },
+              { readonly name: 'mix'; readonly value: 'mix' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly KitchenTool: readonly [
+            { readonly name: 'board'; readonly value: 'board' },
+            { readonly name: 'mortar'; readonly value: 'mortar' },
+            { readonly name: 'pot'; readonly value: 'pot' },
+            { readonly name: 'pan'; readonly value: 'pan' },
+            { readonly name: 'bowl'; readonly value: 'bowl' },
+          ];
+          readonly MarketStall: readonly [
+            { readonly name: 'fish'; readonly value: 'fish' },
+            { readonly name: 'meat'; readonly value: 'meat' },
+            { readonly name: 'produce'; readonly value: 'produce' },
+            { readonly name: 'dryGoods'; readonly value: 'dry_goods' },
+          ];
+          readonly SessionStatus: readonly [
+            { readonly name: 'shopping'; readonly value: 'shopping' },
+            { readonly name: 'cooking'; readonly value: 'cooking' },
+            { readonly name: 'serving'; readonly value: 'serving' },
+            { readonly name: 'served'; readonly value: 'served' },
+            { readonly name: 'abandoned'; readonly value: 'abandoned' },
+          ];
+          readonly StepAction: readonly [
+            { readonly name: 'chop'; readonly value: 'chop' },
+            { readonly name: 'pound'; readonly value: 'pound' },
+            { readonly name: 'toast'; readonly value: 'toast' },
+            { readonly name: 'fry'; readonly value: 'fry' },
+            { readonly name: 'boil'; readonly value: 'boil' },
+            { readonly name: 'simmer'; readonly value: 'simmer' },
+            { readonly name: 'stir'; readonly value: 'stir' },
+            { readonly name: 'add'; readonly value: 'add' },
+            { readonly name: 'mix'; readonly value: 'mix' },
+          ];
         };
       };
     };
@@ -1505,6 +2861,30 @@ type ContractBase = Omit<
     };
   };
   readonly extensions: {};
+  readonly execution: {
+    readonly executionHash: ExecutionHash;
+    readonly mutations: {
+      readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 6 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 6 };
+          };
+          readonly ref: {
+            readonly entry: 'COOKING_SESSIONS';
+            readonly field: 'UPDATED_AT';
+            readonly namespace: 'public';
+          };
+        },
+      ];
+    };
+  };
   readonly meta: {};
   readonly profileHash: ProfileHash;
 };

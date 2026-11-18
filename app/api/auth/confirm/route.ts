@@ -7,10 +7,9 @@
 
 import { ConfirmSignUpCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { z } from "zod";
-import { markAccountConfirmed } from "@/lib/account";
 import { cognito, generateHash } from "@/lib/cognito";
 import { env } from "@/lib/env";
-import { NO_STORE, cognitoErrorResponse, forbidden, invalid, isSameOrigin, logError, readJson } from "@/lib/http";
+import { NO_STORE, cognitoErrorResponse, forbidden, invalid, isSameOrigin, readJson } from "@/lib/http";
 import { confirmationCodeSchema, emailSchema } from "@/lib/validation";
 
 const Body = z.object({ email: emailSchema, code: confirmationCodeSchema });
@@ -33,12 +32,7 @@ export async function POST(req: Request) {
     return cognitoErrorResponse("auth/confirm", e);
   }
 
-  // Cognito is the source of truth for "confirmed"; a failed DB write is healed at sign-in.
-  try {
-    await markAccountConfirmed(email);
-  } catch (e) {
-    logError("auth/confirm:markAccountConfirmed", e);
-  }
-
+  // No DB write here (docs/db-design-review.md H4): Cognito is the source of truth for "confirmed",
+  // only confirmed users can sign in, and sign-in records PLAYERS.EMAIL_VERIFIED.
   return Response.json({ ok: true }, { headers: NO_STORE });
 }

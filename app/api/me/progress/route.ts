@@ -1,6 +1,20 @@
+// GET /api/me/progress -> the recipe book's dish list for the signed-in player.
+//
+// Success: 200 {
+//   serverNow: ISO string,
+//   totals: { medals, open, dishes },
+//   dishes: [{ id: slug, name, status: "open" | "locked" | "festival-closed",
+//              medal: "gold" | "silver" | "bronze" | null, festivalName: string | null,
+//              lockedBy?: slug }]          // lockedBy only when status = "locked"
+// }
+// Errors:  401 not_signed_in, 500 server_error
+
 import { getVerifiedSub } from "@/lib/auth";
+import { tierName } from "@/lib/game/medals";
 import { NO_STORE, serverError, unauthorized } from "@/lib/http";
 import { db } from "@/src/prisma/db";
+
+type DishStatus = "open" | "locked" | "festival-closed";
 
 export async function GET() {
   const userSub = await getVerifiedSub();
@@ -8,79 +22,43 @@ export async function GET() {
 
   try {
     const now = new Date();
-    const [dishes, players] = await Promise.all([
-      db.orm.public.DISHES
-        .select(
-          "dISHESID",
-          "nAME",
-          "uNLOCKAFTERDISHID",
-          "fESTIVALFROM",
-          "fESTIVALTO",
-        )
+    const [dishes, player] = await Promise.all([
+      db.orm.public.Dish
+        .select("id", "slug", "name", "sortOrder", "unlockAfterDishId", "festivalName", "festivalFrom", "festivalTo")
         .all(),
-      db.orm.public.PLAYERS
-        .where({ uSERSUB: userSub })
-        .select("pLAYERSID")
-        .all(),
+      db.orm.public.Player.where({ userSub }).select("id").first(),
     ]);
 
-    const playerIds = players.map((player) => player.pLAYERSID);
-    const medals =
-      playerIds.length === 0
-        ? []
-        : await db.orm.public.MEDALS
-            .where((medal) => medal.pLAYERID.in(playerIds))
-            .select("mEDALSID", "dISHID", "tIERRANK")
-            .all();
+    // A signed-in user with no player row yet (sign-in creates it) simply has no medals.
+    const medals = player
+      ? await db.orm.public.Medal.where({ playerId: player.id }).select("dishId", "tierRank").all()
+      : [];
 
-    const dishById = new Map(dishes.map((dish) => [dish.dISHESID, dish]));
-    const medalByDish = new Map<bigint, string>();
-    for (const medal of medals) {
-      if (medal.dISHID !== null && medal.tIERRANK !== null) {
-        medalByDish.set(medal.dISHID, String(medal.tIERRANK));
-      }
-    }
+    // One medal per (player, dish) is guaranteed by the MEDALS unique key.
+    const tierByDish = new Map(medals.map((m) => [m.dishId, m.tierRank]));
+    const slugById = new Map(dishes.map((d) => [d.id, d.slug]));
 
-    const dishId = (id: bigint) =>
-      dishById.get(id)?.nAME ?? id.toString();
-    const dishProgress = dishes
-      .sort((a, b) => {
-        return a.dISHESID < b.dISHESID
-          ? -1
-          : a.dISHESID > b.dISHESID
-            ? 1
-            : 0;
-      })
+    const list = [...dishes]
+      .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((dish) => {
-        const medal = medalByDish.get(dish.dISHESID) ?? null;
-        const startsAt = dish.fESTIVALFROM?.getTime();
-        const endsAt = dish.fESTIVALTO?.getTime();
-        const hasFestivalWindow = startsAt !== undefined || endsAt !== undefined;
+        const from = dish.festivalFrom?.getTime();
+        const to = dish.festivalTo?.getTime();
         const festivalClosed =
-          hasFestivalWindow &&
-          ((startsAt !== undefined && now.getTime() < startsAt) ||
-            (endsAt !== undefined && now.getTime() > endsAt));
-        const isUnlocked =
-          dish.uNLOCKAFTERDISHID === null ||
-          medalByDish.has(dish.uNLOCKAFTERDISHID);
-        const status = festivalClosed
-          ? "festival-closed"
-          : isUnlocked
-            ? "open"
-            : "locked";
-        const progress = {
-          id: dish.nAME ?? dish.dISHESID.toString(),
-          status,
-          medal,
-        };
+          (from !== undefined && now.getTime() < from) || (to !== undefined && now.getTime() > to);
+        const unlocked = dish.unlockAfterDishId === null || tierByDish.has(dish.unlockAfterDishId);
+        const status: DishStatus = festivalClosed ? "festival-closed" : unlocked ? "open" : "locked";
+        const tier = tierByDish.get(dish.id);
 
-        if (status === "locked" && dish.uNLOCKAFTERDISHID !== null) {
-          return {
-            ...progress,
-            lockedBy: dishId(dish.uNLOCKAFTERDISHID),
-          };
-        }
-        return progress;
+        return {
+          id: dish.slug,
+          name: dish.name,
+          status,
+          medal: tier === undefined ? null : tierName(tier),
+          festivalName: dish.festivalName,
+          ...(status === "locked" && dish.unlockAfterDishId !== null
+            ? { lockedBy: slugById.get(dish.unlockAfterDishId) ?? null }
+            : {}),
+        };
       });
 
     return Response.json(
@@ -88,11 +66,10 @@ export async function GET() {
         serverNow: now.toISOString(),
         totals: {
           medals: medals.length,
-          open: dishProgress.filter((dish) => dish.status === "open").length,
-          dishes: dishProgress.length,
+          open: list.filter((d) => d.status === "open").length,
+          dishes: list.length,
         },
-        dishes: dishProgress,
-        activeRun: null,
+        dishes: list,
       },
       { headers: NO_STORE },
     );

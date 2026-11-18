@@ -5,48 +5,240 @@
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
     "COOKING_SESSIONS": {
-      "model": "COOKINGSESSIONS",
+      "model": "CookingSession",
       "namespace": "public"
     },
     "DISHES": {
-      "model": "DISHES",
+      "model": "Dish",
+      "namespace": "public"
+    },
+    "DISH_GARNISHES": {
+      "model": "DishGarnish",
       "namespace": "public"
     },
     "DISH_INGREDIENTS": {
-      "model": "DISHINGREDIENTS",
+      "model": "DishIngredient",
+      "namespace": "public"
+    },
+    "DISH_STEPS": {
+      "model": "DishStep",
+      "namespace": "public"
+    },
+    "DISH_STEP_INGREDIENTS": {
+      "model": "DishStepIngredient",
       "namespace": "public"
     },
     "INGREDIENTS": {
-      "model": "INGREDIENTS",
+      "model": "Ingredient",
       "namespace": "public"
     },
     "MEDALS": {
-      "model": "MEDALS",
+      "model": "Medal",
       "namespace": "public"
     },
     "PLAYERS": {
-      "model": "PLAYERS",
+      "model": "Player",
       "namespace": "public"
     },
-    "USERDETAILS": {
-      "model": "USERDETAILS",
+    "SESSION_BASKET_ITEMS": {
+      "model": "SessionBasketItem",
+      "namespace": "public"
+    },
+    "SESSION_GARNISHES": {
+      "model": "SessionGarnish",
+      "namespace": "public"
+    },
+    "SESSION_STEP_RESULTS": {
+      "model": "SessionStepResult",
       "namespace": "public"
     }
   },
   "domain": {
     "namespaces": {
       "public": {
+        "enum": {
+          "KitchenTool": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "board",
+                "value": "board"
+              },
+              {
+                "name": "mortar",
+                "value": "mortar"
+              },
+              {
+                "name": "pot",
+                "value": "pot"
+              },
+              {
+                "name": "pan",
+                "value": "pan"
+              },
+              {
+                "name": "bowl",
+                "value": "bowl"
+              }
+            ]
+          },
+          "MarketStall": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "fish",
+                "value": "fish"
+              },
+              {
+                "name": "meat",
+                "value": "meat"
+              },
+              {
+                "name": "produce",
+                "value": "produce"
+              },
+              {
+                "name": "dryGoods",
+                "value": "dry_goods"
+              }
+            ]
+          },
+          "SessionStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "shopping",
+                "value": "shopping"
+              },
+              {
+                "name": "cooking",
+                "value": "cooking"
+              },
+              {
+                "name": "serving",
+                "value": "serving"
+              },
+              {
+                "name": "served",
+                "value": "served"
+              },
+              {
+                "name": "abandoned",
+                "value": "abandoned"
+              }
+            ]
+          },
+          "StepAction": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "chop",
+                "value": "chop"
+              },
+              {
+                "name": "pound",
+                "value": "pound"
+              },
+              {
+                "name": "toast",
+                "value": "toast"
+              },
+              {
+                "name": "fry",
+                "value": "fry"
+              },
+              {
+                "name": "boil",
+                "value": "boil"
+              },
+              {
+                "name": "simmer",
+                "value": "simmer"
+              },
+              {
+                "name": "stir",
+                "value": "stir"
+              },
+              {
+                "name": "add",
+                "value": "add"
+              },
+              {
+                "name": "mix",
+                "value": "mix"
+              }
+            ]
+          }
+        },
         "models": {
-          "COOKINGSESSIONS": {
+          "CookingSession": {
             "fields": {
-              "cOOKINGSESSIONSID": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "dishId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
-              "cREATEDAT": {
+              "pausedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "pausedTotalMs": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "playerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "score": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "servedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "startedAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -56,75 +248,34 @@
                   }
                 }
               },
-              "dISHID": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int8@1",
-                  "kind": "scalar"
-                }
-              },
-              "pAUSEDAT": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 6
-                  }
-                }
-              },
-              "pAUSEDTOTALMS": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 6
-                  }
-                }
-              },
-              "pLAYERID": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int8@1",
-                  "kind": "scalar"
-                }
-              },
-              "sERVEDAT": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 6
-                  }
-                }
-              },
-              "sESSIONSTATUS": {
-                "nullable": true,
+              "status": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SessionStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
-              "sTARTEDAT": {
-                "nullable": true,
+              "stepIdx": {
+                "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 6
-                  }
-                }
-              },
-              "sTEPIDX": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int8@1",
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
-              "tIMERSTARTEDAT": {
+              "tierRank": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "timerStartedAt": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -134,97 +285,173 @@
                   }
                 }
               },
-              "uPDATEDAT": {
-                "nullable": true,
+              "updatedAt": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
                     "precision": 6
                   }
+                }
+              },
+              "wrongPicks": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
                 }
               }
             },
             "relations": {
-              "dISH": {
-                "cardinality": "N:1",
-                "nullable": true,
+              "basketItems": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "dISHID"
+                    "id"
                   ],
                   "targetFields": [
-                    "dISHESID"
+                    "sessionId"
                   ]
                 },
                 "to": {
-                  "model": "DISHES",
+                  "model": "SessionBasketItem",
                   "namespace": "public"
                 }
               },
-              "pLAYER": {
+              "dish": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
-                    "pLAYERID"
+                    "dishId"
                   ],
                   "targetFields": [
-                    "pLAYERSID"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "PLAYERS",
+                  "model": "Dish",
+                  "namespace": "public"
+                }
+              },
+              "garnishes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sessionId"
+                  ]
+                },
+                "to": {
+                  "model": "SessionGarnish",
+                  "namespace": "public"
+                }
+              },
+              "medals": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sessionId"
+                  ]
+                },
+                "to": {
+                  "model": "Medal",
+                  "namespace": "public"
+                }
+              },
+              "player": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "playerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Player",
+                  "namespace": "public"
+                }
+              },
+              "stepResults": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sessionId"
+                  ]
+                },
+                "to": {
+                  "model": "SessionStepResult",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "cOOKINGSESSIONSID": {
-                  "column": "COOKING_SESSIONS_ID"
-                },
-                "cREATEDAT": {
+                "createdAt": {
                   "column": "CREATED_AT"
                 },
-                "dISHID": {
+                "dishId": {
                   "column": "DISH_ID"
                 },
-                "pAUSEDAT": {
+                "id": {
+                  "column": "COOKING_SESSIONS_ID"
+                },
+                "pausedAt": {
                   "column": "PAUSED_AT"
                 },
-                "pAUSEDTOTALMS": {
+                "pausedTotalMs": {
                   "column": "PAUSED_TOTAL_MS"
                 },
-                "pLAYERID": {
+                "playerId": {
                   "column": "PLAYER_ID"
                 },
-                "sERVEDAT": {
+                "score": {
+                  "column": "SCORE"
+                },
+                "servedAt": {
                   "column": "SERVED_AT"
                 },
-                "sESSIONSTATUS": {
-                  "column": "SESSION_STATUS"
-                },
-                "sTARTEDAT": {
+                "startedAt": {
                   "column": "STARTED_AT"
                 },
-                "sTEPIDX": {
+                "status": {
+                  "column": "SESSION_STATUS"
+                },
+                "stepIdx": {
                   "column": "STEP_IDX"
                 },
-                "tIMERSTARTEDAT": {
+                "tierRank": {
+                  "column": "TIER_RANK"
+                },
+                "timerStartedAt": {
                   "column": "TIMER_STARTED_AT"
                 },
-                "uPDATEDAT": {
+                "updatedAt": {
                   "column": "UPDATED_AT"
+                },
+                "wrongPicks": {
+                  "column": "WRONG_PICKS"
                 }
               },
               "namespaceId": "public",
               "table": "COOKING_SESSIONS"
             }
           },
-          "DISHES": {
+          "Dish": {
             "fields": {
-              "cREATEDAT": {
+              "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -234,41 +461,83 @@
                   }
                 }
               },
-              "dISHESID": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int8@1",
-                  "kind": "scalar"
-                }
-              },
-              "fESTIVALFROM": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 6
-                  }
-                }
-              },
-              "fESTIVALTO": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 6
-                  }
-                }
-              },
-              "nAME": {
+              "description": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "uNLOCKAFTERDISHID": {
+              "festivalFrom": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "festivalName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "festivalTo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "grandmaLine": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "slug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sortOrder": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "story": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "unlockAfterDishId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/int8@1",
@@ -277,101 +546,149 @@
               }
             },
             "relations": {
-              "cOOKINGSESSIONS": {
+              "cookingSessions": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "dISHESID"
+                    "id"
                   ],
                   "targetFields": [
-                    "dISHID"
+                    "dishId"
                   ]
                 },
                 "to": {
-                  "model": "COOKINGSESSIONS",
+                  "model": "CookingSession",
                   "namespace": "public"
                 }
               },
-              "dISHES": {
+              "garnishes": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "dISHESID"
+                    "id"
                   ],
                   "targetFields": [
-                    "uNLOCKAFTERDISHID"
+                    "dishId"
                   ]
                 },
                 "to": {
-                  "model": "DISHES",
+                  "model": "DishGarnish",
                   "namespace": "public"
                 }
               },
-              "dISHINGREDIENTS": {
+              "ingredients": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "dISHESID"
+                    "id"
                   ],
                   "targetFields": [
-                    "dISHID"
+                    "dishId"
                   ]
                 },
                 "to": {
-                  "model": "DISHINGREDIENTS",
+                  "model": "DishIngredient",
                   "namespace": "public"
                 }
               },
-              "mEDALS": {
+              "medals": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "dISHESID"
+                    "id"
                   ],
                   "targetFields": [
-                    "dISHID"
+                    "dishId"
                   ]
                 },
                 "to": {
-                  "model": "MEDALS",
+                  "model": "Medal",
                   "namespace": "public"
                 }
               },
-              "uNLOCKAFTERDISH": {
+              "steps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "dishId"
+                  ]
+                },
+                "to": {
+                  "model": "DishStep",
+                  "namespace": "public"
+                }
+              },
+              "unlockAfterDish": {
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
                   "localFields": [
-                    "uNLOCKAFTERDISHID"
+                    "unlockAfterDishId"
                   ],
                   "targetFields": [
-                    "dISHESID"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "DISHES",
+                  "model": "Dish",
+                  "namespace": "public"
+                }
+              },
+              "unlocks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "unlockAfterDishId"
+                  ]
+                },
+                "to": {
+                  "model": "Dish",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "cREATEDAT": {
+                "createdAt": {
                   "column": "CREATED_AT"
                 },
-                "dISHESID": {
-                  "column": "DISHES_ID"
+                "description": {
+                  "column": "DESCRIPTION"
                 },
-                "fESTIVALFROM": {
+                "festivalFrom": {
                   "column": "FESTIVAL_FROM"
                 },
-                "fESTIVALTO": {
+                "festivalName": {
+                  "column": "FESTIVAL_NAME"
+                },
+                "festivalTo": {
                   "column": "FESTIVAL_TO"
                 },
-                "nAME": {
+                "grandmaLine": {
+                  "column": "GRANDMA_LINE"
+                },
+                "id": {
+                  "column": "DISHES_ID"
+                },
+                "name": {
                   "column": "NAME"
                 },
-                "uNLOCKAFTERDISHID": {
+                "slug": {
+                  "column": "SLUG"
+                },
+                "sortOrder": {
+                  "column": "SORT_ORDER"
+                },
+                "story": {
+                  "column": "STORY"
+                },
+                "unlockAfterDishId": {
                   "column": "UNLOCK_AFTER_DISH_ID"
                 }
               },
@@ -379,9 +696,9 @@
               "table": "DISHES"
             }
           },
-          "DISHINGREDIENTS": {
+          "DishGarnish": {
             "fields": {
-              "cREATEDAT": {
+              "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -391,94 +708,223 @@
                   }
                 }
               },
-              "dISHID": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int8@1",
-                  "kind": "scalar"
-                }
-              },
-              "dISHINGREDIENTSID": {
+              "dishId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               },
-              "iNGREDIENTID": {
-                "nullable": true,
+              "id": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               },
-              "qTY": {
-                "nullable": true,
+              "isClassic": {
+                "nullable": false,
                 "type": {
-                  "codecId": "pg/int8@1",
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               }
             },
             "relations": {
-              "dISH": {
+              "dish": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
-                    "dISHID"
+                    "dishId"
                   ],
                   "targetFields": [
-                    "dISHESID"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "DISHES",
+                  "model": "Dish",
                   "namespace": "public"
                 }
               },
-              "iNGREDIENT": {
-                "cardinality": "N:1",
-                "nullable": true,
+              "picks": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "iNGREDIENTID"
+                    "id"
                   ],
                   "targetFields": [
-                    "iNGREDIENTSID"
+                    "garnishId"
                   ]
                 },
                 "to": {
-                  "model": "INGREDIENTS",
+                  "model": "SessionGarnish",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "cREATEDAT": {
+                "createdAt": {
                   "column": "CREATED_AT"
                 },
-                "dISHID": {
+                "dishId": {
                   "column": "DISH_ID"
                 },
-                "dISHINGREDIENTSID": {
+                "id": {
+                  "column": "DISH_GARNISHES_ID"
+                },
+                "isClassic": {
+                  "column": "IS_CLASSIC"
+                },
+                "name": {
+                  "column": "NAME"
+                },
+                "position": {
+                  "column": "POSITION"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DISH_GARNISHES"
+            }
+          },
+          "DishIngredient": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "dishId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "ingredientId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "isRequired": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "wrongPickHint": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "dish": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "dishId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Dish",
+                  "namespace": "public"
+                }
+              },
+              "ingredient": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ingredientId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Ingredient",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "CREATED_AT"
+                },
+                "dishId": {
+                  "column": "DISH_ID"
+                },
+                "id": {
                   "column": "DISH_INGREDIENTS_ID"
                 },
-                "iNGREDIENTID": {
+                "ingredientId": {
                   "column": "INGREDIENT_ID"
                 },
-                "qTY": {
-                  "column": "QTY"
+                "isRequired": {
+                  "column": "IS_REQUIRED"
+                },
+                "wrongPickHint": {
+                  "column": "WRONG_PICK_HINT"
                 }
               },
               "namespaceId": "public",
               "table": "DISH_INGREDIENTS"
             }
           },
-          "INGREDIENTS": {
+          "DishStep": {
             "fields": {
-              "cREATEDAT": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StepAction",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -488,21 +934,255 @@
                   }
                 }
               },
-              "iNGREDIENTSID": {
+              "dishId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               },
-              "nAME": {
+              "durationSeconds": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tip": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "nOTNEEDEDHINT": {
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tool": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "KitchenTool",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "dish": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "dishId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Dish",
+                  "namespace": "public"
+                }
+              },
+              "ingredients": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "stepId"
+                  ]
+                },
+                "to": {
+                  "model": "DishStepIngredient",
+                  "namespace": "public"
+                }
+              },
+              "results": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "stepId"
+                  ]
+                },
+                "to": {
+                  "model": "SessionStepResult",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "ACTION"
+                },
+                "createdAt": {
+                  "column": "CREATED_AT"
+                },
+                "dishId": {
+                  "column": "DISH_ID"
+                },
+                "durationSeconds": {
+                  "column": "DURATION_SECONDS"
+                },
+                "id": {
+                  "column": "DISH_STEPS_ID"
+                },
+                "position": {
+                  "column": "POSITION"
+                },
+                "tip": {
+                  "column": "TIP"
+                },
+                "title": {
+                  "column": "TITLE"
+                },
+                "tool": {
+                  "column": "TOOL"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DISH_STEPS"
+            }
+          },
+          "DishStepIngredient": {
+            "fields": {
+              "ingredientId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "stepId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "ingredient": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ingredientId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Ingredient",
+                  "namespace": "public"
+                }
+              },
+              "step": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "stepId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "DishStep",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ingredientId": {
+                  "column": "INGREDIENT_ID"
+                },
+                "stepId": {
+                  "column": "STEP_ID"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DISH_STEP_INGREDIENTS"
+            }
+          },
+          "Ingredient": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "slug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stall": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "MarketStall",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "swatch": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -511,44 +1191,80 @@
               }
             },
             "relations": {
-              "dISHINGREDIENTS": {
+              "basketItems": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "iNGREDIENTSID"
+                    "id"
                   ],
                   "targetFields": [
-                    "iNGREDIENTID"
+                    "ingredientId"
                   ]
                 },
                 "to": {
-                  "model": "DISHINGREDIENTS",
+                  "model": "SessionBasketItem",
+                  "namespace": "public"
+                }
+              },
+              "dishIngredients": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ingredientId"
+                  ]
+                },
+                "to": {
+                  "model": "DishIngredient",
+                  "namespace": "public"
+                }
+              },
+              "stepIngredients": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ingredientId"
+                  ]
+                },
+                "to": {
+                  "model": "DishStepIngredient",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "cREATEDAT": {
+                "createdAt": {
                   "column": "CREATED_AT"
                 },
-                "iNGREDIENTSID": {
+                "id": {
                   "column": "INGREDIENTS_ID"
                 },
-                "nAME": {
+                "name": {
                   "column": "NAME"
                 },
-                "nOTNEEDEDHINT": {
-                  "column": "NOT_NEEDED_HINT"
+                "slug": {
+                  "column": "SLUG"
+                },
+                "stall": {
+                  "column": "STALL"
+                },
+                "swatch": {
+                  "column": "SWATCH"
                 }
               },
               "namespaceId": "public",
               "table": "INGREDIENTS"
             }
           },
-          "MEDALS": {
+          "Medal": {
             "fields": {
-              "cREATEDAT": {
+              "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -558,15 +1274,15 @@
                   }
                 }
               },
-              "dISHID": {
-                "nullable": true,
+              "dishId": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               },
-              "eARNEDAT": {
-                "nullable": true,
+              "earnedAt": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
@@ -575,90 +1291,116 @@
                   }
                 }
               },
-              "mEDALSID": {
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               },
-              "pLAYERID": {
-                "nullable": true,
+              "playerId": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               },
-              "sCORE": {
-                "nullable": true,
+              "score": {
+                "nullable": false,
                 "type": {
-                  "codecId": "pg/int8@1",
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
-              "tIERRANK": {
-                "nullable": true,
+              "sessionId": {
+                "nullable": false,
                 "type": {
-                  "codecId": "pg/int8@1",
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "tierRank": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               }
             },
             "relations": {
-              "dISH": {
+              "dish": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
-                    "dISHID"
+                    "dishId"
                   ],
                   "targetFields": [
-                    "dISHESID"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "DISHES",
+                  "model": "Dish",
                   "namespace": "public"
                 }
               },
-              "pLAYER": {
+              "player": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
-                    "pLAYERID"
+                    "playerId"
                   ],
                   "targetFields": [
-                    "pLAYERSID"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "PLAYERS",
+                  "model": "Player",
+                  "namespace": "public"
+                }
+              },
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CookingSession",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "cREATEDAT": {
+                "createdAt": {
                   "column": "CREATED_AT"
                 },
-                "dISHID": {
+                "dishId": {
                   "column": "DISH_ID"
                 },
-                "eARNEDAT": {
+                "earnedAt": {
                   "column": "EARNED_AT"
                 },
-                "mEDALSID": {
+                "id": {
                   "column": "MEDALS_ID"
                 },
-                "pLAYERID": {
+                "playerId": {
                   "column": "PLAYER_ID"
                 },
-                "sCORE": {
+                "score": {
                   "column": "SCORE"
                 },
-                "tIERRANK": {
+                "sessionId": {
+                  "column": "SESSION_ID"
+                },
+                "tierRank": {
                   "column": "TIER_RANK"
                 }
               },
@@ -666,9 +1408,9 @@
               "table": "MEDALS"
             }
           },
-          "PLAYERS": {
+          "Player": {
             "fields": {
-              "cREATEDAT": {
+              "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -678,22 +1420,46 @@
                   }
                 }
               },
-              "nAME": {
-                "nullable": true,
+              "email": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "pLAYERSID": {
+              "emailVerified": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               },
-              "uSERSUB": {
+              "lastLoginAt": {
                 "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userSub": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -701,49 +1467,58 @@
               }
             },
             "relations": {
-              "cOOKINGSESSIONS": {
+              "cookingSessions": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "pLAYERSID"
+                    "id"
                   ],
                   "targetFields": [
-                    "pLAYERID"
+                    "playerId"
                   ]
                 },
                 "to": {
-                  "model": "COOKINGSESSIONS",
+                  "model": "CookingSession",
                   "namespace": "public"
                 }
               },
-              "mEDALS": {
+              "medals": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "pLAYERSID"
+                    "id"
                   ],
                   "targetFields": [
-                    "pLAYERID"
+                    "playerId"
                   ]
                 },
                 "to": {
-                  "model": "MEDALS",
+                  "model": "Medal",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "cREATEDAT": {
+                "createdAt": {
                   "column": "CREATED_AT"
                 },
-                "nAME": {
-                  "column": "NAME"
+                "email": {
+                  "column": "EMAIL"
                 },
-                "pLAYERSID": {
+                "emailVerified": {
+                  "column": "EMAIL_VERIFIED"
+                },
+                "id": {
                   "column": "PLAYERS_ID"
                 },
-                "uSERSUB": {
+                "lastLoginAt": {
+                  "column": "LAST_LOGIN"
+                },
+                "name": {
+                  "column": "NAME"
+                },
+                "userSub": {
                   "column": "USER_SUB"
                 }
               },
@@ -751,9 +1526,9 @@
               "table": "PLAYERS"
             }
           },
-          "USERDETAILS": {
+          "SessionBasketItem": {
             "fields": {
-              "cREATEDAT": {
+              "addedAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -763,15 +1538,139 @@
                   }
                 }
               },
-              "eMAIL": {
-                "nullable": true,
+              "ingredientId": {
+                "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               },
-              "lASTLOGIN": {
-                "nullable": true,
+              "sessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "ingredient": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ingredientId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Ingredient",
+                  "namespace": "public"
+                }
+              },
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CookingSession",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "addedAt": {
+                  "column": "ADDED_AT"
+                },
+                "ingredientId": {
+                  "column": "INGREDIENT_ID"
+                },
+                "sessionId": {
+                  "column": "SESSION_ID"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SESSION_BASKET_ITEMS"
+            }
+          },
+          "SessionGarnish": {
+            "fields": {
+              "garnishId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "sessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "garnish": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "garnishId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "DishGarnish",
+                  "namespace": "public"
+                }
+              },
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CookingSession",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "garnishId": {
+                  "column": "GARNISH_ID"
+                },
+                "sessionId": {
+                  "column": "SESSION_ID"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SESSION_GARNISHES"
+            }
+          },
+          "SessionStepResult": {
+            "fields": {
+              "completedAt": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
@@ -780,42 +1679,102 @@
                   }
                 }
               },
-              "sTATUS": {
+              "mistakes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "onTime": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
-              "sUB": {
+              "sessionId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sql/varchar@1",
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "startedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "stepId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CookingSession",
+                  "namespace": "public"
+                }
+              },
+              "step": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "stepId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "DishStep",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
-                "cREATEDAT": {
-                  "column": "CREATED_AT"
+                "completedAt": {
+                  "column": "COMPLETED_AT"
                 },
-                "eMAIL": {
-                  "column": "EMAIL"
+                "mistakes": {
+                  "column": "MISTAKES"
                 },
-                "lASTLOGIN": {
-                  "column": "LAST_LOGIN"
+                "onTime": {
+                  "column": "ON_TIME"
                 },
-                "sTATUS": {
-                  "column": "STATUS"
+                "sessionId": {
+                  "column": "SESSION_ID"
                 },
-                "sUB": {
-                  "column": "SUB"
+                "startedAt": {
+                  "column": "STARTED_AT"
+                },
+                "stepId": {
+                  "column": "STEP_ID"
                 }
               },
               "namespaceId": "public",
-              "table": "USERDETAILS"
+              "table": "SESSION_STEP_RESULTS"
             }
           }
         }
@@ -858,10 +1817,25 @@
               "namespaceId": "public",
               "tableName": "DISHES"
             },
+            "DISH_GARNISHES": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "DISH_GARNISHES"
+            },
             "DISH_INGREDIENTS": {
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "DISH_INGREDIENTS"
+            },
+            "DISH_STEPS": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "DISH_STEPS"
+            },
+            "DISH_STEP_INGREDIENTS": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "DISH_STEP_INGREDIENTS"
             },
             "INGREDIENTS": {
               "kind": "rls",
@@ -878,14 +1852,51 @@
               "namespaceId": "public",
               "tableName": "PLAYERS"
             },
-            "USERDETAILS": {
+            "SESSION_BASKET_ITEMS": {
               "kind": "rls",
               "namespaceId": "public",
-              "tableName": "USERDETAILS"
+              "tableName": "SESSION_BASKET_ITEMS"
+            },
+            "SESSION_GARNISHES": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "SESSION_GARNISHES"
+            },
+            "SESSION_STEP_RESULTS": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "SESSION_STEP_RESULTS"
             }
           },
           "table": {
             "COOKING_SESSIONS": {
+              "checks": [
+                {
+                  "expression": "\"SESSION_STATUS\" IN ('shopping', 'cooking', 'serving', 'served', 'abandoned')",
+                  "name": "COOKING_SESSIONS_SESSION_STATUS_check_e6faab65",
+                  "prefix": "COOKING_SESSIONS_SESSION_STATUS_check"
+                },
+                {
+                  "expression": "\"STEP_IDX\" >= 0 AND \"WRONG_PICKS\" >= 0 AND \"PAUSED_TOTAL_MS\" >= 0",
+                  "name": "COOKING_SESSIONS_counters_non_negative_adcf03e0",
+                  "prefix": "COOKING_SESSIONS_counters_non_negative"
+                },
+                {
+                  "expression": "\"SCORE\" IS NULL OR \"SCORE\" BETWEEN 0 AND 100",
+                  "name": "COOKING_SESSIONS_score_range_410f857b",
+                  "prefix": "COOKING_SESSIONS_score_range"
+                },
+                {
+                  "expression": "(\"SESSION_STATUS\" = 'served') = (\"SERVED_AT\" IS NOT NULL AND \"SCORE\" IS NOT NULL AND \"TIER_RANK\" IS NOT NULL)",
+                  "name": "COOKING_SESSIONS_served_has_result_816e0406",
+                  "prefix": "COOKING_SESSIONS_served_has_result"
+                },
+                {
+                  "expression": "\"TIER_RANK\" IS NULL OR \"TIER_RANK\" BETWEEN 1 AND 3",
+                  "name": "COOKING_SESSIONS_tier_range_30570cd7",
+                  "prefix": "COOKING_SESSIONS_tier_range"
+                }
+              ],
               "columns": {
                 "COOKING_SESSIONS_ID": {
                   "codecId": "pg/uuid@1",
@@ -911,7 +1922,7 @@
                 "DISH_ID": {
                   "codecId": "pg/int8@1",
                   "dataType": "pg/int8",
-                  "nullable": true
+                  "nullable": false
                 },
                 "PAUSED_AT": {
                   "codecId": "pg/timestamptz-date@1",
@@ -922,16 +1933,22 @@
                   }
                 },
                 "PAUSED_TOTAL_MS": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 6
-                  }
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
                 },
                 "PLAYER_ID": {
                   "codecId": "pg/int8@1",
                   "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "SCORE": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": true
                 },
                 "SERVED_AT": {
@@ -945,19 +1962,42 @@
                 "SESSION_STATUS": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "default": {
+                    "kind": "literal",
+                    "value": "shopping"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SessionStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "STARTED_AT": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": true,
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
                   "typeParams": {
                     "precision": 6
                   }
                 },
                 "STEP_IDX": {
-                  "codecId": "pg/int8@1",
-                  "dataType": "pg/int8",
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "TIER_RANK": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": true
                 },
                 "TIMER_STARTED_AT": {
@@ -971,15 +2011,32 @@
                 "UPDATED_AT": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": true,
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
                   "typeParams": {
                     "precision": 6
                   }
+                },
+                "WRONG_PICKS": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "COOKING_SESSIONS_DISH_ID_idx_81337318"
+                  },
                   "name": "COOKING_SESSIONS_DISH_ID_fkey",
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
                       "DISH_ID"
@@ -996,7 +2053,11 @@
                   }
                 },
                 {
+                  "index": {
+                    "name": "COOKING_SESSIONS_PLAYER_ID_idx_38dbe959"
+                  },
                   "name": "COOKING_SESSIONS_PLAYER_ID_fkey",
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "PLAYER_ID"
@@ -1013,7 +2074,33 @@
                   }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "DISH_ID"
+                  ],
+                  "name": "COOKING_SESSIONS_DISH_ID_idx_81337318",
+                  "prefix": "COOKING_SESSIONS_DISH_ID_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "PLAYER_ID"
+                  ],
+                  "name": "COOKING_SESSIONS_PLAYER_ID_idx_38dbe959",
+                  "prefix": "COOKING_SESSIONS_PLAYER_ID_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "PLAYER_ID"
+                  ],
+                  "name": "COOKING_SESSIONS_one_active_per_player_3c3d89d7",
+                  "prefix": "COOKING_SESSIONS_one_active_per_player",
+                  "unique": true,
+                  "where": "\"SESSION_STATUS\" NOT IN ('served', 'abandoned')"
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "COOKING_SESSIONS_ID"
@@ -1023,6 +2110,23 @@
               "uniques": []
             },
             "DISHES": {
+              "checks": [
+                {
+                  "expression": "\"FESTIVAL_FROM\" IS NULL OR \"FESTIVAL_TO\" IS NULL OR \"FESTIVAL_FROM\" <= \"FESTIVAL_TO\"",
+                  "name": "DISHES_festival_window_0f5f2149",
+                  "prefix": "DISHES_festival_window"
+                },
+                {
+                  "expression": "\"UNLOCK_AFTER_DISH_ID\" IS NULL OR \"UNLOCK_AFTER_DISH_ID\" <> \"DISHES_ID\"",
+                  "name": "DISHES_no_self_unlock_263f26a8",
+                  "prefix": "DISHES_no_self_unlock"
+                },
+                {
+                  "expression": "\"SLUG\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+                  "name": "DISHES_slug_format_8522275c",
+                  "prefix": "DISHES_slug_format"
+                }
+              ],
               "columns": {
                 "CREATED_AT": {
                   "codecId": "pg/timestamptz-date@1",
@@ -1035,6 +2139,11 @@
                   "typeParams": {
                     "precision": 6
                   }
+                },
+                "DESCRIPTION": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "DISHES_ID": {
                   "codecId": "pg/int8@1",
@@ -1053,6 +2162,11 @@
                     "precision": 6
                   }
                 },
+                "FESTIVAL_NAME": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "FESTIVAL_TO": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1061,7 +2175,31 @@
                     "precision": 6
                   }
                 },
+                "GRANDMA_LINE": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "NAME": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "SLUG": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "SORT_ORDER": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "STORY": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -1074,7 +2212,11 @@
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced"
+                  },
                   "name": "DISHES_UNLOCK_AFTER_DISH_ID_fkey",
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
                       "UNLOCK_AFTER_DISH_ID"
@@ -1091,16 +2233,138 @@
                   }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "UNLOCK_AFTER_DISH_ID"
+                  ],
+                  "name": "DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced",
+                  "prefix": "DISHES_UNLOCK_AFTER_DISH_ID_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "DISHES_ID"
                 ],
                 "name": "DISHES_pkey"
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "SLUG"
+                  ],
+                  "name": "DISHES_SLUG_key"
+                }
+              ]
+            },
+            "DISH_GARNISHES": {
+              "checks": [
+                {
+                  "expression": "\"POSITION\" >= 1",
+                  "name": "DISH_GARNISHES_position_positive_77df9ff4",
+                  "prefix": "DISH_GARNISHES_position_positive"
+                }
+              ],
+              "columns": {
+                "CREATED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "DISH_GARNISHES_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "DISH_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "IS_CLASSIC": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "NAME": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "POSITION": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "DISH_GARNISHES_DISH_ID_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "DISH_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISH_GARNISHES"
+                  },
+                  "target": {
+                    "columns": [
+                      "DISHES_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISHES"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "DISH_GARNISHES_ID"
+                ],
+                "name": "DISH_GARNISHES_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "DISH_ID",
+                    "NAME"
+                  ],
+                  "name": "DISH_GARNISHES_DISH_ID_NAME_key"
+                },
+                {
+                  "columns": [
+                    "DISH_ID",
+                    "POSITION"
+                  ],
+                  "name": "DISH_GARNISHES_DISH_ID_POSITION_key"
+                }
+              ]
             },
             "DISH_INGREDIENTS": {
+              "checks": [
+                {
+                  "expression": "\"IS_REQUIRED\" OR \"WRONG_PICK_HINT\" IS NOT NULL",
+                  "name": "DISH_INGREDIENTS_lookalike_has_hint_a1f5c532",
+                  "prefix": "DISH_INGREDIENTS_lookalike_has_hint"
+                }
+              ],
               "columns": {
                 "CREATED_AT": {
                   "codecId": "pg/timestamptz-date@1",
@@ -1117,7 +2381,7 @@
                 "DISH_ID": {
                   "codecId": "pg/int8@1",
                   "dataType": "pg/int8",
-                  "nullable": true
+                  "nullable": false
                 },
                 "DISH_INGREDIENTS_ID": {
                   "codecId": "pg/int8@1",
@@ -1131,17 +2395,23 @@
                 "INGREDIENT_ID": {
                   "codecId": "pg/int8@1",
                   "dataType": "pg/int8",
-                  "nullable": true
+                  "nullable": false
                 },
-                "QTY": {
-                  "codecId": "pg/int8@1",
-                  "dataType": "pg/int8",
+                "IS_REQUIRED": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": false
+                },
+                "WRONG_PICK_HINT": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
                   "name": "DISH_INGREDIENTS_DISH_ID_fkey",
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "DISH_ID"
@@ -1158,7 +2428,11 @@
                   }
                 },
                 {
+                  "index": {
+                    "name": "DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624"
+                  },
                   "name": "DISH_INGREDIENTS_INGREDIENT_ID_fkey",
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
                       "INGREDIENT_ID"
@@ -1175,16 +2449,253 @@
                   }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "INGREDIENT_ID"
+                  ],
+                  "name": "DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624",
+                  "prefix": "DISH_INGREDIENTS_INGREDIENT_ID_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "DISH_INGREDIENTS_ID"
                 ],
                 "name": "DISH_INGREDIENTS_pkey"
               },
+              "uniques": [
+                {
+                  "columns": [
+                    "DISH_ID",
+                    "INGREDIENT_ID"
+                  ],
+                  "name": "DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key"
+                }
+              ]
+            },
+            "DISH_STEPS": {
+              "checks": [
+                {
+                  "expression": "\"ACTION\" IN ('chop', 'pound', 'toast', 'fry', 'boil', 'simmer', 'stir', 'add', 'mix')",
+                  "name": "DISH_STEPS_ACTION_check_b93e9359",
+                  "prefix": "DISH_STEPS_ACTION_check"
+                },
+                {
+                  "expression": "\"TOOL\" IN ('board', 'mortar', 'pot', 'pan', 'bowl')",
+                  "name": "DISH_STEPS_TOOL_check_76345094",
+                  "prefix": "DISH_STEPS_TOOL_check"
+                },
+                {
+                  "expression": "\"DURATION_SECONDS\" IS NULL OR \"DURATION_SECONDS\" > 0",
+                  "name": "DISH_STEPS_duration_positive_011c7e36",
+                  "prefix": "DISH_STEPS_duration_positive"
+                },
+                {
+                  "expression": "\"POSITION\" >= 1",
+                  "name": "DISH_STEPS_position_positive_77df9ff4",
+                  "prefix": "DISH_STEPS_position_positive"
+                }
+              ],
+              "columns": {
+                "ACTION": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StepAction",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "CREATED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "DISH_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "DISH_STEPS_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "DURATION_SECONDS": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "POSITION": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "TIP": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "TITLE": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "TOOL": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "KitchenTool",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "DISH_STEPS_DISH_ID_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "DISH_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISH_STEPS"
+                  },
+                  "target": {
+                    "columns": [
+                      "DISHES_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISHES"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "DISH_STEPS_ID"
+                ],
+                "name": "DISH_STEPS_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "DISH_ID",
+                    "POSITION"
+                  ],
+                  "name": "DISH_STEPS_DISH_ID_POSITION_key"
+                }
+              ]
+            },
+            "DISH_STEP_INGREDIENTS": {
+              "columns": {
+                "INGREDIENT_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "STEP_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "DISH_STEP_INGREDIENTS_STEP_ID_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "STEP_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISH_STEP_INGREDIENTS"
+                  },
+                  "target": {
+                    "columns": [
+                      "DISH_STEPS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISH_STEPS"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624"
+                  },
+                  "name": "DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "INGREDIENT_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISH_STEP_INGREDIENTS"
+                  },
+                  "target": {
+                    "columns": [
+                      "INGREDIENTS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "INGREDIENTS"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "INGREDIENT_ID"
+                  ],
+                  "name": "DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624",
+                  "prefix": "DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "STEP_ID",
+                  "INGREDIENT_ID"
+                ],
+                "name": "DISH_STEP_INGREDIENTS_pkey"
+              },
               "uniques": []
             },
             "INGREDIENTS": {
+              "checks": [
+                {
+                  "expression": "\"STALL\" IN ('fish', 'meat', 'produce', 'dry_goods')",
+                  "name": "INGREDIENTS_STALL_check_11316b17",
+                  "prefix": "INGREDIENTS_STALL_check"
+                },
+                {
+                  "expression": "\"SLUG\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+                  "name": "INGREDIENTS_slug_format_8522275c",
+                  "prefix": "INGREDIENTS_slug_format"
+                },
+                {
+                  "expression": "\"SWATCH\" IS NULL OR \"SWATCH\" ~ '^#[0-9A-Fa-f]{6}$'",
+                  "name": "INGREDIENTS_swatch_hex_ddd30376",
+                  "prefix": "INGREDIENTS_swatch_hex"
+                }
+              ],
               "columns": {
                 "CREATED_AT": {
                   "codecId": "pg/timestamptz-date@1",
@@ -1210,9 +2721,25 @@
                 "NAME": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
                 },
-                "NOT_NEEDED_HINT": {
+                "SLUG": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "STALL": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "MarketStall",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "SWATCH": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -1226,9 +2753,28 @@
                 ],
                 "name": "INGREDIENTS_pkey"
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "SLUG"
+                  ],
+                  "name": "INGREDIENTS_SLUG_key"
+                }
+              ]
             },
             "MEDALS": {
+              "checks": [
+                {
+                  "expression": "\"SCORE\" BETWEEN 0 AND 100",
+                  "name": "MEDALS_score_range_bbc11023",
+                  "prefix": "MEDALS_score_range"
+                },
+                {
+                  "expression": "\"TIER_RANK\" BETWEEN 1 AND 3",
+                  "name": "MEDALS_tier_range_d9aac435",
+                  "prefix": "MEDALS_tier_range"
+                }
+              ],
               "columns": {
                 "CREATED_AT": {
                   "codecId": "pg/timestamptz-date@1",
@@ -1245,12 +2791,16 @@
                 "DISH_ID": {
                   "codecId": "pg/int8@1",
                   "dataType": "pg/int8",
-                  "nullable": true
+                  "nullable": false
                 },
                 "EARNED_AT": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": true,
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
                   "typeParams": {
                     "precision": 6
                   }
@@ -1267,22 +2817,31 @@
                 "PLAYER_ID": {
                   "codecId": "pg/int8@1",
                   "dataType": "pg/int8",
-                  "nullable": true
+                  "nullable": false
                 },
                 "SCORE": {
-                  "codecId": "pg/int8@1",
-                  "dataType": "pg/int8",
-                  "nullable": true
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "SESSION_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
                 },
                 "TIER_RANK": {
-                  "codecId": "pg/int8@1",
-                  "dataType": "pg/int8",
-                  "nullable": true
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "MEDALS_DISH_ID_idx_81337318"
+                  },
                   "name": "MEDALS_DISH_ID_fkey",
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
                       "DISH_ID"
@@ -1300,6 +2859,7 @@
                 },
                 {
                   "name": "MEDALS_PLAYER_ID_fkey",
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "PLAYER_ID"
@@ -1314,16 +2874,62 @@
                     "namespaceId": "public",
                     "tableName": "PLAYERS"
                   }
+                },
+                {
+                  "index": {
+                    "name": "MEDALS_SESSION_ID_idx_13b4c408"
+                  },
+                  "name": "MEDALS_SESSION_ID_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "SESSION_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MEDALS"
+                  },
+                  "target": {
+                    "columns": [
+                      "COOKING_SESSIONS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "COOKING_SESSIONS"
+                  }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "DISH_ID"
+                  ],
+                  "name": "MEDALS_DISH_ID_idx_81337318",
+                  "prefix": "MEDALS_DISH_ID_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "SESSION_ID"
+                  ],
+                  "name": "MEDALS_SESSION_ID_idx_13b4c408",
+                  "prefix": "MEDALS_SESSION_ID_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "MEDALS_ID"
                 ],
                 "name": "MEDALS_pkey"
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "PLAYER_ID",
+                    "DISH_ID"
+                  ],
+                  "name": "MEDALS_PLAYER_ID_DISH_ID_key"
+                }
+              ]
             },
             "PLAYERS": {
               "columns": {
@@ -1335,6 +2941,28 @@
                     "kind": "function"
                   },
                   "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "EMAIL": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "EMAIL_VERIFIED": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "LAST_LOGIN": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
                   "typeParams": {
                     "precision": 6
                   }
@@ -1356,7 +2984,7 @@
                 "USER_SUB": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -1376,9 +3004,9 @@
                 }
               ]
             },
-            "USERDETAILS": {
+            "SESSION_BASKET_ITEMS": {
               "columns": {
-                "CREATED_AT": {
+                "ADDED_AT": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "default": {
@@ -1390,43 +3018,304 @@
                     "precision": 6
                   }
                 },
-                "EMAIL": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
+                "INGREDIENT_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
                 },
-                "LAST_LOGIN": {
+                "SESSION_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "SESSION_BASKET_ITEMS_SESSION_ID_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "SESSION_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SESSION_BASKET_ITEMS"
+                  },
+                  "target": {
+                    "columns": [
+                      "COOKING_SESSIONS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "COOKING_SESSIONS"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624"
+                  },
+                  "name": "SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "INGREDIENT_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SESSION_BASKET_ITEMS"
+                  },
+                  "target": {
+                    "columns": [
+                      "INGREDIENTS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "INGREDIENTS"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "INGREDIENT_ID"
+                  ],
+                  "name": "SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624",
+                  "prefix": "SESSION_BASKET_ITEMS_INGREDIENT_ID_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "SESSION_ID",
+                  "INGREDIENT_ID"
+                ],
+                "name": "SESSION_BASKET_ITEMS_pkey"
+              },
+              "uniques": []
+            },
+            "SESSION_GARNISHES": {
+              "columns": {
+                "GARNISH_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "SESSION_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "SESSION_GARNISHES_SESSION_ID_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "SESSION_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SESSION_GARNISHES"
+                  },
+                  "target": {
+                    "columns": [
+                      "COOKING_SESSIONS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "COOKING_SESSIONS"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SESSION_GARNISHES_GARNISH_ID_idx_72da2bde"
+                  },
+                  "name": "SESSION_GARNISHES_GARNISH_ID_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "GARNISH_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SESSION_GARNISHES"
+                  },
+                  "target": {
+                    "columns": [
+                      "DISH_GARNISHES_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISH_GARNISHES"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "GARNISH_ID"
+                  ],
+                  "name": "SESSION_GARNISHES_GARNISH_ID_idx_72da2bde",
+                  "prefix": "SESSION_GARNISHES_GARNISH_ID_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "SESSION_ID",
+                  "GARNISH_ID"
+                ],
+                "name": "SESSION_GARNISHES_pkey"
+              },
+              "uniques": []
+            },
+            "SESSION_STEP_RESULTS": {
+              "checks": [
+                {
+                  "expression": "\"COMPLETED_AT\" >= \"STARTED_AT\" AND \"MISTAKES\" >= 0",
+                  "name": "SESSION_STEP_RESULTS_sane_00bcca2a",
+                  "prefix": "SESSION_STEP_RESULTS_sane"
+                }
+              ],
+              "columns": {
+                "COMPLETED_AT": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": true,
+                  "nullable": false,
                   "typeParams": {
                     "precision": 6
                   }
                 },
-                "STATUS": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
+                "MISTAKES": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
-                    "value": false
+                    "value": 0
                   },
                   "nullable": false
                 },
-                "SUB": {
-                  "codecId": "sql/varchar@1",
-                  "dataType": "pg/varchar",
+                "ON_TIME": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": false
+                },
+                "SESSION_ID": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "STARTED_AT": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "STEP_ID": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "name": "SESSION_STEP_RESULTS_SESSION_ID_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "SESSION_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SESSION_STEP_RESULTS"
+                  },
+                  "target": {
+                    "columns": [
+                      "COOKING_SESSIONS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "COOKING_SESSIONS"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f"
+                  },
+                  "name": "SESSION_STEP_RESULTS_STEP_ID_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "STEP_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SESSION_STEP_RESULTS"
+                  },
+                  "target": {
+                    "columns": [
+                      "DISH_STEPS_ID"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DISH_STEPS"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "STEP_ID"
+                  ],
+                  "name": "SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f",
+                  "prefix": "SESSION_STEP_RESULTS_STEP_ID_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
-                  "SUB"
+                  "SESSION_ID",
+                  "STEP_ID"
                 ],
-                "name": "USERDETAILS_pkey"
+                "name": "SESSION_STEP_RESULTS_pkey"
               },
               "uniques": []
+            }
+          },
+          "valueSet": {
+            "KitchenTool": {
+              "kind": "valueSet",
+              "values": [
+                "board",
+                "mortar",
+                "pot",
+                "pan",
+                "bowl"
+              ]
+            },
+            "MarketStall": {
+              "kind": "valueSet",
+              "values": [
+                "fish",
+                "meat",
+                "produce",
+                "dry_goods"
+              ]
+            },
+            "SessionStatus": {
+              "kind": "valueSet",
+              "values": [
+                "shopping",
+                "cooking",
+                "serving",
+                "served",
+                "abandoned"
+              ]
+            },
+            "StepAction": {
+              "kind": "valueSet",
+              "values": [
+                "chop",
+                "pound",
+                "toast",
+                "fry",
+                "boil",
+                "simmer",
+                "stir",
+                "add",
+                "mix"
+              ]
             }
           }
         },
@@ -1447,7 +3336,35 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f3cd108dd245571eb7a41413f2547b7f7a071d9df836eaf6751180a5a2004650"
+    "storageHash": "5fcd9cf54769a6bc14eb67fd93fa0f79cba0a88ead1507f57703bf523cf7894f"
+  },
+  "execution": {
+    "executionHash": "c65fd731482cd78f4d976db9d84343146141b2fba2d648729ab6cb23ea398962",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 6
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 6
+            }
+          },
+          "ref": {
+            "entry": "COOKING_SESSIONS",
+            "field": "UPDATED_AT",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
   },
   "capabilities": {
     "postgres": {

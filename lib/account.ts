@@ -1,32 +1,27 @@
 import "server-only";
 import { db } from "@/src/prisma/db";
 
-/** Called after Cognito sign-up. Idempotent: a retried sign-up never fails on a duplicate row. */
+/**
+ * Called after Cognito sign-up. Idempotent: a retried sign-up never fails on a duplicate row.
+ * The email is NOT verified yet; that is recorded at the first successful sign-in.
+ */
 export async function createAccount(userSub: string, email: string) {
-  await db.orm.public.USERDETAILS.upsert({
-    create: { sUB: userSub, eMAIL: email },
-    update: { eMAIL: email },
+  await db.orm.public.Player.upsert({
+    create: { userSub, email },
+    update: { email },
+    conflictOn: { userSub },
   });
-}
-
-/** Called after the email code is confirmed. */
-export async function markAccountConfirmed(email: string) {
-  await db.orm.public.USERDETAILS.where({ eMAIL: email }).updateAll({ sTATUS: true });
 }
 
 /**
- * Called on every successful sign-in. Self-heals rows that sign-up/confirm failed to write
- * (Cognito succeeded but the DB call did not), and guarantees exactly one PLAYERS row per user
- * even if two sign-ins race (upsert on the PLAYERS.USER_SUB unique key).
+ * Called on every successful sign-in. Cognito only lets confirmed users sign in, so this is where
+ * the email is marked verified. It also self-heals a row that sign-up failed to write, and the
+ * upsert on the USER_SUB unique key keeps exactly one row per user even if two sign-ins race.
  */
 export async function recordSignIn(userSub: string, email: string, at: Date) {
-  await db.orm.public.USERDETAILS.upsert({
-    create: { sUB: userSub, eMAIL: email, sTATUS: true, lASTLOGIN: at },
-    update: { eMAIL: email, sTATUS: true, lASTLOGIN: at },
-  });
-  await db.orm.public.PLAYERS.upsert({
-    create: { uSERSUB: userSub },
-    update: {},
-    conflictOn: { uSERSUB: userSub },
+  await db.orm.public.Player.upsert({
+    create: { userSub, email, emailVerified: true, lastLoginAt: at },
+    update: { email, emailVerified: true, lastLoginAt: at },
+    conflictOn: { userSub },
   });
 }

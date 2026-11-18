@@ -1,0 +1,47 @@
+[
+  {
+    "id": "dropTable.USERDETAILS",
+    "label": "Drop table \"USERDETAILS\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "USERDETAILS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"USERDETAILS\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"USERDETAILS\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"USERDETAILS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"USERDETAILS\"",
+        "sql": "DROP TABLE \"public\".\"USERDETAILS\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"USERDETAILS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"USERDETAILS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"USERDETAILS\""
+        }
+      }
+    ]
+  }
+]
