@@ -9,10 +9,13 @@ export function cognito() {
   return (client ??= new CognitoIdentityProviderClient({ region: env.region }));
 }
 
-export function generateHash(email: string){
-  return (
-    createHmac("sha256", env.clientSecret)   // add COGNITO_CLIENT_SECRET to env.ts
-      .update(email + env.clientId)
-      .digest("base64")
-  );
+/**
+ * SECRET_HASH = Base64(HMAC_SHA256(clientSecret, username + clientId)).
+ * `username` must be exactly what identifies the user in that call: the email for
+ * sign-up / confirm / resend / sign-in, and the Cognito username (token `username` claim) for refresh.
+ */
+export function generateHash(username: string) {
+  return createHmac("sha256", env.clientSecret)
+    .update(username + env.clientId)
+    .digest("base64");
 }

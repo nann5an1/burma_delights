@@ -1,15 +1,10 @@
 import { getVerifiedSub } from "@/lib/auth";
-import { NO_STORE } from "@/lib/http";
+import { NO_STORE, serverError, unauthorized } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
 export async function GET() {
   const userSub = await getVerifiedSub();
-  if (!userSub) {
-    return Response.json(
-      { error: { code: "NOT_SIGNED_IN", message: "Please sign in" } },
-      { status: 401, headers: NO_STORE },
-    );
-  }
+  if (!userSub) return unauthorized();
 
   try {
     const now = new Date();
@@ -102,10 +97,6 @@ export async function GET() {
       { headers: NO_STORE },
     );
   } catch (error) {
-    console.error("Failed to load player progress:", error);
-    return Response.json(
-      { error: { code: "SERVER_ERROR", message: "Unable to load progress" } },
-      { status: 500, headers: NO_STORE },
-    );
+    return serverError("me/progress", error);
   }
 }
