@@ -8,13 +8,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "db:seed": "tsx --env-file=.env.local src/prisma/seed/index.ts"
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.1164.0",
     "@prisma/client": "^7.10.1",
     "@prisma/orm-postgres": "8.0.0-rc.23",
-    "@supabase/supabase-js": "^2.119.0",
     "aws-jwt-verify": "^5.2.1",
     "dotenv": "^18.0.9",
     "next": "16.4.4",

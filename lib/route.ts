@@ -1,4 +1,5 @@
-//base template to call POST for /signup, /confirm, /resend for bff's cognito// lib/route.ts
+// lib/route.ts
+// Base template for POST routes that validate input and forward it to ONE Cognito call. (Currently unused.)
 import "server-only";
 import { z } from "zod";
 import { NO_STORE, cognitoErrorResponse, forbidden, invalid, isSameOrigin, readJson } from "./http";
@@ -22,7 +23,7 @@ export function passThroughPost<S extends z.ZodTypeAny>(opts: {
       await opts.call(parsed.data);
       return Response.json(opts.success, { headers: NO_STORE });
     } catch (e) {
-      return cognitoErrorResponse(e);
+      return cognitoErrorResponse("passThroughPost", e);
     }
   };
 }
