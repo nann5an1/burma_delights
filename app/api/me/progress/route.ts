@@ -9,9 +9,10 @@
 // }
 // Errors:  401 not_signed_in, 500 server_error
 
-import type { DishStatus, ProgressResponse } from "@/lib/api/types";
+import type { ProgressResponse } from "@/lib/api/types";
 import { getVerifiedSub } from "@/lib/auth";
 import { tierName } from "@/lib/game/medals";
+import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, serverError, unauthorized } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
@@ -40,12 +41,7 @@ export async function GET() {
     const list = [...dishes]
       .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((dish) => {
-        const from = dish.festivalFrom?.getTime();
-        const to = dish.festivalTo?.getTime();
-        const festivalClosed =
-          (from !== undefined && now.getTime() < from) || (to !== undefined && now.getTime() > to);
-        const unlocked = dish.unlockAfterDishId === null || tierByDish.has(dish.unlockAfterDishId);
-        const status: DishStatus = festivalClosed ? "festival-closed" : unlocked ? "open" : "locked";
+        const status = dishStatus(dish, (id) => tierByDish.has(id), now);
         const tier = tierByDish.get(dish.id);
 
         return {

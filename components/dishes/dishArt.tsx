@@ -173,10 +173,11 @@ export function dishArt(slug: string): DishArt {
 }
 
 /** The dish's picture, drawn with the paper-edge filter. Decorative: the card's text names the dish. */
-export function DishPicture({ slug, festival = false }: { slug: string; festival?: boolean }) {
+export function DishPicture({ slug, festival = false, width = 190 }: { slug: string; festival?: boolean; width?: number }) {
   const art = dishArt(slug);
+  const ratio = festival ? 116 / 190 : 130 / 190;
   return (
-    <svg aria-hidden="true" width="190" height={festival ? 116 : 130} viewBox={art.viewBox}>
+    <svg aria-hidden="true" width={width} height={Math.round(width * ratio)} viewBox={art.viewBox}>
       <g filter="url(#rough)">{art.picture}</g>
     </svg>
   );

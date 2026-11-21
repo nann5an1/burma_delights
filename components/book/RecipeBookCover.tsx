@@ -95,7 +95,7 @@ export function RecipeBookCover() {
             <div style={{ fontSize: 52, fontWeight: 700, lineHeight: 0.95, color: "#F2C14E" }}>Grandma’s<br />Recipe Book</div>
             <div className="my" lang="my" style={{ fontSize: 22, color: "#E8C77A", marginTop: 8 }}>အဖွား၏ ချက်ပြုတ်နည်းစာအုပ်</div>
             <div style={{ fontSize: 17, letterSpacing: "0.12em", color: "#E8C77A", marginTop: 60, minHeight: 24 }}>
-              {state.kind === "ready" ? bookCount(state.progress) : ""}
+              {state.kind === "ready" ? bookCount(state.data) : ""}
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { DataResponse } from "@/components/data/DataResponse";
 import { BowlAndChopsticks, PageCorner } from "@/components/scenes/BookSpread";
 import type { ProgressDish, ProgressResponse } from "@/lib/api/types";
 import { DishCard, type CardSlot } from "./DishCard";
@@ -45,7 +46,7 @@ export function DishChooser() {
     if (turned.current) headingRef.current?.focus();
   }, [page]);
 
-  const progress = state.kind === "ready" ? state.progress : null;
+  const progress = state.kind === "ready" ? state.data : null;
   const pages = useMemo(() => (progress ? chunk(progress.dishes, CARDS_PER_PAGE) : []), [progress]);
   const nameOf = useMemo(() => {
     const names = new Map(progress?.dishes.map((d) => [d.id, d.name]));
@@ -70,14 +71,11 @@ export function DishChooser() {
         <BowlAndChopsticks />
         <section aria-live="polite" style={{ position: "absolute", left: 170, top: 130, width: 420 }}>
           <h1 style={{ margin: 0, fontSize: 48, fontWeight: 700, lineHeight: 1, color: "var(--bd-chilli)" }}>What shall we cook today?</h1>
-          {state.kind === "error" ? (
-            <>
-              <p role="alert" className="form-error" style={{ marginTop: 16, fontSize: 21 }}>{state.error.message}</p>
-              <button type="button" className="tag" onClick={retry} style={{ marginTop: 16 }}>Try again</button>
-            </>
-          ) : (
-            <p style={{ margin: "14px 0 0", fontSize: 21 }}>Grandma is finding the right page…</p>
-          )}
+          <div style={{ marginTop: 16 }}>
+            <DataResponse state={state} retry={retry} loading={<p style={{ margin: 0, fontSize: 21 }}>Grandma is finding the right page…</p>}>
+              {() => null}
+            </DataResponse>
+          </div>
         </section>
       </>
     );

@@ -55,8 +55,8 @@ export function DishCard({ dish, slot, nameOf }: { dish: ProgressDish; slot: Car
 
   if (dish.status === "open") {
     return (
-      // The recipe page (/recipe/<slug>) is the next screen to build.
-      <Link href={`/recipe/${dish.id}`} prefetch={false} className={className} style={position} aria-label={`${dish.name}, ${status}`}>
+      // The dish's recipe-book page: its ingredient list (GET /api/dish-recipe).
+      <Link href={`/recipe/ingredient-list?dish=${encodeURIComponent(dish.id)}`} prefetch={false} className={className} style={position} aria-label={`${dish.name}, ${status}`}>
         {body}
       </Link>
     );
