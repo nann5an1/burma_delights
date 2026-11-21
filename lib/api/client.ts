@@ -1,6 +1,8 @@
 // lib/api/client.ts
 // Browser-side helper for calling our own BFF routes. Never import server code here.
 
+import type { ProgressResponse } from "./types";
+
 export type ApiError = { code: string; message: string };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
@@ -51,6 +53,60 @@ export async function postJson<T = { ok: true }>(path: string, body?: unknown): 
   return { ok: false, error: isApiError(error) ? error : UNKNOWN_ERROR };
 }
 
+// ---------- Signed-in GET requests with one silent refresh ----------
+
+// Error codes that mean "this player has no valid session": the screen should go to /login.
+export const SIGNED_OUT_CODES = new Set(["not_signed_in", "session_expired"]);
+
+// If several requests hit a 401 at the same moment, they all wait for ONE refresh call.
+let refreshing: Promise<ApiResult<unknown>> | null = null;
+
+function refreshSession(): Promise<ApiResult<unknown>> {
+  refreshing ??= postJson("/api/auth/refresh").finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+async function getOnce<T>(path: string): Promise<{ status: number; result: ApiResult<T> }> {
+  let res: Response;
+  try {
+    res = await fetch(path, { credentials: "same-origin", cache: "no-store" });
+  } catch {
+    return { status: 0, result: { ok: false, error: NETWORK_ERROR } };
+  }
+  let json: unknown = null;
+  try {
+    json = await res.json();
+  } catch {
+    // handled below
+  }
+  if (res.ok) return { status: res.status, result: { ok: true, data: json as T } };
+  const error = (json as { error?: unknown } | null)?.error;
+  return { status: res.status, result: { ok: false, error: isApiError(error) ? error : UNKNOWN_ERROR } };
+}
+
+/**
+ * GETs a signed-in BFF route. The access cookie lasts about an hour; when the route answers 401,
+ * this asks /api/auth/refresh for a new one (using the refresh cookie) and retries once.
+ *
+ * When the refresh fails, there are two very different cases:
+ * - `session_expired` (refresh token expired or revoked; the route cleared the cookies): the player
+ *   really is signed out, so the screen should send them to /login.
+ * - anything else (`rate_limited`, `service_unavailable`, `server_error`, `network_error`): Cognito or
+ *   the network had a hiccup and the route KEPT the cookies. The session is still good, so that error
+ *   is returned as-is and the screen shows it with "Try again", instead of signing the player out.
+ */
+export async function getJson<T>(path: string): Promise<ApiResult<T>> {
+  const first = await getOnce<T>(path);
+  if (first.status !== 401) return first.result;
+
+  const refreshed = await refreshSession();
+  if (!refreshed.ok) return refreshed;
+
+  return (await getOnce<T>(path)).result;
+}
+
 /** The BFF auth routes, typed for the screens that use them. */
 export const authApi = {
   signUp: (email: string, password: string) =>
@@ -59,4 +115,9 @@ export const authApi = {
   resend: (email: string) => postJson("/api/auth/resend", { email }),
   signIn: (email: string, password: string) => postJson("/api/auth/signin", { email, password }),
   signOut: () => postJson("/api/auth/signout"),
+};
+
+/** The signed-in player's data routes. */
+export const meApi = {
+  progress: () => getJson<ProgressResponse>("/api/me/progress"),
 };

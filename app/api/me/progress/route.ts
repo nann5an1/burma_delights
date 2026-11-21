@@ -9,12 +9,11 @@
 // }
 // Errors:  401 not_signed_in, 500 server_error
 
+import type { DishStatus, ProgressResponse } from "@/lib/api/types";
 import { getVerifiedSub } from "@/lib/auth";
 import { tierName } from "@/lib/game/medals";
 import { NO_STORE, serverError, unauthorized } from "@/lib/http";
 import { db } from "@/src/prisma/db";
-
-type DishStatus = "open" | "locked" | "festival-closed";
 
 export async function GET() {
   const userSub = await getVerifiedSub();
@@ -70,7 +69,7 @@ export async function GET() {
           dishes: list.length,
         },
         dishes: list,
-      },
+      } satisfies ProgressResponse,
       { headers: NO_STORE },
     );
   } catch (error) {
