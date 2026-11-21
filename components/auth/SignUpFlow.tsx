@@ -76,7 +76,7 @@ export function SignUpFlow() {
         {confirmedButNotSignedIn ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 16, fontSize: 20 }}>
             <p className="form-note" style={{ fontSize: 20 }}>Your email is confirmed.</p>
-            <Link href="/" className="tag" style={{ alignSelf: "flex-start" }}>
+            <Link href="/login" className="tag" style={{ alignSelf: "flex-start" }}>
               Sign in to start cooking
             </Link>
           </div>
@@ -116,7 +116,7 @@ export function SignUpFlow() {
               {error && (
                 <p id="signup-error" role="alert" className="form-error">
                   {error.message}
-                  {error.code === "email_taken" && <> <Link href="/">Sign in instead</Link></>}
+                  {error.code === "email_taken" && <> <Link href="/login">Sign in instead</Link></>}
                 </p>
               )}
             </div>
@@ -128,7 +128,7 @@ export function SignUpFlow() {
               </button>
             </div>
             <p style={{ margin: "26px 0 0", fontSize: 19 }}>
-              Already have an account? <Link href="/">Sign in</Link>
+              Already have an account? <Link href="/login">Sign in</Link>
             </p>
           </form>
         ) : (
