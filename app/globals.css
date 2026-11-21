@@ -1,26 +1,184 @@
 @import "tailwindcss";
 
+/*
+ * Burma Delights theme tokens (from the design canvas's "Art direction" note).
+ * The game is a fixed papercraft scene, so there is no dark mode: the art looks the same everywhere.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bd-cream: #f5e9d3;       /* wall / background paper */
+  --bd-rice: #fff8ec;        /* rice paper cards */
+  --bd-sand: #ead9bc;        /* faint rules, dashed lines */
+  --bd-sun: #fbe3b0;         /* warm highlight paper */
+  --bd-outline: #5a3a22;     /* outline brown, main text */
+  --bd-ink-soft: #7a4e2d;    /* secondary text, labels */
+  --bd-teak: #8a5a35;        /* floor / table */
+  --bd-teak-dark: #6b4226;
+  --bd-clay: #7a3e25;        /* links */
+  --bd-chilli: #c8462b;      /* primary buttons, errors */
+  --bd-turmeric: #e8a33d;
+  --bd-leaf: #6e8b3d;        /* banana leaf */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--bd-cream);
+  --color-rice: var(--bd-rice);
+  --color-outline: var(--bd-outline);
+  --color-ink-soft: var(--bd-ink-soft);
+  --color-chilli: var(--bd-chilli);
+  --font-hand: var(--font-kalam);
+  --font-my: var(--font-padauk);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
+  margin: 0;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Letterbox colour around the scaled stage. */
+  background: #3b2616;
+  color: var(--bd-outline);
+  font-family: var(--font-kalam), var(--font-padauk), cursive;
+}
+
+/* ---------- Stage: a fixed 1280x800 scene scaled to fit the screen ---------- */
+
+.stage-viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  width: 1280px;
+  height: 800px;
+  flex: none;
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+/* ---------- Papercraft building blocks ---------- */
+
+.my {
+  font-family: var(--font-padauk), sans-serif;
+}
+
+/* A torn rice-paper card. The wobbly edge comes from the #rough SVG filter in <PaperFilters>. */
+.paper {
+  position: relative;
+  isolation: isolate;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bd-rice);
+  border-radius: 6px;
+  filter: url(#rough);
+  box-shadow: 4px 6px 0 rgba(90, 58, 34, 0.2);
+}
+
+/* The chilli-red paper tag used for main actions. A real <button>. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 30px;
+  border: 0;
+  background: none;
+  font: 700 24px var(--font-kalam), cursive;
+  color: var(--bd-rice);
+  text-decoration: none;
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+}
+.tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bd-chilli);
+  border-radius: 4px;
+  filter: url(#rough);
+  box-shadow: 3px 4px 0 rgba(90, 58, 34, 0.35);
+}
+.tag:hover::before {
+  background: #b23c23;
+}
+.tag:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* Hand-ruled input line. */
+.line {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: none;
+  border-bottom: 2px dashed var(--bd-ink-soft);
+  background: transparent;
+  font: 400 22px var(--font-kalam), cursive;
+  color: var(--bd-outline);
+  outline: none;
+}
+.line::placeholder {
+  color: var(--bd-ink-soft);
+  opacity: 0.55;
+}
+.line:focus-visible {
+  border-bottom: 3px solid var(--bd-chilli);
+}
+
+/* A button that looks like the design's text links. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--bd-clay);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-button:disabled {
+  color: var(--bd-ink-soft);
+  text-decoration: none;
+  cursor: default;
+}
+
+a {
+  color: var(--bd-clay);
+}
+a:hover,
+.link-button:not(:disabled):hover {
+  color: var(--bd-chilli);
+}
+
+.tag:focus-visible,
+.link-button:focus-visible,
+a:focus-visible {
+  outline: 3px dashed var(--bd-outline);
+  outline-offset: 4px;
+}
+
+.form-error {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--bd-chilli);
+}
+
+.form-note {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--bd-leaf);
 }

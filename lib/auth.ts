@@ -30,3 +30,18 @@ export async function getVerifiedSub(): Promise<string | null> {
     return null; // bad signature, wrong pool or client, or expired
   }
 }
+
+/**
+ * Use this in Server Components; use getVerifiedSub in Route Handlers and Server Actions.
+ *
+ * Verifying the token compares its expiry with the current time. With Cache Components and
+ * Partial Prefetching on, a plain cookie read can resolve while the App Shell is prefetched,
+ * and reading the time there is a prerender error. `use cache: private` runs this only for a
+ * real request and keeps the result in that browser's router cache, never in a server cache.
+ * Its default 5-minute client stale time is well under the 1-hour access token, and sign-out
+ * calls router.refresh(), which clears that cache.
+ */
+export async function getSessionSub(): Promise<string | null> {
+  "use cache: private";
+  return getVerifiedSub();
+}
