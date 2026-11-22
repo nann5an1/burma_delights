@@ -2,14 +2,14 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import type { ApiError } from "@/lib/api/client";
-import type { BffState } from "./useDataResponse";
+import type { DataState } from "./useDataResponse";
 
 // Errors that might go away if the player simply asks again. Others (bad input, locked, not found)
 // won't, so "Try again" isn't offered for them.
 const RETRYABLE = new Set(["server_error", "service_unavailable", "rate_limited", "network_error"]);
 
 type Props<T> = {
-  state: BffState<T>;
+  state: DataState<T>;
   retry: () => void;
   /** What to show for a successful response. */
   children: (data: T) => ReactNode;

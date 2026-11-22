@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { SIGNED_OUT_CODES, getJson, type ApiError } from "@/lib/api/client";
 
-export type BffState<T> =
+export type DataState<T> =
   | { kind: "loading" }
   | { kind: "ready"; data: T }
   | { kind: "error"; error: ApiError };
@@ -15,9 +15,9 @@ export type BffState<T> =
  * - anything else -> `{ kind: "error" }`, and `retry()` asks again
  * Pass `null` as the path to wait (e.g. until a URL parameter is known).
  */
-export function useBffGet<T>(path: string | null) {
+export function useDataResponse<T>(path: string | null) {
   const router = useRouter();
-  const [state, setState] = useState<BffState<T>>({ kind: "loading" });
+  const [state, setState] = useState<DataState<T>>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {

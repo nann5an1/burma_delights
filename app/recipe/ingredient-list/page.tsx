@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
 import { DataResponse } from "@/components/data/DataResponse";
-import { useBffGet } from "@/components/data/useDataResponse";
+import { useDataResponse } from "@/components/data/useDataResponse";
 import { DishPicture, dishArt } from "@/components/dishes/dishArt";
 import { PaperOverlay } from "@/components/paper/PaperFilters";
 import { BookSpread } from "@/components/scenes/BookSpread";
@@ -47,7 +47,7 @@ export default function IngredientListPage() {
 function RecipeForDish() {
   const slug = useSearchParams().get("dish") ?? "";
   // A missing or odd slug is still sent: the BFF validates it and answers `invalid_input`.
-  const { state, retry } = useBffGet<DishRecipeResponse>(`/api/dish-recipe?dish=${encodeURIComponent(slug)}`);
+  const { state, retry } = useDataResponse<DishRecipeResponse>(`/api/dish-recipe?dish=${encodeURIComponent(slug)}`);
 
   return (
     <DataResponse
