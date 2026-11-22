@@ -7,18 +7,20 @@
  * Left page:  the shopping list (the dish's required DISH_INGREDIENTS) and which stall sells each.
  * Right page: the dish picture, name, description, step count and Grandma's line.
  * All data comes from GET /api/dish-recipe; <DataResponse> handles loading and errors.
- * Choosing a dish is not starting a game, so nothing is written and no session is created here.
+ * Viewing the page writes nothing. "Go to the market" is where the game starts: it POSTs
+ * /api/cooking-sessions, which creates the cooking session (or continues the running one).
  */
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Suspense, type CSSProperties } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type CSSProperties } from "react";
 import { DataResponse } from "@/components/data/DataResponse";
 import { useDataResponse } from "@/components/data/useDataResponse";
 import { DishPicture, dishArt } from "@/components/dishes/dishArt";
 import { PaperOverlay } from "@/components/paper/PaperFilters";
 import { BookSpread } from "@/components/scenes/BookSpread";
 import { Stage } from "@/components/stage/Stage";
+import { SIGNED_OUT_CODES, sessionApi } from "@/lib/api/client";
 import type { DishRecipeResponse, MarketStall, RecipeIngredient } from "@/lib/api/types";
 
 const STALL_LABEL: Record<MarketStall, string> = {
@@ -97,13 +99,8 @@ function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
         </div>
         {dish.description && <p style={{ margin: 0, fontSize: 20, lineHeight: 1.3 }}>{dish.description}</p>}
         <div style={{ display: "flex", gap: 16, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
-          {/* The market (and the cooking session it starts) is the next screen to build. */}
-          <button type="button" className="tag" disabled aria-describedby="market-soon" style={{ transform: "rotate(-1.5deg)", cursor: "not-allowed" }}>
-            Go to the market
-          </button>
-          <span style={{ fontSize: 17, color: "var(--bd-ink-soft)" }}>{stepCount} {stepCount === 1 ? "step" : "steps"}</span>
+          <GoToMarket dishId={dish.id} stepCount={stepCount} />
         </div>
-        <span id="market-soon" style={{ fontSize: 15, color: "var(--bd-ink-soft)" }}>The market opens soon.</span>
         <BackToDishList />
       </section>
 
@@ -140,6 +137,59 @@ function IngredientList({ ingredients }: { ingredients: RecipeIngredient[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * "Go to the market": POST /api/cooking-sessions, then open /market?session=<id>.
+ * Tapping it again (or after Back) is safe: the server returns the running session for this dish.
+ */
+function GoToMarket({ dishId, stepCount }: { dishId: string; stepCount: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function go() {
+    setBusy(true);
+    setMessage(null);
+    const res = await sessionApi.start(dishId);
+
+    if (res.ok) {
+      if (res.data.status === "shopping") {
+        router.push(`/market?session=${encodeURIComponent(res.data.sessionId)}`);
+        return; // keep the button disabled while the market loads
+      }
+      // This dish's game is already past the market. Those screens aren't built yet.
+      setMessage("You've already done the shopping for this dish. The kitchen opens soon.");
+    } else if (SIGNED_OUT_CODES.has(res.error.code)) {
+      router.replace("/login");
+      return;
+    } else {
+      // e.g. session_active: "You're already cooking another dish. Finish it or give it up first."
+      setMessage(res.error.message);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="tag"
+        onClick={go}
+        disabled={busy}
+        aria-describedby={message ? "market-message" : undefined}
+        style={{ transform: "rotate(-1.5deg)" }}
+      >
+        {busy ? "Walking to the market…" : "Go to the market"}
+      </button>
+      <span style={{ fontSize: 17, color: "var(--bd-ink-soft)" }}>{stepCount} {stepCount === 1 ? "step" : "steps"}</span>
+      {message && (
+        <p id="market-message" role="alert" className="form-error" style={{ margin: 0, flexBasis: "100%", fontSize: 17 }}>
+          {message}
+        </p>
+      )}
+    </>
   );
 }
 

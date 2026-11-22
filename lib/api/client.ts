@@ -1,7 +1,7 @@
 // lib/api/client.ts
 // Browser-side helper for calling our own BFF routes. Never import server code here.
 
-import type { ProgressResponse } from "./types";
+import type { BasketResponse, ProgressResponse, StartSessionResponse } from "./types";
 
 export type ApiError = { code: string; message: string };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
@@ -68,10 +68,18 @@ function refreshSession(): Promise<ApiResult<unknown>> {
   return refreshing;
 }
 
-async function getOnce<T>(path: string): Promise<{ status: number; result: ApiResult<T> }> {
+type Method = "GET" | "POST" | "PUT" | "DELETE";
+
+async function requestOnce<T>(method: Method, path: string, body?: unknown): Promise<{ status: number; result: ApiResult<T> }> {
   let res: Response;
   try {
-    res = await fetch(path, { credentials: "same-origin", cache: "no-store" });
+    res = await fetch(path, {
+      method,
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   } catch {
     return { status: 0, result: { ok: false, error: NETWORK_ERROR } };
   }
@@ -97,14 +105,23 @@ async function getOnce<T>(path: string): Promise<{ status: number; result: ApiRe
  *   the network had a hiccup and the route KEPT the cookies. The session is still good, so that error
  *   is returned as-is and the screen shows it with "Try again", instead of signing the player out.
  */
-export async function getJson<T>(path: string): Promise<ApiResult<T>> {
-  const first = await getOnce<T>(path);
+export function getJson<T>(path: string): Promise<ApiResult<T>> {
+  return requestJson<T>("GET", path);
+}
+
+/**
+ * Any signed-in BFF request, with the same one-time refresh as getJson. Use it for the game's
+ * writes (POST / PUT / DELETE). Retrying a write after a 401 is safe: the 401 means the route
+ * rejected the request before doing anything, and the game's writes are idempotent anyway.
+ */
+export async function requestJson<T>(method: Method, path: string, body?: unknown): Promise<ApiResult<T>> {
+  const first = await requestOnce<T>(method, path, body);
   if (first.status !== 401) return first.result;
 
   const refreshed = await refreshSession();
   if (!refreshed.ok) return refreshed;
 
-  return (await getOnce<T>(path)).result;
+  return (await requestOnce<T>(method, path, body)).result;
 }
 
 /** The BFF auth routes, typed for the screens that use them. */
@@ -121,3 +138,19 @@ export const authApi = {
 export const meApi = {
   progress: () => getJson<ProgressResponse>("/api/me/progress"),
 };
+
+/** The cooking-session routes. */
+export const sessionApi = {
+  /** "Go to the market": start a session for this dish, or continue the running one. */
+  start: (dishId: string) => requestJson<StartSessionResponse>("POST", "/api/cooking-sessions", { dishId }),
+  /** The market screen's first draw is a GET through useDataResponse; this is the path it uses. */
+  marketPath: (sessionId: string) => `/api/cooking-sessions/${encodeURIComponent(sessionId)}/market`,
+  pick: (sessionId: string, ingredientId: string) =>
+    requestJson<BasketResponse>("PUT", basketItemPath(sessionId, ingredientId)),
+  putBack: (sessionId: string, ingredientId: string) =>
+    requestJson<BasketResponse>("DELETE", basketItemPath(sessionId, ingredientId)),
+};
+
+function basketItemPath(sessionId: string, ingredientId: string) {
+  return `/api/cooking-sessions/${encodeURIComponent(sessionId)}/basket/items/${encodeURIComponent(ingredientId)}`;
+}
