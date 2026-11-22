@@ -12,7 +12,7 @@
 
 import { z } from "zod";
 import type { DishRecipeResponse, MarketStall } from "@/lib/api/types";
-import { requireUser } from "@/lib/bff/guards";
+import { requireUser } from "@/lib/guards";
 import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, errorResponse, invalid, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";

@@ -10,7 +10,7 @@
 // Errors:  401 not_signed_in, 500 server_error
 
 import type { ProgressResponse } from "@/lib/api/types";
-import { requireUser } from "@/lib/bff/guards";
+import { requireUser } from "@/lib/guards";
 import { tierName } from "@/lib/game/medals";
 import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, serverError } from "@/lib/http";

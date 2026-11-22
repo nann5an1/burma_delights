@@ -1,4 +1,4 @@
-// lib/bff/guards.ts
+// lib/guards.ts
 // The checks every signed-in BFF route starts with, written once.
 //
 // Each guard returns EITHER the value OR the Response to send back, so a route reads:

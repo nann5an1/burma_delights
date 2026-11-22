@@ -14,7 +14,7 @@
 import "server-only";
 import { z } from "zod";
 import type { ActiveSessionStatus } from "@/lib/api/types";
-import { requireUser } from "@/lib/bff/guards";
+import { requireUser } from "@/lib/guards";
 import { errorResponse } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 

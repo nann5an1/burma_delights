@@ -14,7 +14,7 @@
 
 import { z } from "zod";
 import type { StartSessionResponse } from "@/lib/api/types";
-import { requireUserForWrite } from "@/lib/bff/guards";
+import { requireUserForWrite } from "@/lib/guards";
 import { ACTIVE_STATUSES } from "@/lib/game/session";
 import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, errorResponse, invalid, readJson, serverError } from "@/lib/http";
@@ -25,7 +25,7 @@ import { ActiveSessionStatus } from "@/lib/api/types";
 const Body = z.object({ dishId: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{1,64}$/) });
 
 export async function POST(req: Request) {
-  // STEPS 1-2: same origin (CSRF guard), then signed in. See lib/bff/guards.ts.
+  // STEPS 1-2: same origin (CSRF guard), then signed in. See lib/guards.ts.
   const auth = await requireUserForWrite(req);
   if ("error" in auth) return auth.error;
 
