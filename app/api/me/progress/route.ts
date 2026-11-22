@@ -10,15 +10,16 @@
 // Errors:  401 not_signed_in, 500 server_error
 
 import type { ProgressResponse } from "@/lib/api/types";
-import { getVerifiedSub } from "@/lib/auth";
+import { requireUser } from "@/lib/bff/guards";
 import { tierName } from "@/lib/game/medals";
 import { dishStatus } from "@/lib/game/unlocks";
-import { NO_STORE, serverError, unauthorized } from "@/lib/http";
+import { NO_STORE, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
 export async function GET() {
-  const userSub = await getVerifiedSub();
-  if (!userSub) return unauthorized();
+  const auth = await requireUser();
+  if ("error" in auth) return auth.error;
+  const { userSub } = auth;
 
   try {
     const now = new Date();

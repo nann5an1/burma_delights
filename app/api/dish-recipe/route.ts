@@ -12,9 +12,9 @@
 
 import { z } from "zod";
 import type { DishRecipeResponse, MarketStall } from "@/lib/api/types";
-import { getVerifiedSub } from "@/lib/auth";
+import { requireUser } from "@/lib/bff/guards";
 import { dishStatus } from "@/lib/game/unlocks";
-import { NO_STORE, errorResponse, invalid, serverError, unauthorized } from "@/lib/http";
+import { NO_STORE, errorResponse, invalid, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
 const Query = z.object({ dish: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{1,64}$/) });
@@ -23,8 +23,9 @@ const Query = z.object({ dish: z.string().trim().toLowerCase().regex(/^[a-z0-9-]
 const STALL_ORDER: Record<MarketStall, number> = { fish: 0, meat: 1, produce: 2, dry_goods: 3 };
 
 export async function GET(req: Request) {
-  const userSub = await getVerifiedSub();
-  if (!userSub) return unauthorized();
+  const auth = await requireUser();
+  if ("error" in auth) return auth.error;
+  const { userSub } = auth;
 
   const parsed = Query.safeParse({ dish: new URL(req.url).searchParams.get("dish") });
   if (!parsed.success) return invalid();
