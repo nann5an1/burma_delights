@@ -23,6 +23,26 @@ export type ProgressResponse = {
   dishes: ProgressDish[];
 };
 
+export type BasketState = {
+  basketCount: number;   // required items in the basket
+  needed: number;        // required items in total
+  complete: boolean;     // basketCount === needed -> show "Go to the kitchen"
+  wrongPicks: number;
+};
+
+export type MarketItem = {
+  id: string;            // ingredient slug
+  name: string;
+  stall: MarketStall;
+  swatch: string | null;
+  inBasket: boolean;
+};
+
+export type TotalStalls = {
+  mixedIngredients: string[];
+}
+
+
 export type MarketStall = "fish" | "meat" | "produce" | "dry_goods";
 
 export type RecipeIngredient = {
@@ -50,3 +70,40 @@ export type DishRecipeResponse = {
   /** True when the market will also show look-alikes for this dish. Which ones stays a surprise. */
   hasLookalikes: boolean;
 };
+
+/** A cooking session that isn't finished yet (served and abandoned sessions are never "active"). */
+export type ActiveSessionStatus = "shopping" | "cooking" | "serving";
+
+/**
+ * POST /api/cooking-sessions { dishId }
+ * 201 when a new session was created; 200 when the player's existing session for the same dish was returned.
+ */
+export type StartSessionResponse = {
+  /** COOKING_SESSIONS_ID (a UUID). The same value goes into /api/cooking-sessions/{id}/… and /market?session=… */
+  sessionId: string;
+  /** The dish slug, e.g. "mohinga". */
+  dishId: string;
+  /** Which screen to open: shopping → /market, cooking → kitchen, serving → serve. */
+  status: ActiveSessionStatus;
+  /** True when this is an existing session being continued, so the UI can say "Welcome back". */
+  resumed: boolean;
+};
+
+export type BasketResponse = BasketState & {
+  ingredientId: string;
+  accepted: boolean;     // false = look-alike, not added (DELETE is always true)
+  inBasket: boolean;     // where this item is now; the page just copies it
+  hint: string | null;   // the vendor's line, only on a wrong pick
+};
+
+export type MarketResponse = {
+  sessionId: string;
+  status: "shopping";
+  dish: { id: string; name: string };
+  items: MarketItem[];   // required + look-alikes mixed; the page groups them by `stall`
+  /** Slugs of the REQUIRED items, in recipe-page order. The market board shows the shopping list
+   *  (the recipe page already showed it), so this reveals nothing new. Names come from `items`. */
+  shoppingList: string[];
+  basket: BasketState;
+}
+
