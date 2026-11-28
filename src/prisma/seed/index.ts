@@ -1,5 +1,7 @@
 import { db } from "../db";
-import { DISHES, INGREDIENTS, type DishSeed } from "./data";
+import { DISHES } from "./dishes";
+import { INGREDIENTS } from "./ingredients";
+import type { DishSeed } from "./types";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const HEX = /^#[0-9A-Fa-f]{6}$/;
