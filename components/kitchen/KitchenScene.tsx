@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import { JourneyTrail } from "@/components/navigation/JourneyTrail";
 import { useLeaveWarning } from "@/components/navigation/useLeaveWarning";
+import { CharacterNote } from "@/components/paper/CharacterNote";
 import type { KitchenResponse } from "@/lib/api/types";
 import { formatTime } from "@/lib/format";
 import { CHOP_MS, initialKitchen, kitchenReducer } from "@/lib/game/kitchen/reducer";
 import { instructionFor, stationOf } from "@/lib/game/kitchen/rules";
 import type { Station } from "@/lib/game/kitchen/types";
-import { AuntieTip } from "./AuntieTip";
 import { BasketPanel } from "./BasketPanel";
 import { CuttingBoard } from "./CuttingBoard";
-import { KitchenNav } from "./KitchenNav";
 import { LeaveToast } from "./LeaveToast";
 import { StepCard } from "./StepCard";
 import { Stove } from "./Stove";
@@ -58,10 +58,18 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
     if (station) place(id, station, at);
   });
   const validOver = drag?.over && drag.over === station ? drag.over : null;
+  const marketHref = `/market?session=${encodeURIComponent(kitchen.sessionId)}`;
 
   return (
     <>
-      <KitchenNav sessionId={kitchen.sessionId} leave={leave} />
+      <JourneyTrail
+        current="kitchen"
+        top={6}
+        links={{
+          book: { href: "/recipe/choice", onClick: leave.guardLink("/recipe/choice") },
+          ...(kitchen.sessionId && { market: { href: marketHref, onClick: leave.guardLink(marketHref) } }),
+        }}
+      />
       <h1 className="sr-only">Kitchen: cooking {kitchen.dish.name}</h1>
 
       <StepCard
@@ -72,7 +80,9 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
         remainingMs={remainingMs}
         instruction={notice ?? instructionFor(state, byId, kitchen.basket)}
       />
-      <AuntieTip tip={allDone ? "Smells just like home. Go and serve it while it's hot!" : focus?.tip ?? "Take your time, dear."} />
+      <CharacterNote who="Auntie" style={{ position: "absolute", left: 820, top: 40, width: 320, transform: "rotate(1.5deg)", fontSize: 19 }}>
+        {allDone ? "Smells just like home. Go and serve it while it's hot!" : focus?.tip ?? "Take your time, dear."}
+      </CharacterNote>
 
       <p className="kitchen-zone" style={{ left: 72 }}>cutting board{state.chopping ? " · chopping" : ""}</p>
       <p className="kitchen-zone" style={{ left: 520, width: 240, textAlign: "center" }} aria-live="polite">{stoveLabel}</p>
