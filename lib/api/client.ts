@@ -110,7 +110,8 @@ export const meApi = {
 };
 
 export const sessionApi = {
-  startSession: (dishId: string) => requestJson<StartSessionResponse>("POST", "/api/cooking-sessions", { dishId }),
+  startSession: (dishId: string, restart = false) =>
+    requestJson<StartSessionResponse>("POST", "/api/cooking-sessions", restart ? { dishId, restart } : { dishId }),
   marketPath: (sessionId: string) => `/api/cooking-sessions/${encodeURIComponent(sessionId)}/market`,
   pickIngredient: (sessionId: string, ingredientId: string) =>
     requestJson<BasketResponse>("PUT", basketItemPath(sessionId, ingredientId)),

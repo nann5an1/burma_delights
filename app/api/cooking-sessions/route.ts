@@ -6,7 +6,10 @@ import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, errorResponse, invalidInputResponse, readJson, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
-const Body = z.object({ dishId: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{1,64}$/) });
+const Body = z.object({
+  dishId: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{1,64}$/),
+  restart: z.boolean().optional(),
+});
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -30,7 +33,7 @@ const resumeOrConflict = (active: ActiveSession, dish: StartDish) =>
         { headers: NO_STORE },
       );
 
-// Starts (or resumes) the player's cooking session for an open dish.
+// Starts (or resumes) the player's cooking session for an open dish; restart: true gives up another dish's session first.
 export async function POST(req: Request) {
   const auth = await requireUserForWrite(req);
   if ("error" in auth) return auth.error;
@@ -65,12 +68,20 @@ export async function POST(req: Request) {
     if (dishStat === "festival-closed") return errorResponse("dish_festival_closed");
 
     const active = await findActiveSession(player.id);
-    if (active) return resumeOrConflict(active, dish);
+    const switchingDish = active !== null && active.dishId !== dish.id && parsed.data.restart === true;
+    if (active && !switchingDish) return resumeOrConflict(active, dish);
 
     try {
-      const created = await db.orm.public.CookingSession
-        .select("id", "status")
-        .create({ dishId: dish.id, playerId: player.id });
+      const created = await db.transaction(async (tx) => {
+        const orm = tx.orm.public;
+        if (switchingDish) {
+          await orm.CookingSession
+            .where({ playerId: player.id })
+            .where((s) => s.status.in([...ACTIVE_STATUSES]))
+            .updateAll({ status: "abandoned" });
+        }
+        return orm.CookingSession.select("id", "status").create({ dishId: dish.id, playerId: player.id });
+      });
       return Response.json(
         { sessionId: created.id, dishId: dish.slug, status: "shopping", resumed: false } satisfies StartSessionResponse,
         { status: 201, headers: NO_STORE },

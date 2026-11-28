@@ -38,7 +38,7 @@ export function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
         </div>
         {dish.description && <p style={{ margin: 0, fontSize: 20, lineHeight: 1.3 }}>{dish.description}</p>}
         <div style={{ display: "flex", gap: 16, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
-          <GoToMarket dishId={dish.id} stepCount={stepCount} />
+          <GoToMarket dishId={dish.id} dishName={dish.name} stepCount={stepCount} />
         </div>
         <BackToBook label="← choose another dish" />
       </section>
