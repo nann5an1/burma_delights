@@ -1,13 +1,34 @@
 import { z } from "zod";
-import type { StartSessionResponse } from "@/lib/api/types";
+import type { ActiveSessionStatus, StartSessionResponse } from "@/lib/api/types";
 import { requireUserForWrite } from "@/lib/guards";
 import { ACTIVE_STATUSES } from "@/lib/game/session";
 import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, errorResponse, invalid, readJson, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
-import { ActiveSessionStatus } from "@/lib/api/types";
 
 const Body = z.object({ dishId: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{1,64}$/) });
+
+const UNIQUE_VIOLATION = "23505";
+
+const isUniqueViolation = (e: unknown) => (e as { sqlState?: string } | null)?.sqlState === UNIQUE_VIOLATION;
+
+const findActiveSession = (playerId: bigint) =>
+  db.orm.public.CookingSession
+    .where({ playerId })
+    .where((s) => s.status.in([...ACTIVE_STATUSES]))
+    .select("id", "dishId", "status")
+    .first();
+
+type ActiveSession = NonNullable<Awaited<ReturnType<typeof findActiveSession>>>;
+type StartDish = { id: bigint; slug: string };
+
+const resumeOrConflict = (active: ActiveSession, dish: StartDish) =>
+  active.dishId !== dish.id
+    ? errorResponse("session_active")
+    : Response.json(
+        { sessionId: active.id, dishId: dish.slug, status: active.status as ActiveSessionStatus, resumed: true } satisfies StartSessionResponse,
+        { headers: NO_STORE },
+      );
 
 // Starts (or resumes) the player's cooking session for an open dish.
 export async function POST(req: Request) {
@@ -15,7 +36,7 @@ export async function POST(req: Request) {
   if ("error" in auth) return auth.error;
 
   const { userSub } = auth;
-  if(!userSub) return errorResponse("not_signed_in");
+  if (!userSub) return errorResponse("not_signed_in");
 
   const parsed = Body.safeParse(await readJson(req));
   if (!parsed.success) return invalid();
@@ -31,40 +52,35 @@ export async function POST(req: Request) {
     if (!dish) return errorResponse("dish_not_found");
     if (!player) return errorResponse("not_signed_in");
 
-  const unlockMedal =
-    dish.unlockAfterDishId === null
-      ? null
-      : await db.orm.public.Medal
-          .where({ playerId: player.id, dishId: dish.unlockAfterDishId })
-          .select("id")
-          .first();
+    const unlockMedal =
+      dish.unlockAfterDishId === null
+        ? null
+        : await db.orm.public.Medal
+            .where({ playerId: player.id, dishId: dish.unlockAfterDishId })
+            .select("id")
+            .first();
 
-  const dishStat = dishStatus(dish, () => unlockMedal !== null, new Date());
-  if (dishStat === "locked") return errorResponse("dish_locked");
-  if (dishStat === "festival-closed") return errorResponse("dish_festival_closed");
+    const dishStat = dishStatus(dish, () => unlockMedal !== null, new Date());
+    if (dishStat === "locked") return errorResponse("dish_locked");
+    if (dishStat === "festival-closed") return errorResponse("dish_festival_closed");
 
-  const sessionActive = await db.orm.public.CookingSession
-    .where({ playerId: player.id })
-    .where((s) => s.status.in([...ACTIVE_STATUSES]))
-    .select("id", "dishId", "status")
-    .first();
+    const active = await findActiveSession(player.id);
+    if (active) return resumeOrConflict(active, dish);
 
-  if (sessionActive) {
-    if (sessionActive.dishId !== dish.id) return errorResponse("session_active");
-    return Response.json(
-      { sessionId: sessionActive.id, dishId: dish.slug, status: sessionActive.status as ActiveSessionStatus, resumed: true } satisfies StartSessionResponse,
-      { headers: NO_STORE },
-    );
-  }
-
-  const created = await db.orm.public.CookingSession
-      .select("id", "status")
-      .create({ dishId: dish.id, playerId: player.id });
-        return Response.json(
-          { sessionId: created.id, dishId: dish.slug, status: "shopping", resumed: false } satisfies StartSessionResponse,
-          { status: 201, headers: NO_STORE },
-        );
-
+    try {
+      const created = await db.orm.public.CookingSession
+        .select("id", "status")
+        .create({ dishId: dish.id, playerId: player.id });
+      return Response.json(
+        { sessionId: created.id, dishId: dish.slug, status: "shopping", resumed: false } satisfies StartSessionResponse,
+        { status: 201, headers: NO_STORE },
+      );
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      const winner = await findActiveSession(player.id);
+      if (!winner) throw error;
+      return resumeOrConflict(winner, dish);
+    }
   } catch (error) {
     return serverError("cooking-sessions/start", error);
   }
