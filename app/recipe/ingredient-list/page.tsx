@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type CSSProperties } from "react";
+import { BackToBook } from "@/components/book/BackToBook";
 import { DataResponse } from "@/components/data/DataResponse";
 import { useDataResponse } from "@/components/data/useDataResponse";
 import { DishPicture, dishArt } from "@/components/dishes/dishArt";
 import { PaperOverlay } from "@/components/paper/PaperFilters";
+import { PAPER_CARD } from "@/components/paper/paperCard";
 import { BookSpread } from "@/components/scenes/BookSpread";
 import { Stage } from "@/components/stage/Stage";
 import { SIGNED_OUT_CODES, sessionApi } from "@/lib/api/client";
@@ -45,7 +46,7 @@ function RecipeForDish() {
       retry={retry}
       style={{ position: "absolute", left: 170, top: 130, width: 420 }}
       loading={<p style={{ margin: 0, fontSize: 21 }}>Grandma is turning to the right page…</p>}
-      errorActions={() => <BackToDishList />}
+      errorActions={() => <BackToBook label="← choose another dish" />}
     >
       {(recipe) => <RecipePages recipe={recipe} />}
     </DataResponse>
@@ -86,7 +87,7 @@ function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
         <div style={{ display: "flex", gap: 16, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
           <GoToMarket dishId={dish.id} stepCount={stepCount} />
         </div>
-        <BackToDishList />
+        <BackToBook label="← choose another dish" />
       </section>
 
       {dish.grandmaLine && (
@@ -94,7 +95,7 @@ function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
           aria-label="Grandma"
           style={{ position: "absolute", left: 1000, top: 96, width: 200, transform: "rotate(3deg)", fontSize: 18, lineHeight: 1.25, isolation: "isolate", padding: "14px 16px", boxSizing: "border-box" }}
         >
-          <span aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: -1, background: "var(--bd-sun)", borderRadius: 4, filter: "url(#rough)", boxShadow: "3px 4px 0 rgba(90,58,34,0.25)" }} />
+          <span aria-hidden="true" style={{ ...PAPER_CARD, background: "var(--bd-sun)", boxShadow: "3px 4px 0 rgba(90,58,34,0.25)" }} />
           “{dish.grandmaLine}” <span style={{ display: "block", color: "var(--bd-chilli)", fontWeight: 700 }}>— Grandma</span>
         </aside>
       )}
@@ -168,13 +169,5 @@ function GoToMarket({ dishId, stepCount }: { dishId: string; stepCount: number }
         </p>
       )}
     </>
-  );
-}
-
-function BackToDishList() {
-  return (
-    <Link href="/recipe/choice" style={{ fontSize: 19, minHeight: 44, display: "flex", alignItems: "center" }}>
-      ← choose another dish
-    </Link>
   );
 }

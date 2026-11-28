@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState, type CSSProperties } from "react";
+import { BackToBook } from "@/components/book/BackToBook";
 import { DataResponse } from "@/components/data/DataResponse";
 import { useDataResponse } from "@/components/data/useDataResponse";
 import { PaperOverlay } from "@/components/paper/PaperFilters";
+import { PAPER_CARD } from "@/components/paper/paperCard";
 import { Stage } from "@/components/stage/Stage";
 import { SIGNED_OUT_CODES, sessionApi } from "@/lib/api/client";
 import type { BasketResponse, BasketState, MarketItem, MarketResponse } from "@/lib/api/types";
@@ -145,7 +147,7 @@ function MarketScene({ market }: { market: MarketResponse }) {
         <span style={{ opacity: 0.6 }}> →</span> market <span style={{ opacity: 0.6 }}>→ kitchen → serve → medal</span>
       </nav>
 
-      <h1 className="sr-only-market">Market: shopping for {market.dish.name}</h1>
+      <h1 className="sr-only">Market: shopping for {market.dish.name}</h1>
 
       {MARKET_STALLS.map((stall, index) => {
         const goods = items.filter((i) => stall.sells.includes(i.stall));
@@ -165,7 +167,7 @@ function MarketScene({ market }: { market: MarketResponse }) {
         aria-live="polite"
         style={{ position: "absolute", left: 250, top: 630, width: 330, isolation: "isolate", padding: "14px 18px", boxSizing: "border-box", transform: "rotate(-1deg)", fontSize: 20, lineHeight: 1.3 }}
       >
-        <span aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: -1, background: "var(--bd-rice)", borderRadius: 6, filter: "url(#rough)", boxShadow: "3px 5px 0 rgba(90,58,34,0.2)" }} />
+        <span aria-hidden="true" style={{ ...PAPER_CARD, borderRadius: 6, boxShadow: "3px 5px 0 rgba(90,58,34,0.2)" }} />
         <span style={{ fontSize: 16, fontWeight: 700, color: "var(--bd-chilli)" }}>{VENDOR}</span>
         <br />“{vendorLine}”
       </div>
@@ -307,14 +309,6 @@ function ShoppingList({ dishName, list, basket, left, tapError }: {
   );
 }
 
-function BackToBook() {
-  return (
-    <Link href="/recipe/choice" style={{ fontSize: 19, minHeight: 44, display: "flex", alignItems: "center" }}>
-      ← back to the recipe book
-    </Link>
-  );
-}
-
 const MARKET_CSS = `
 .market-item {
   display: flex; align-items: center; width: 100%; height: 38px; padding: 0 12px; box-sizing: border-box;
@@ -347,7 +341,6 @@ const MARKET_CSS = `
 .tag.tag-off { color: var(--bd-outline); }
 .tag.tag-off::before { background: #d9b48f; box-shadow: 2px 3px 0 rgba(90,58,34,0.25); }
 .tag:disabled { cursor: not-allowed; opacity: 1; }
-.sr-only-market { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
 function MarketBackdrop() {
