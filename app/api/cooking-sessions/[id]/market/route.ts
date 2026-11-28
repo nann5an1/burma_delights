@@ -1,5 +1,5 @@
 import type { BasketState, MarketItem, MarketResponse, MarketStall } from "@/lib/api/types";
-import { marketItems } from "@/lib/game/basket";
+import { marketItems } from "@/lib/game/market/basket";
 import { getCatalog } from "@/lib/game/catalog";
 import { loadOwnedSession } from "@/lib/game/session";
 import { NO_STORE, serverError } from "@/lib/http";

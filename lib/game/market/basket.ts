@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { BasketState } from "@/lib/api/types";
 import { getCatalog, type Catalog, type CatalogIngredient } from "@/lib/game/catalog";
-import { MARKET_STALLS, MAX_LOOKALIKES_PER_STALL } from "@/lib/game/stalls";
+import { MARKET_STALLS, MAX_LOOKALIKES_PER_STALL } from "@/lib/game/market/stalls";
 import { db } from "@/src/prisma/db";
 
 type Orm = typeof db.orm.public;
