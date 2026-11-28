@@ -36,9 +36,9 @@ export function errorResponse(code: ErrorCode): Response {
   return Response.json({ error: { code, message } }, { status, headers: NO_STORE });
 }
 
-export const forbidden = () => errorResponse("forbidden");
-export const invalid = () => errorResponse("invalid_input");
-export const unauthorized = () => errorResponse("not_signed_in");
+export const forbiddenResponse = () => errorResponse("forbidden");
+export const invalidInputResponse = () => errorResponse("invalid_input");
+export const unauthorizedResponse = () => errorResponse("not_signed_in");
 
 export function logError(context: string, e: unknown): void {
   const err = e as { name?: unknown; message?: unknown } | null;

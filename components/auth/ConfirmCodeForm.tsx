@@ -26,7 +26,7 @@ export function ConfirmCodeForm({ email, onConfirmed, onChangeEmail, compact = f
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  async function submit(e: FormEvent<HTMLFormElement>) {
+  async function submitConfirmationCode(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
     if (!/^\d{6}$/.test(code)) {
@@ -37,7 +37,7 @@ export function ConfirmCodeForm({ email, onConfirmed, onChangeEmail, compact = f
     setPending(true);
     setError(null);
     setNote(null);
-    const res = await authApi.confirm(email, code);
+    const res = await authApi.confirmSignUp(email, code);
     if (!res.ok) {
       setPending(false);
       setError(res.error.message);
@@ -47,12 +47,12 @@ export function ConfirmCodeForm({ email, onConfirmed, onChangeEmail, compact = f
     setPending(false);
   }
 
-  async function resend() {
+  async function resendConfirmationCode() {
     if (cooldown > 0 || pending) return;
     setError(null);
     setNote(null);
     setCooldown(RESEND_COOLDOWN_SECONDS);
-    const res = await authApi.resend(email);
+    const res = await authApi.resendConfirmationCode(email);
     if (res.ok) setNote("We sent a new code. It can take a minute to arrive.");
     else setError(res.error.message);
   }
@@ -60,7 +60,7 @@ export function ConfirmCodeForm({ email, onConfirmed, onChangeEmail, compact = f
   const labelSize = compact ? 17 : 20;
 
   return (
-    <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <form onSubmit={submitConfirmationCode} noValidate style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <p style={{ margin: 0, fontSize: labelSize, lineHeight: 1.3 }}>
         We emailed a 6-digit code to <strong style={{ overflowWrap: "anywhere" }}>{email}</strong>.{" "}
         <button type="button" className="link-button" onClick={onChangeEmail}>
@@ -96,7 +96,7 @@ export function ConfirmCodeForm({ email, onConfirmed, onChangeEmail, compact = f
         <button type="submit" className="tag" disabled={pending}>
           {pending ? "Checking…" : "Confirm"}
         </button>
-        <button type="button" className="link-button" onClick={resend} disabled={cooldown > 0} style={{ fontSize: 18 }}>
+        <button type="button" className="link-button" onClick={resendConfirmationCode} disabled={cooldown > 0} style={{ fontSize: 18 }}>
           {cooldown > 0 ? `Send a new code (${cooldown}s)` : "Send a new code"}
         </button>
       </div>

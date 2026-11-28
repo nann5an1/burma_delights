@@ -2,26 +2,26 @@ import { InitiateAuthCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { z } from "zod";
 import { recordSignIn } from "@/lib/auth/account";
 import { getVerifier } from "@/lib/auth/verify";
-import { cognito, generateHash } from "@/lib/auth/cognito";
+import { cognitoClient, generateHash } from "@/lib/auth/cognito";
 import { setAuthCookies } from "@/lib/auth/cookies";
 import { env } from "@/lib/env";
 import { cognitoErrorResponse } from "@/lib/auth/cognitoErrors";
-import { NO_STORE, errorResponse, forbidden, invalid, isSameOrigin, logError, readJson, serverError } from "@/lib/http";
+import { NO_STORE, errorResponse, forbiddenResponse, invalidInputResponse, isSameOrigin, logError, readJson, serverError } from "@/lib/http";
 import { emailSchema, passwordSchema } from "@/lib/auth/schemas";
 
 const Body = z.object({ email: emailSchema, password: passwordSchema });
 
 // Signs in with email + password and sets the auth cookies.
 export async function POST(req: Request) {
-  if (!isSameOrigin(req)) return forbidden();
+  if (!isSameOrigin(req)) return forbiddenResponse();
 
   const parsed = Body.safeParse(await readJson(req));
-  if (!parsed.success) return invalid();
+  if (!parsed.success) return invalidInputResponse();
   const { email, password } = parsed.data;
 
   let out;
   try {
-    out = await cognito().send(new InitiateAuthCommand({
+    out = await cognitoClient().send(new InitiateAuthCommand({
       AuthFlow: "USER_PASSWORD_AUTH",
       ClientId: env.clientId,
       AuthParameters: { USERNAME: email, PASSWORD: password, SECRET_HASH: generateHash(email) },

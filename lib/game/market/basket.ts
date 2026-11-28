@@ -22,7 +22,7 @@ export function autoLookalikes(catalog: Catalog, sessionId: string, dishId: bigi
   const dishRows = catalog.dishIngredients.get(dishId) ?? [];
   const usedByDish = new Set(dishRows.map((r) => r.ingredientId));
   const curatedLookalikes = new Set(dishRows.filter((r) => !r.isRequired).map((r) => r.ingredientId));
-  const rank = (slug: string) => createHash("sha256").update(`${sessionId}:${slug}`).digest("hex");
+  const rankForSession = (slug: string) => createHash("sha256").update(`${sessionId}:${slug}`).digest("hex");
 
   return MARKET_STALLS.flatMap((stall) => {
     const sold = catalog.ingredients.filter((i) => stall.sells.includes(i.stall));
@@ -31,7 +31,7 @@ export function autoLookalikes(catalog: Catalog, sessionId: string, dishId: bigi
 
     return sold
       .filter((i) => !usedByDish.has(i.id))
-      .map((i) => ({ i, key: rank(i.slug) }))
+      .map((i) => ({ i, key: rankForSession(i.slug) }))
       .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
       .slice(0, room)
       .map(({ i }) => i);

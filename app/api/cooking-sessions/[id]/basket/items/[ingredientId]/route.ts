@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { BasketResponse } from "@/lib/api/types";
 import { basketState, findMarketItem, type MarketItemRule } from "@/lib/game/market/basket";
 import { loadOwnedSession } from "@/lib/game/session";
-import { NO_STORE, errorResponse, forbidden, isSameOrigin, serverError } from "@/lib/http";
+import { NO_STORE, errorResponse, forbiddenResponse, isSameOrigin, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
 type Ctx = RouteContext<"/api/cooking-sessions/[id]/basket/items/[ingredientId]">;
@@ -16,7 +16,7 @@ type Session = { id: string; dishId: bigint; wrongPicks: number };
 type Tap = { error: Response } | { session: Session; playerId: bigint; item: MarketItemRule };
 
 async function loadTap(req: Request, ctx: Ctx): Promise<Tap> {
-  if (!isSameOrigin(req)) return { error: forbidden() };
+  if (!isSameOrigin(req)) return { error: forbiddenResponse() };
 
   const { id, ingredientId } = await ctx.params;
   const r = await loadOwnedSession(id, ["shopping"]);

@@ -32,7 +32,7 @@ export function useLeaveWarning(active: boolean) {
     };
   }, [active]);
 
-  function stay() {
+  function stayOnPage() {
     if (!armed.current) {
       window.history.pushState(null, "", window.location.href);
       armed.current = true;
@@ -40,7 +40,7 @@ export function useLeaveWarning(active: boolean) {
     setPrompt(null);
   }
 
-  function confirm() {
+  function confirmLeave() {
     const href = prompt?.href ?? null;
     leaving.current = true;
     setPrompt(null);
@@ -56,7 +56,7 @@ export function useLeaveWarning(active: boolean) {
     };
   }
 
-  return { prompt, stay, confirm, guardLink };
+  return { prompt, stayOnPage, confirmLeave, guardLink };
 }
 
 export type LeaveWarning = ReturnType<typeof useLeaveWarning>;

@@ -10,10 +10,10 @@ export function GoToMarket({ dishId, stepCount }: { dishId: string; stepCount: n
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  async function go() {
+  async function startSessionAndGoToMarket() {
     setBusy(true);
     setMessage(null);
-    const res = await sessionApi.start(dishId);
+    const res = await sessionApi.startSession(dishId);
 
     if (res.ok) {
       if (res.data.status === "shopping") {
@@ -35,7 +35,7 @@ export function GoToMarket({ dishId, stepCount }: { dishId: string; stepCount: n
       <button
         type="button"
         className="tag"
-        onClick={go}
+        onClick={startSessionAndGoToMarket}
         disabled={busy}
         aria-describedby={message ? "market-message" : undefined}
         style={{ transform: "rotate(-1.5deg)" }}

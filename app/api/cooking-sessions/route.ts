@@ -3,7 +3,7 @@ import type { ActiveSessionStatus, StartSessionResponse } from "@/lib/api/types"
 import { requireUserForWrite } from "@/lib/auth/guards";
 import { ACTIVE_STATUSES } from "@/lib/game/session";
 import { dishStatus } from "@/lib/game/unlocks";
-import { NO_STORE, errorResponse, invalid, readJson, serverError } from "@/lib/http";
+import { NO_STORE, errorResponse, invalidInputResponse, readJson, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
 const Body = z.object({ dishId: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{1,64}$/) });
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   if (!userSub) return errorResponse("not_signed_in");
 
   const parsed = Body.safeParse(await readJson(req));
-  if (!parsed.success) return invalid();
+  if (!parsed.success) return invalidInputResponse();
 
   try {
     const slug = parsed.data.dishId;

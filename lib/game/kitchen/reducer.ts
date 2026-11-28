@@ -25,7 +25,7 @@ export function initialKitchen(kitchen: KitchenResponse): KitchenState {
 
 // Applies one placed ingredient or clock tick to the kitchen state.
 export function kitchenReducer(state: KitchenState, action: KitchenAction): KitchenState {
-  if (action.type === "tick") return tick(state, action.at);
+  if (action.type === "tick") return advanceClock(state, action.at);
 
   const step = state.plan.steps[state.current];
   if (!step || blockReason(state, action.id) !== null) return state;
@@ -46,7 +46,7 @@ export function kitchenReducer(state: KitchenState, action: KitchenAction): Kitc
   };
 }
 
-function tick(state: KitchenState, at: number): KitchenState {
+function advanceClock(state: KitchenState, at: number): KitchenState {
   let next: KitchenState = { ...state, now: at };
 
   const { chopping } = next;

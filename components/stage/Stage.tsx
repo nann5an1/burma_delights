@@ -11,11 +11,11 @@ export function Stage({ children }: { children: ReactNode }) {
   const [scale, setScale] = useState<number | null>(null);
 
   useLayoutEffect(() => {
-    const fit = () =>
+    const fitStageToWindow = () =>
       setScale(Math.min(window.innerWidth / STAGE_WIDTH, window.innerHeight / STAGE_HEIGHT));
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    fitStageToWindow();
+    window.addEventListener("resize", fitStageToWindow);
+    return () => window.removeEventListener("resize", fitStageToWindow);
   }, []);
 
   return (

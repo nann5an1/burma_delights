@@ -24,7 +24,7 @@ export function useMarketBasket(market: MarketResponse) {
   function setInBasket(id: string, inBasket: boolean) {
     setItems((all) => all.map((i) => (i.id === id ? { ...i, inBasket } : i)));
   }
-  function mark(setter: typeof setWrong, id: string, on: boolean) {
+  function toggleInSet(setter: typeof setWrong, id: string, on: boolean) {
     setter((ids) => {
       const next = new Set(ids);
       if (on) next.add(id);
@@ -33,45 +33,45 @@ export function useMarketBasket(market: MarketResponse) {
     });
   }
 
-  function tap(item: MarketItem) {
+  function tapItem(item: MarketItem) {
     if (pending.has(item.id) || wrong.has(item.id)) return;
     setTapError(null);
 
     const puttingBack = item.inBasket;
     const lookalike = !puttingBack && !required.has(item.id);
     if (lookalike) {
-      mark(setWrong, item.id, true);
+      toggleInSet(setWrong, item.id, true);
       setVendorLine(VENDOR_WRONG);
     } else {
       setInBasket(item.id, !puttingBack);
     }
-    mark(setPending, item.id, true);
+    toggleInSet(setPending, item.id, true);
 
     queue.current = queue.current.then(async () => {
       const res = puttingBack
-        ? await sessionApi.putBack(market.sessionId, item.id)
-        : await sessionApi.pick(market.sessionId, item.id);
-      mark(setPending, item.id, false);
+        ? await sessionApi.putBackIngredient(market.sessionId, item.id)
+        : await sessionApi.pickIngredient(market.sessionId, item.id);
+      toggleInSet(setPending, item.id, false);
 
       if (!res.ok) {
-        if (lookalike) mark(setWrong, item.id, false);
+        if (lookalike) toggleInSet(setWrong, item.id, false);
         else setInBasket(item.id, puttingBack);
         if (SIGNED_OUT_CODES.has(res.error.code)) router.replace("/login");
         else setTapError(res.error.message);
         return;
       }
-      confirm(res.data);
+      applyBasketResult(res.data);
     });
   }
 
-  function confirm(r: BasketResponse) {
+  function applyBasketResult(r: BasketResponse) {
     setInBasket(r.ingredientId, r.inBasket);
     setWrongPicks(r.wrongPicks);
     if (!r.accepted) {
-      mark(setWrong, r.ingredientId, true);
+      toggleInSet(setWrong, r.ingredientId, true);
       setVendorLine(r.hint ?? VENDOR_WRONG);
     } else {
-      mark(setWrong, r.ingredientId, false);
+      toggleInSet(setWrong, r.ingredientId, false);
     }
   }
 
@@ -80,5 +80,5 @@ export function useMarketBasket(market: MarketResponse) {
   const needed = market.shoppingList.length;
   const basket: BasketState = { basketCount, needed, complete: basketCount === needed, wrongPicks };
 
-  return { items, byId, wrong, pending, vendorLine, tapError, basket, tap };
+  return { items, byId, wrong, pending, vendorLine, tapError, basket, tapItem };
 }

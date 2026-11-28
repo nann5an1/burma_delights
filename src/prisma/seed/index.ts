@@ -6,7 +6,7 @@ import type { DishSeed } from "./types";
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
-function validate(): void {
+function validateSeedData(): void {
   const errors: string[] = [];
   const ingredientSlugs = new Set<string>();
   for (const i of INGREDIENTS) {
@@ -49,8 +49,8 @@ function validate(): void {
 }
 
 // Seeds the catalogue tables.
-async function seed() {
-  validate();
+async function seedDatabase() {
+  validateSeedData();
 
   const summary = await db.transaction(async (tx) => {
     const orm = tx.orm.public;
@@ -137,7 +137,7 @@ async function seed() {
   console.log("Seed complete:", summary);
 }
 
-seed()
+seedDatabase()
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;

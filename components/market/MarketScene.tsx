@@ -12,7 +12,7 @@ import { useMarketBasket } from "./useMarketBasket";
 
 // One market visit: the three stalls, the vendor's remarks and the shopping list.
 export function MarketScene({ market }: { market: MarketResponse }) {
-  const { items, byId, wrong, pending, vendorLine, tapError, basket, tap } = useMarketBasket(market);
+  const { items, byId, wrong, pending, vendorLine, tapError, basket, tapItem } = useMarketBasket(market);
 
   return (
     <>
@@ -28,7 +28,7 @@ export function MarketScene({ market }: { market: MarketResponse }) {
             label={stall.label}
             left={STALL_LEFT[index]}
             goods={goods}
-            renderItem={(item) => <MarketItemButton item={item} wrong={wrong.has(item.id)} busy={pending.has(item.id)} onTap={tap} />}
+            renderItem={(item) => <MarketItemButton item={item} wrong={wrong.has(item.id)} busy={pending.has(item.id)} onTap={tapItem} />}
           />
         );
       })}

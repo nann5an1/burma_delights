@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { DataResponse } from "@/components/data/DataResponse";
 import { JourneyTrail } from "@/components/navigation/JourneyTrail";
 import { BowlAndChopsticks, PageCorner } from "@/components/scenes/BookSpread";
-import { chunk } from "@/lib/collections";
+import { chunkIntoPages } from "@/lib/collections";
 import { CARDS_PER_PAGE, FIRST_PAGE_SLOTS, LATER_PAGE_SLOTS } from "./bookLayout";
 import { DishCard } from "./DishCard";
 import { FirstPageText } from "./FirstPageText";
@@ -23,7 +23,7 @@ export function DishChooser() {
   }, [page]);
 
   const progress = state.kind === "ready" ? state.data : null;
-  const pages = useMemo(() => (progress ? chunk(progress.dishes, CARDS_PER_PAGE) : []), [progress]);
+  const pages = useMemo(() => (progress ? chunkIntoPages(progress.dishes, CARDS_PER_PAGE) : []), [progress]);
   const nameOf = useMemo(() => {
     const names = new Map(progress?.dishes.map((d) => [d.id, d.name]));
     return (slug: string) => names.get(slug) ?? "the dish before";

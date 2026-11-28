@@ -44,7 +44,7 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
   const stepsLeft = steps.filter((s) => !state.records[s.id]).length;
   const stoveLabel = state.simmer ? `stove · ${simmerStep?.action ?? "cooking"} ${formatTime(remainingMs)}` : "stove";
 
-  function place(id: string, target: Station, at: number) {
+  function placeIngredient(id: string, target: Station, at: number) {
     const name = byId.get(id)?.name ?? id;
     if (target !== station) {
       setNotice(station === "board" ? `The ${name} goes on the cutting board for this step.` : `The ${name} goes in the pot for this step.`);
@@ -54,8 +54,8 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
     dispatch({ type: "place", id, at });
   }
 
-  const { drag, handlersFor } = useIngredientDrag(place, (id, at) => {
-    if (station) place(id, station, at);
+  const { drag, handlersFor } = useIngredientDrag(placeIngredient, (id, at) => {
+    if (station) placeIngredient(id, station, at);
   });
   const validOver = drag?.over && drag.over === station ? drag.over : null;
   const marketHref = `/market?session=${encodeURIComponent(kitchen.sessionId)}`;
@@ -110,7 +110,7 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
       </div>
       <p id="serve-note" className="sr-only">The serve table opens soon.</p>
 
-      {leave.prompt && <LeaveToast onStay={leave.stay} onLeave={leave.confirm} />}
+      {leave.prompt && <LeaveToast onStay={leave.stayOnPage} onLeave={leave.confirmLeave} />}
     </>
   );
 }

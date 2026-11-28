@@ -31,7 +31,7 @@ export function SignInPanel() {
     return false;
   }
 
-  async function submit(e: FormEvent<HTMLFormElement>) {
+  async function submitSignIn(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
     if (!email.trim() || !password) {
@@ -68,7 +68,7 @@ export function SignInPanel() {
   }
 
   return (
-    <form aria-label="Sign in" onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <form aria-label="Sign in" onSubmit={submitSignIn} noValidate style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <label style={{ display: "flex", flexDirection: "column", fontSize: 17, color: "var(--bd-ink-soft)" }}>
         Email
         <input

@@ -1,10 +1,10 @@
 import { InitiateAuthCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { getVerifier } from "@/lib/auth/verify";
-import { cognito, generateHash } from "@/lib/auth/cognito";
+import { cognitoClient, generateHash } from "@/lib/auth/cognito";
 import { clearAuthCookies, readRefreshToken, readUsername, setAuthCookies } from "@/lib/auth/cookies";
 import { env } from "@/lib/env";
 import { cognitoErrorCode } from "@/lib/auth/cognitoErrors";
-import { NO_STORE, errorResponse, forbidden, isSameOrigin, logError } from "@/lib/http";
+import { NO_STORE, errorResponse, forbiddenResponse, isSameOrigin, logError } from "@/lib/http";
 
 async function endSession(): Promise<Response> {
   await clearAuthCookies();
@@ -13,14 +13,14 @@ async function endSession(): Promise<Response> {
 
 // Swaps the refresh cookie for a fresh access cookie.
 export async function POST(req: Request) {
-  if (!isSameOrigin(req)) return forbidden();
+  if (!isSameOrigin(req)) return forbiddenResponse();
 
   const [refreshToken, username] = await Promise.all([readRefreshToken(), readUsername()]);
   if (!refreshToken || !username) return endSession();
 
   let out;
   try {
-    out = await cognito().send(new InitiateAuthCommand({
+    out = await cognitoClient().send(new InitiateAuthCommand({
       AuthFlow: "REFRESH_TOKEN_AUTH",
       ClientId: env.clientId,
       AuthParameters: { REFRESH_TOKEN: refreshToken, SECRET_HASH: generateHash(username) },

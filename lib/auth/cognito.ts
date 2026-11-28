@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 
 let client: CognitoIdentityProviderClient | undefined;
 
-export function cognito() {
+export function cognitoClient() {
   return (client ??= new CognitoIdentityProviderClient({ region: env.region }));
 }
 

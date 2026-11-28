@@ -99,22 +99,22 @@ export async function requestJson<T>(method: Method, path: string, body?: unknow
 export const authApi = {
   signUp: (email: string, password: string) =>
     postJson<{ ok: true; next: "confirm" }>("/api/auth/signup", { email, password }),
-  confirm: (email: string, code: string) => postJson("/api/auth/confirm", { email, code }),
-  resend: (email: string) => postJson("/api/auth/resend", { email }),
+  confirmSignUp: (email: string, code: string) => postJson("/api/auth/confirm", { email, code }),
+  resendConfirmationCode: (email: string) => postJson("/api/auth/resend", { email }),
   signIn: (email: string, password: string) => postJson("/api/auth/signin", { email, password }),
   signOut: () => postJson("/api/auth/signout"),
 };
 
 export const meApi = {
-  progress: () => getJson<ProgressResponse>("/api/me/progress"),
+  getProgress: () => getJson<ProgressResponse>("/api/me/progress"),
 };
 
 export const sessionApi = {
-  start: (dishId: string) => requestJson<StartSessionResponse>("POST", "/api/cooking-sessions", { dishId }),
+  startSession: (dishId: string) => requestJson<StartSessionResponse>("POST", "/api/cooking-sessions", { dishId }),
   marketPath: (sessionId: string) => `/api/cooking-sessions/${encodeURIComponent(sessionId)}/market`,
-  pick: (sessionId: string, ingredientId: string) =>
+  pickIngredient: (sessionId: string, ingredientId: string) =>
     requestJson<BasketResponse>("PUT", basketItemPath(sessionId, ingredientId)),
-  putBack: (sessionId: string, ingredientId: string) =>
+  putBackIngredient: (sessionId: string, ingredientId: string) =>
     requestJson<BasketResponse>("DELETE", basketItemPath(sessionId, ingredientId)),
 };
 
