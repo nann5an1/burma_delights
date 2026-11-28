@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { SignOutCorner } from "@/components/auth/SignOutCorner";
 import { BackToBook } from "@/components/book/BackToBook";
 import { DataResponse } from "@/components/data/DataResponse";
 import { useDataResponse } from "@/components/data/useDataResponse";
@@ -21,6 +22,7 @@ export default function IngredientListPage() {
       <Suspense fallback={null}>
         <RecipeForDish />
       </Suspense>
+      <SignOutCorner />
       <PaperOverlay vignette="radial-gradient(ellipse at 55% 40%, rgba(251,227,176,0.28), rgba(90,58,34,0.3) 100%)" />
     </Stage>
   );

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { SignOutButton } from "@/components/auth/SignOutButton";
+import { SignOutCorner } from "@/components/auth/SignOutCorner";
 import type { ProgressResponse } from "@/lib/api/types";
 import { useProgress } from "./useProgress";
 
@@ -107,9 +107,7 @@ export function RecipeBookCover() {
         )}
       </aside>
 
-      <div style={{ position: "absolute", right: 36, top: 14, fontSize: 18 }}>
-        <SignOutButton variant="link" />
-      </div>
+      <SignOutCorner />
     </>
   );
 }

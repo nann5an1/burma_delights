@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
+import { SignOutCorner } from "@/components/auth/SignOutCorner";
 import { BackToBook } from "@/components/book/BackToBook";
 import { DataResponse } from "@/components/data/DataResponse";
 import { useDataResponse } from "@/components/data/useDataResponse";
@@ -24,6 +25,7 @@ export default function MarketPage() {
       <Suspense fallback={null}>
         <MarketForSession />
       </Suspense>
+      <SignOutCorner />
       <PaperOverlay vignette="radial-gradient(ellipse at 30% 20%, rgba(251,227,176,0.35), rgba(122,62,37,0.22) 100%)" />
     </Stage>
   );
