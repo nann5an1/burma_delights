@@ -1,9 +1,3 @@
-// POST /api/auth/signup -> creates the Cognito account; Cognito emails a 6-digit code.
-//
-// Request:  { email: string, password: string }
-// Success:  200 { ok: true, next: "confirm" }
-// Errors:   400 invalid_input | weak_password, 403 forbidden, 409 email_taken, 429 rate_limited, 500 server_error
-
 import { SignUpCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { z } from "zod";
 import { createAccount } from "@/lib/account";
@@ -14,6 +8,7 @@ import { emailSchema, newPasswordSchema } from "@/lib/validation";
 
 const Body = z.object({ email: emailSchema, password: newPasswordSchema });
 
+// Creates a Cognito account and its player row.
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) return forbidden();
 
@@ -35,8 +30,6 @@ export async function POST(req: Request) {
     return cognitoErrorResponse("auth/signup", e);
   }
 
-  // The Cognito account now exists, so the player must go on to confirm either way.
-  // A failed DB write is logged and healed at first sign-in (recordSignIn upserts the row).
   if (userSub) {
     try {
       await createAccount(userSub, email);

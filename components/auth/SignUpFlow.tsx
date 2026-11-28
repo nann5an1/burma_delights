@@ -9,14 +9,9 @@ import { AFTER_SIGN_IN } from "./SignInPanel";
 
 type Step = "details" | "code";
 
-// Mirrors the BFF's newPasswordSchema. Cognito's own policy is still the real check.
 const MIN_PASSWORD = 8;
 
-/**
- * Design 0a "Create an account": the form on the lined notebook page plus the pinned
- * "What happens next" card, whose highlighted step follows the player through the flow.
- * Step 1 -> POST /api/auth/signup, step 2 -> POST /api/auth/confirm, then sign-in -> step 3 (cover).
- */
+// Sign-up flow: account form, code confirmation, then sign-in.
 export function SignUpFlow() {
   const router = useRouter();
   const [step, setStep] = useState<Step>("details");
@@ -52,13 +47,11 @@ export function SignUpFlow() {
       router.replace(AFTER_SIGN_IN);
       return;
     }
-    // Confirmed, but sign-in failed (busy service, etc.): send them to the sign-in screen.
     setConfirmedButNotSignedIn(true);
   }
 
   return (
     <>
-      {/* The form, written on the notebook page drawn by <SignUpScene>. */}
       <section
         aria-labelledby="signup-title"
         style={{
@@ -150,7 +143,6 @@ export function SignUpFlow() {
 
 const labelStyle: CSSProperties = { display: "block", fontSize: 20, color: "var(--bd-ink-soft)" };
 
-// The design's arrow-shaped luggage tag with a punched hole.
 const arrowTagStyle: CSSProperties = {
   display: "inline-flex", alignItems: "center", position: "relative", height: 54, padding: "0 34px 0 56px",
   border: 0, background: "var(--bd-chilli)", color: "var(--bd-rice)", font: "700 24px var(--font-kalam), cursive",
@@ -162,7 +154,6 @@ const tagHoleStyle: CSSProperties = {
 
 const STEPS = ["Create your account", "Enter the 6-digit code we email you", "Open Grandma’s recipe book"];
 
-/** The pinned card on the right. The current step is filled in chilli red. */
 function WhatHappensNext({ current }: { current: 1 | 2 }) {
   return (
     <aside

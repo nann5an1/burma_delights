@@ -1,18 +1,7 @@
 import type { ReactNode } from "react";
 
-/**
- * The art for each dish, keyed by the dish slug the API returns (DISHES.SLUG).
- * The database holds game data (name, unlock order, festival dates); the look of a dish lives here.
- * Bowls are ported from the "Choose a dish" boards (DishList / DishList2).
- * A sone thoke had no card art in the design, so its plate is drawn in the same style.
- *
- * To swap in a painted PNG later: put it in /public/dishes/<slug>.png and render
- * <img src={`/dishes/${slug}.png`} alt="" /> where <DishPicture> is used.
- */
 type DishArt = {
-  /** Burmese name, shown under the English name. */
   my: string;
-  /** viewBox of the picture: bowls are 200x140, festival leaves 200x124. */
   viewBox: string;
   picture: ReactNode;
 };
@@ -138,7 +127,6 @@ export const DISH_ART: Record<string, DishArt> = {
       </>
     ),
   },
-  // Not in the design: a mixed salad on a plate, in the same papercraft style.
   "a-sone-thoke": {
     my: "အစုံသုပ်",
     viewBox: "0 0 200 140",
@@ -156,7 +144,6 @@ export const DISH_ART: Record<string, DishArt> = {
   },
 };
 
-/** A plain bowl for any dish added to the database before its art exists. */
 const FALLBACK: DishArt = {
   my: "",
   viewBox: "0 0 200 140",
@@ -172,7 +159,7 @@ export function dishArt(slug: string): DishArt {
   return DISH_ART[slug] ?? FALLBACK;
 }
 
-/** The dish's picture, drawn with the paper-edge filter. Decorative: the card's text names the dish. */
+// Draws a dish's picture.
 export function DishPicture({ slug, festival = false, width = 190 }: { slug: string; festival?: boolean; width?: number }) {
   const art = dishArt(slug);
   const ratio = festival ? 116 / 190 : 130 / 190;

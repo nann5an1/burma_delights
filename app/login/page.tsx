@@ -6,7 +6,7 @@ import { Stage } from "@/components/stage/Stage";
 
 export const metadata: Metadata = { title: "Sign in · Burma Delights" };
 
-/** Design "0 · Start game" at /login: Grandma's welcome card with the sign-in form. "/" redirects here. */
+// Start game screen with the sign-in card.
 export default function StartGamePage() {
   return (
     <Stage>

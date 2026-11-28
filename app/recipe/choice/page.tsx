@@ -6,11 +6,7 @@ import { Stage } from "@/components/stage/Stage";
 
 export const metadata: Metadata = { title: "Choose a dish · Burma Delights" };
 
-/**
- * Design "0c · Choose a dish", reached from the cover's "Open the book".
- * The book art is static; <DishChooser> fills it from GET /api/me/progress
- * (and sends a signed-out player to /login).
- */
+// Choose a dish screen (the open recipe book).
 export default function ChooseDishPage() {
   return (
     <Stage>

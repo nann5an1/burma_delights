@@ -6,14 +6,9 @@ import { useState, type FormEvent } from "react";
 import { authApi } from "@/lib/api/client";
 import { ConfirmCodeForm } from "./ConfirmCodeForm";
 
-/** Where a signed-in player goes next (design 0b: the recipe book cover). */
 export const AFTER_SIGN_IN = "/cover";
 
-/**
- * The sign-in form on the Start game card.
- * If the account isn't confirmed yet, the card switches to the code step in place,
- * so the password stays in memory and the player is signed in straight after confirming.
- */
+// Sign-in form that switches to the code step for unconfirmed accounts.
 export function SignInPanel() {
   const router = useRouter();
   const [step, setStep] = useState<"signin" | "code">("signin");
@@ -46,7 +41,6 @@ export function SignInPanel() {
     setPending(true);
     setError(null);
     const done = await signIn();
-    // On success keep the button disabled while the next screen loads.
     if (!done) setPending(false);
   }
 
@@ -116,7 +110,6 @@ export function SignInPanel() {
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 18, marginTop: 6 }}>
         <Link href="/signup">New here? Make an account</Link>
-        {/* "How to play" (design 0a) isn't built yet. */}
       </div>
     </form>
   );

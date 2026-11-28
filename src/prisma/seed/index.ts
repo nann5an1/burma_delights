@@ -1,13 +1,3 @@
-// Seeds the recipe-book catalog: ingredients, dishes, each dish's market list and garnishes.
-// Run: pnpm db:seed
-//
-// - Validates the data first (unknown slugs, duplicates, look-alike hints, unlock-chain cycles)
-//   and touches the database only if everything is valid.
-// - Runs in ONE transaction: either everything is written or nothing is.
-// - Idempotent: rows are matched by slug / natural key, so re-running only applies changes.
-//   Market and garnish rows that were removed from data.ts are deleted for that dish.
-// - Never touches player data (PLAYERS, COOKING_SESSIONS, MEDALS, ...).
-
 import { db } from "../db";
 import { DISHES, INGREDIENTS, type DishSeed } from "./data";
 
@@ -43,7 +33,6 @@ function validate(): void {
     if (d.festival && d.festival.from > d.festival.to) errors.push(`dish "${d.slug}": festival ends before it starts`);
   }
 
-  // Every unlock chain must end at a starter (no cycles), or the dishes in it can never open.
   const bySlug = new Map(DISHES.map((d) => [d.slug, d]));
   for (const d of DISHES) {
     const seen = new Set<string>();
@@ -57,13 +46,13 @@ function validate(): void {
   if (errors.length) throw new Error(`Seed data is invalid:\n- ${errors.join("\n- ")}`);
 }
 
+// Seeds the catalogue tables.
 async function seed() {
   validate();
 
   const summary = await db.transaction(async (tx) => {
     const orm = tx.orm.public;
 
-    // 1. Ingredients (by slug).
     const ingredientId = new Map<string, bigint>();
     for (const i of INGREDIENTS) {
       const row = await orm.Ingredient.select("id").upsert({
@@ -74,7 +63,6 @@ async function seed() {
       ingredientId.set(i.slug, row.id);
     }
 
-    // 2. Dishes (by slug). Unlock links are set in step 3, once every dish has an id.
     const dishId = new Map<string, bigint>();
     for (const d of DISHES) {
       const fields = {
@@ -94,7 +82,6 @@ async function seed() {
       dishId.set(d.slug, row.id);
     }
 
-    // 3. Unlock chain.
     for (const d of DISHES) {
       await orm.Dish.where({ id: dishId.get(d.slug)! }).updateAll({
         unlockAfterDishId: d.unlockAfter ? dishId.get(d.unlockAfter)! : null,
@@ -106,7 +93,6 @@ async function seed() {
     for (const d of DISHES) {
       const id = dishId.get(d.slug)!;
 
-      // 4. Market list: required ingredients + look-alikes (by dish + ingredient).
       const market = [
         ...d.required.map((slug) => ({ slug, isRequired: true, wrongPickHint: null as string | null })),
         ...(d.lookalikes ?? []).map((l) => ({ slug: l.slug, isRequired: false, wrongPickHint: l.hint })),
@@ -126,8 +112,6 @@ async function seed() {
       const staleMarket = existingMarket.filter((r) => !keepIngredientIds.includes(r.ingredientId)).map((r) => r.id);
       if (staleMarket.length) await orm.DishIngredient.where((r) => r.id.in(staleMarket)).deleteAll();
 
-      // 5. Garnishes (by dish + name). Existing positions are shifted out of the way first so
-      //    reordering never collides with the (DISH_ID, POSITION) unique key.
       const garnishes = d.garnishes ?? [];
       const existingGarnishes = await orm.DishGarnish.where({ dishId: id }).select("id", "name", "position").all();
       for (const g of existingGarnishes) {

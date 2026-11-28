@@ -9,12 +9,7 @@ export type DataState<T> =
   | { kind: "ready"; data: T }
   | { kind: "error"; error: ApiError };
 
-/**
- * Calls a signed-in BFF GET route (through getJson, so an expired access cookie is refreshed once).
- * - signed out (`not_signed_in` / `session_expired`) -> sends the player to /login
- * - anything else -> `{ kind: "error" }`, and `retry()` asks again
- * Pass `null` as the path to wait (e.g. until a URL parameter is known).
- */
+// Fetches a signed-in BFF GET route, redirecting to /login when signed out.
 export function useDataResponse<T>(path: string | null) {
   const router = useRouter();
   const [state, setState] = useState<DataState<T>>({ kind: "loading" });

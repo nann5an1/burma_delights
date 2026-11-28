@@ -1,25 +1,10 @@
-// Seed content for the recipe book. Edit this file, then run `pnpm db:seed` (idempotent).
-//
-// Ingredients only (no cooking-step text yet), English names only (no Burmese script for now).
-// Ingredient lists were compiled on 2026-11-18 from these sources and cross-checked:
-//   Mohinga:          sbs.com.au/food (mohinga), foodrepublic.com, theburmalicious.com, whattocooktoday.com
-//   Nan gyi thoke:    en.wikipedia.org/wiki/Nan_gyi_thoke, theburmalicious.com
-//   Shan khao swè:    khinskitchen.com/shan-noodles, aluxurytravelblog.com, tastesfromtheroad.com
-//   Kyay oh:          en.wikipedia.org/wiki/Kyay_oh
-//   A sone thoke:     en.wikipedia.org/wiki/Burmese_salads, ordinaryburmeseadult.blogspot.com, limeandcilantroblog
-//   Laphet thoke:     en.wikipedia.org/wiki/Burmese_salads, splendidtable.org, arborteas.com, sbs.com.au/food
-//   Ohn no khao swè:  en.wikipedia.org/wiki/Ohn_no_khao_swè, globaltableadventure.com, sbs.com.au/food
-//   Mont lone yay paw: en.wikipedia.org/wiki/Mont_lone_yay_baw
-//   Htamane:          en.wikipedia.org/wiki/Htamanè, tourism.gov.mm (Htamane festival)
-// Festival dates: see FESTIVALS below.
-
 export type Stall = "fish" | "meat" | "produce" | "dry_goods";
 
 export interface IngredientSeed {
   slug: string;
   name: string;
   stall: Stall;
-  swatch: string; // #RRGGBB, the dot shown next to the ingredient
+  swatch: string;
 }
 
 export interface DishSeed {
@@ -28,29 +13,22 @@ export interface DishSeed {
   sortOrder: number;
   description: string;
   grandmaLine?: string;
-  /** Slug of the dish whose medal unlocks this one. Omitted = open from the start (or festival-gated). */
   unlockAfter?: string;
   festival?: { name: string; from: Date; to: Date };
-  /** Ingredients the player must buy at the market. */
   required: string[];
-  /** Look-alikes shown at the market; each needs the vendor's hint (DB CHECK enforces it). */
   lookalikes?: { slug: string; hint: string }[];
-  /** Toppings on the serve screen, in display order. */
   garnishes?: string[];
 }
 
 export const INGREDIENTS: IngredientSeed[] = [
-  // fish stall
   { slug: "catfish", name: "catfish", stall: "fish", swatch: "#D9C7AE" },
   { slug: "prawns", name: "prawns", stall: "fish", swatch: "#E8765B" },
   { slug: "fish-sauce", name: "fish sauce", stall: "fish", swatch: "#7A3E25" },
   { slug: "shrimp-paste", name: "shrimp paste", stall: "fish", swatch: "#8A5A35" },
   { slug: "dried-shrimp", name: "dried shrimp", stall: "fish", swatch: "#E8A07A" },
-  // meat stall
   { slug: "chicken", name: "chicken", stall: "meat", swatch: "#F2D3B3" },
   { slug: "minced-pork", name: "minced pork", stall: "meat", swatch: "#E3A592" },
   { slug: "pork-bones", name: "pork bones", stall: "meat", swatch: "#EFE3D0" },
-  // produce stall
   { slug: "lemongrass", name: "lemongrass", stall: "produce", swatch: "#A3B86C" },
   { slug: "banana-stem", name: "banana stem", stall: "produce", swatch: "#B9C98A" },
   { slug: "galangal", name: "galangal", stall: "produce", swatch: "#E6D5BA" },
@@ -64,7 +42,6 @@ export const INGREDIENTS: IngredientSeed[] = [
   { slug: "green-papaya", name: "green papaya", stall: "produce", swatch: "#B7CC7A" },
   { slug: "carrot", name: "carrot", stall: "produce", swatch: "#E8833A" },
   { slug: "cucumber", name: "cucumber", stall: "produce", swatch: "#9DBB6E" },
-  // dry goods stall
   { slug: "rice-vermicelli", name: "rice vermicelli", stall: "dry_goods", swatch: "#FFF8EC" },
   { slug: "flat-rice-noodles", name: "flat rice noodles", stall: "dry_goods", swatch: "#FBF1DE" },
   { slug: "thick-rice-noodles", name: "thick rice noodles", stall: "dry_goods", swatch: "#F5E9D3" },
@@ -94,23 +71,12 @@ export const INGREDIENTS: IngredientSeed[] = [
   { slug: "eggs", name: "eggs", stall: "dry_goods", swatch: "#F6EEDC" },
 ];
 
-/**
- * Festival windows in Myanmar time (UTC+06:30). Sources disagree by about a day, so confirm
- * against the official announcement before each year and update these dates.
- * - Thingyan 2027: 13–16 April, New Year 17 April (calendarlabs.com, officeholidays.com).
- * - Tabodwe full moon 2027: 20 February (holiday-times.com; fete-events.ru says 21 Feb),
- *   so the window is 19–21 February to cover the uncertainty.
- */
 const mmt = (isoLocal: string) => new Date(`${isoLocal}+06:30`);
 const FESTIVALS = {
   thingyan: { name: "Thingyan", from: mmt("2027-04-13T00:00:00"), to: mmt("2027-04-17T23:59:59") },
   tabodwe: { name: "Tabodwe", from: mmt("2027-02-19T00:00:00"), to: mmt("2027-02-21T23:59:59") },
 };
 
-// Order follows the design's dish list (page 1, then page 2); a sone thoke is new and comes last.
-// Starters (open by default): mohinga and laphet thoke.
-// Unlock chains: mohinga -> ohn no khao swè; laphet thoke -> Shan khao swè -> nan gyi thoke -> kyay oh -> a sone thoke.
-// Festival dishes have no medal requirement, only their dates.
 export const DISHES: DishSeed[] = [
   {
     slug: "mohinga",
@@ -145,7 +111,6 @@ export const DISHES: DishSeed[] = [
     name: "Laphet thoke",
     sortOrder: 3,
     description: "Pickled tea leaf salad with crunchy beans, peanuts, garlic and sesame.",
-    // Starter dish: open by default, like mohinga (user decision 2026-11-18).
     required: [
       "pickled-tea-leaves", "cabbage", "tomato", "green-chilli", "garlic", "fried-split-peas",
       "roasted-peanuts", "toasted-sesame", "dried-shrimp", "peanut-oil", "fish-sauce", "lime",

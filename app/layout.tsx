@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Kalam, Padauk } from "next/font/google";
 import "./globals.css";
 
-// Kalam: the handwritten storybook font. Padauk: Burmese script (မြန်မာ).
 const kalam = Kalam({
   variable: "--font-kalam",
   weight: ["300", "400", "700"],
@@ -24,6 +23,7 @@ export const viewport: Viewport = {
   themeColor: "#3b2616",
 };
 
+// Root HTML shell shared by every screen.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${kalam.variable} ${padauk.variable} antialiased`}>

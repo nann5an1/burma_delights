@@ -9,19 +9,13 @@ import { useProgress } from "./useProgress";
 const DISH_LIST = "/recipe/choice";
 const OPEN_MS = 900;
 
-/**
- * Design "0b · Recipe book cover": the lacquer + gold book on Grandma's table.
- * "Open the book" swings the cover open (a CSS 3D rotateY around the spine), then turns to the dish list.
- * The cover's "N dishes · N festival" line comes from GET /api/me/progress, which also acts as the
- * sign-in check: a signed-out player is sent to /login.
- */
+// Animated recipe book cover that opens to the dish list.
 export function RecipeBookCover() {
   const router = useRouter();
   const { state } = useProgress();
   const [opening, setOpening] = useState(false);
   const done = useRef(false);
 
-  // Start loading the dish list's code now, so the page turn is instant.
   useEffect(() => {
     router.prefetch(DISH_LIST);
   }, [router]);
@@ -37,22 +31,18 @@ export function RecipeBookCover() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) return goToDishList();
     setOpening(true);
-    // Fallback in case `transitionend` never fires (e.g. the tab is in the background).
     window.setTimeout(goToDishList, OPEN_MS + 150);
   }
 
   return (
     <>
-      {/* The book. Same spot and tilt as the design; `perspective` gives the cover depth as it swings. */}
       <div
         style={{
           position: "absolute", left: 390, top: 120, width: 454, height: 574,
           transform: "rotate(-4deg)", perspective: 1800,
         }}
       >
-        {/* shadow on the table */}
         <div aria-hidden="true" style={{ position: "absolute", left: 14, top: 14, width: 440, height: 560, borderRadius: 14, background: "rgba(28,18,16,0.35)" }} />
-        {/* first page, revealed as the cover opens */}
         <div
           aria-hidden="true"
           style={{
@@ -60,7 +50,6 @@ export function RecipeBookCover() {
             background: "repeating-linear-gradient(#FFF8EC 0 39px, #EAD9BC 39px 41px)", border: "4px solid #D9B48F", boxSizing: "border-box",
           }}
         />
-        {/* the lacquer cover */}
         <div
           role="img"
           aria-label="Grandma's recipe book"
@@ -101,7 +90,6 @@ export function RecipeBookCover() {
         </div>
       </div>
 
-      {/* Grandma's note with the button */}
       <aside
         className="paper"
         aria-label="Grandma"
@@ -126,7 +114,6 @@ export function RecipeBookCover() {
   );
 }
 
-/** "6 dishes · 2 festival", as printed on the cover. */
 function bookCount({ dishes }: ProgressResponse): string {
   const festival = dishes.filter((d) => d.festivalName !== null).length;
   const everyday = dishes.length - festival;

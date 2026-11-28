@@ -7,15 +7,12 @@ const RESEND_COOLDOWN_SECONDS = 30;
 
 type Props = {
   email: string;
-  /** Called after Cognito accepts the code. The parent signs the player in. */
   onConfirmed: () => Promise<void> | void;
-  /** Lets the player go back and fix a mistyped email. */
   onChangeEmail: () => void;
-  /** Size of the labels, so the form fits both the notebook (sign-up) and the card (sign-in). */
   compact?: boolean;
 };
 
-/** Step 2 of the account flow: type the 6-digit code that Cognito emailed. */
+// Form for the 6-digit code Cognito emailed.
 export function ConfirmCodeForm({ email, onConfirmed, onChangeEmail, compact = false }: Props) {
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
@@ -23,7 +20,6 @@ export function ConfirmCodeForm({ email, onConfirmed, onChangeEmail, compact = f
   const [note, setNote] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
 
-  // Counts the resend cooldown down once a second.
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown((s) => s - 1), 1000);
@@ -47,7 +43,6 @@ export function ConfirmCodeForm({ email, onConfirmed, onChangeEmail, compact = f
       setError(res.error.message);
       return;
     }
-    // Keep `pending` on: the parent is now signing in and will move to the next screen.
     await onConfirmed();
     setPending(false);
   }

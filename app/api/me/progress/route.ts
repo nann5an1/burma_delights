@@ -1,14 +1,3 @@
-// GET /api/me/progress -> the recipe book's dish list for the signed-in player.
-//
-// Success: 200 {
-//   serverNow: ISO string,
-//   totals: { medals, open, dishes },
-//   dishes: [{ id: slug, name, status: "open" | "locked" | "festival-closed",
-//              medal: "gold" | "silver" | "bronze" | null, festivalName: string | null,
-//              lockedBy?: slug }]          // lockedBy only when status = "locked"
-// }
-// Errors:  401 not_signed_in, 500 server_error
-
 import type { ProgressResponse } from "@/lib/api/types";
 import { requireUser } from "@/lib/guards";
 import { tierName } from "@/lib/game/medals";
@@ -16,6 +5,7 @@ import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
+// Returns the player's dishes with their status and medals.
 export async function GET() {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
@@ -30,12 +20,10 @@ export async function GET() {
       db.orm.public.Player.where({ userSub }).select("id").first(),
     ]);
 
-    // A signed-in user with no player row yet (sign-in creates it) simply has no medals.
     const medals = player
       ? await db.orm.public.Medal.where({ playerId: player.id }).select("dishId", "tierRank").all()
       : [];
 
-    // One medal per (player, dish) is guaranteed by the MEDALS unique key.
     const tierByDish = new Map(medals.map((m) => [m.dishId, m.tierRank]));
     const slugById = new Map(dishes.map((d) => [d.id, d.slug]));
 

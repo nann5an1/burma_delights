@@ -6,15 +6,8 @@ import { PaperFilters } from "@/components/paper/PaperFilters";
 export const STAGE_WIDTH = 1280;
 export const STAGE_HEIGHT = 800;
 
-/**
- * Every screen is drawn on a fixed 1280x800 stage, then scaled as a whole to fit the window.
- * Nothing reflows per screen size; the scene just gets bigger or smaller (with letterboxing).
- *
- * Pointer note for later game screens: pointer events report SCREEN pixels. To turn them into
- * stage pixels, subtract the stage's screen position and divide by `scale`.
- */
+// Fixed 1280x800 stage scaled to fit the window.
 export function Stage({ children }: { children: ReactNode }) {
-  // null until measured, so the scene never flashes at the wrong size.
   const [scale, setScale] = useState<number | null>(null);
 
   useLayoutEffect(() => {

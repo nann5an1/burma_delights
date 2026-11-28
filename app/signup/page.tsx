@@ -6,7 +6,7 @@ import { Stage } from "@/components/stage/Stage";
 
 export const metadata: Metadata = { title: "Create an account · Burma Delights" };
 
-/** Design "0a · Create an account": email + password, then the 6-digit code, then the recipe book. */
+// Create an account screen.
 export default function SignUpPage() {
   return (
     <Stage>

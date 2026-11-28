@@ -9,15 +9,12 @@ import { useProgress } from "./useProgress";
 
 const CARDS_PER_PAGE = 4;
 
-// Where the four cards sit, copied from the design boards.
-// Page 1: the left page has the welcome text, so all four cards go on the right page.
 const FIRST_PAGE_SLOTS: CardSlot[] = [
   { left: 676, top: 126, rotate: -1.5 },
   { left: 930, top: 120, rotate: 1.5 },
   { left: 684, top: 440, rotate: 1 },
   { left: 936, top: 446, rotate: -1.5 },
 ];
-// Later pages: two cards on the left page, two on the right.
 const LATER_PAGE_SLOTS: CardSlot[] = [
   { left: 160, top: 236, rotate: -1.5 },
   { left: 398, top: 244, rotate: 1.5 },
@@ -25,23 +22,17 @@ const LATER_PAGE_SLOTS: CardSlot[] = [
   { left: 922, top: 140, rotate: 1.5 },
 ];
 
-// Grandma's line when a festival dish is on the page (from the design). Keyed by dish slug.
 const FESTIVAL_LINES: Record<string, string> = {
   htamane: "At Tabodwe the whole street makes htamane together — someone always gets stuck stirring the big pan!",
 };
 
-/**
- * Design "0c · Choose a dish": the open recipe book, filled from GET /api/me/progress.
- * The API decides every dish's status; this screen only lays the cards out, 4 per spread,
- * and turns pages. Tapping an open dish goes to its recipe page.
- */
+// Open recipe book with paged dish cards from the progress API.
 export function DishChooser() {
   const { state, retry } = useProgress();
   const [page, setPage] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const turned = useRef(false);
 
-  // After a page turn, move keyboard / screen-reader focus to the new page's heading.
   useEffect(() => {
     if (turned.current) headingRef.current?.focus();
   }, [page]);
@@ -113,7 +104,6 @@ export function DishChooser() {
 
       {!isFirst && <LaterPageNote dishes={current} isLast={!hasNext} />}
 
-      {/* Page navigation */}
       {isFirst ? (
         <div style={{ position: "absolute", left: 176, top: 690, fontSize: 18, color: "var(--bd-ink-soft)" }}>
           page 1 of {pages.length}

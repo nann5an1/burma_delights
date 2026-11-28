@@ -1,18 +1,5 @@
 "use client";
 
-/**
- * Design "2 · Market": the player shops for the dish's ingredients.
- * URL: /market?session=<cooking session id>, opened by "Go to the market" on the recipe page.
- *
- * First draw:  GET /api/cooking-sessions/{id}/market (through useDataResponse, so a refresh or
- *              "Try again" redraws the same game from the server).
- * Each tap:    PUT    …/basket/items/{slug}  pick it (a look-alike comes back accepted: false + the vendor's hint)
- *              DELETE …/basket/items/{slug}  put a basket item back
- *              The response is copied into local state; the market is never re-fetched after a tap.
- *
- * The design has three stalls; fish and meat share the first one.
- */
-
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState, type CSSProperties } from "react";
@@ -24,12 +11,8 @@ import { SIGNED_OUT_CODES, sessionApi } from "@/lib/api/client";
 import type { BasketResponse, BasketState, MarketItem, MarketResponse } from "@/lib/api/types";
 import { MARKET_STALLS, STALL_PAGE_SIZE } from "@/lib/game/stalls";
 
-/** Where each drawn stall's counter starts on the stage, left to right (same order as MARKET_STALLS). */
 const STALL_LEFT = [52, 332, 612];
 
-// Stall list geometry. The list always takes the height of a FULL page (STALL_PAGE_SIZE rows), so the
-// page tags sit at the same spot on every page, even one with fewer items.
-// It starts on the shelf (top 290) so five rows plus the tags end above Daw Hla's head (y ≈ 538).
 const STALL_TOP = 290;
 const ROW_HEIGHT = 38;
 const ROW_GAP = 4;
@@ -39,12 +22,12 @@ const VENDOR = "Daw Hla, the vendor";
 const VENDOR_HELLO = "Everything on your list is here somewhere, dear. Take your time.";
 const VENDOR_WRONG = "Hmm, that's not quite what your dish needs, dear.";
 
+// Market screen where the player shops for the dish's ingredients.
 export default function MarketPage() {
   return (
     <Stage>
       <style>{MARKET_CSS}</style>
       <MarketBackdrop />
-      {/* useSearchParams reads the URL in the browser, so it must sit inside <Suspense>. */}
       <Suspense fallback={null}>
         <MarketForSession />
       </Suspense>
@@ -74,25 +57,13 @@ function MarketForSession() {
       loading={<p style={{ margin: 0, fontSize: 21 }}>Daw Hla is setting out her stall…</p>}
       errorActions={() => <BackToBook />}
     >
-      {/* key: a different session in the URL starts from that session's data, not this one's. */}
       {(market) => <MarketScene key={market.sessionId} market={market} />}
     </DataResponse>
   );
 }
 
-/** Loading and error messages sit in the open sky above the stalls. */
 const MESSAGE_SPOT: CSSProperties = { position: "absolute", left: 60, top: 230, width: 760, isolation: "isolate" };
 
-/**
- * Taps are OPTIMISTIC: the screen changes the moment the player taps, and the request runs behind it.
- *   - The page knows which items are needed (`shoppingList`), so it can tick a right item or strike out
- *     a look-alike straight away. Only Daw Hla's exact hint and the wrongPicks count wait for the server.
- *   - Requests go out ONE AT A TIME, in tap order (a small queue). The player never waits for that,
- *     and the server sees taps in the order they happened, so two quick wrong picks can't race on the
- *     wrongPicks count.
- *   - If a request fails, that item goes back to how it was and the error is shown.
- *   - The basket counter is worked out from the items on screen, so it can never lag behind them.
- */
 function MarketScene({ market }: { market: MarketResponse }) {
   const router = useRouter();
   const [items, setItems] = useState<MarketItem[]>(market.items);
@@ -101,7 +72,6 @@ function MarketScene({ market }: { market: MarketResponse }) {
   const [wrongPicks, setWrongPicks] = useState(market.basket.wrongPicks);
   const [vendorLine, setVendorLine] = useState(VENDOR_HELLO);
   const [tapError, setTapError] = useState<string | null>(null);
-  // The request queue: each tap's request starts when the one before it has finished.
   const queue = useRef<Promise<void>>(Promise.resolve());
 
   const required = new Set(market.shoppingList);
@@ -119,22 +89,19 @@ function MarketScene({ market }: { market: MarketResponse }) {
   }
 
   function tap(item: MarketItem) {
-    // A request for this item is still on its way, or it's a struck-out look-alike: nothing to do.
     if (pending.has(item.id) || wrong.has(item.id)) return;
     setTapError(null);
 
-    // 1. Show the result now.
     const puttingBack = item.inBasket;
     const lookalike = !puttingBack && !required.has(item.id);
     if (lookalike) {
       mark(setWrong, item.id, true);
-      setVendorLine(VENDOR_WRONG); // replaced by the item's own hint when the server answers
+      setVendorLine(VENDOR_WRONG);
     } else {
       setInBasket(item.id, !puttingBack);
     }
     mark(setPending, item.id, true);
 
-    // 2. Tell the server, in tap order.
     queue.current = queue.current.then(async () => {
       const res = puttingBack
         ? await sessionApi.putBack(market.sessionId, item.id)
@@ -142,7 +109,6 @@ function MarketScene({ market }: { market: MarketResponse }) {
       mark(setPending, item.id, false);
 
       if (!res.ok) {
-        // Undo what the screen showed.
         if (lookalike) mark(setWrong, item.id, false);
         else setInBasket(item.id, puttingBack);
         if (SIGNED_OUT_CODES.has(res.error.code)) router.replace("/login");
@@ -153,7 +119,6 @@ function MarketScene({ market }: { market: MarketResponse }) {
     });
   }
 
-  /** The server's answer wins: copy it over what the screen guessed. */
   function confirm(r: BasketResponse) {
     setInBasket(r.ingredientId, r.inBasket);
     setWrongPicks(r.wrongPicks);
@@ -196,7 +161,6 @@ function MarketScene({ market }: { market: MarketResponse }) {
         );
       })}
 
-      {/* The vendor's speech bubble. aria-live: a wrong pick's hint is read out when it appears. */}
       <div
         aria-live="polite"
         style={{ position: "absolute", left: 250, top: 630, width: 330, isolation: "isolate", padding: "14px 18px", boxSizing: "border-box", transform: "rotate(-1deg)", fontSize: 20, lineHeight: 1.3 }}
@@ -220,11 +184,6 @@ function MarketScene({ market }: { market: MarketResponse }) {
   );
 }
 
-/**
- * One stall's counter: STALL_PAGE_SIZE items at a time. With more, paper tags under the counter flip
- * between pages ("‹  1 of 2  ›"). Items keep the server's order (by stall, then name), so a page
- * never groups the real ingredients apart from the look-alikes.
- */
 function Stall({ label, left, goods, renderItem }: {
   label: string; left: number; goods: MarketItem[]; renderItem: (item: MarketItem) => React.ReactNode;
 }) {
@@ -268,7 +227,6 @@ function Stall({ label, left, goods, renderItem }: {
   );
 }
 
-/** One ingredient on a stall. aria-pressed = "in the basket"; tapping again puts it back. */
 function ItemButton({ item, wrong, busy, onTap }: { item: MarketItem; wrong: boolean; busy: boolean; onTap: (item: MarketItem) => void }) {
   const className = ["market-item", item.inBasket && "got", wrong && "wrong"].filter(Boolean).join(" ");
   return (
@@ -281,7 +239,6 @@ function ItemButton({ item, wrong, busy, onTap }: { item: MarketItem; wrong: boo
       onClick={() => onTap(item)}
       title={item.inBasket ? "In your basket. Tap to put it back." : undefined}
     >
-      {/* One span, so the button's flex layout can't split the text into side-by-side columns. */}
       {wrong ? (
         <span>
           <s>{item.name}</s> <span style={{ fontSize: 15, color: "var(--bd-chilli)" }}>not today</span>
@@ -299,7 +256,6 @@ function ItemButton({ item, wrong, busy, onTap }: { item: MarketItem; wrong: boo
 function ShoppingList({ dishName, list, basket, left, tapError }: {
   dishName: string; list: MarketItem[]; basket: BasketState; left: number; tapError: string | null;
 }) {
-  // Long lists get tighter ruled lines so the list still fits above the basket.
   const lineHeight = list.length > 9 ? 30 : 35;
 
   return (
@@ -330,7 +286,6 @@ function ShoppingList({ dishName, list, basket, left, tapError }: {
         ))}
       </ul>
 
-      {/* The kitchen screen (and the route that moves the session to "cooking") isn't built yet. */}
       <button
         type="button"
         className={basket.complete ? "tag" : "tag tag-off"}
@@ -360,16 +315,13 @@ function BackToBook() {
   );
 }
 
-/** Market-only styles. ::before pseudo-elements can't be inline styles, so they live here. */
 const MARKET_CSS = `
 .market-item {
   display: flex; align-items: center; width: 100%; height: 38px; padding: 0 12px; box-sizing: border-box;
   font: 400 19px var(--font-kalam), cursive; line-height: 1; color: var(--bd-outline);
   white-space: nowrap; background: none; border: 0; cursor: pointer; position: relative; isolation: isolate; text-align: left;
 }
-/* Clip the LABEL, not the button: clipping the button would cut off the paper's wobbly edge. */
 .market-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* A struck-out look-alike may take two short lines ("toasted chickpea flour" + "not today"). */
 .market-item.wrong { white-space: normal; line-height: 0.95; }
 .market-item.wrong > span { overflow: visible; }
 .market-item::before {
@@ -380,7 +332,6 @@ const MARKET_CSS = `
 .market-item.got::before { background: #b9c98a; }
 .market-item.wrong::before { background: var(--bd-sun); }
 .market-item:disabled { cursor: default; }
-/* No dimming while the request is on its way: the item already shows its new state (optimistic). */
 .market-item[aria-busy="true"] { cursor: progress; }
 .market-item:focus-visible { outline: 3px dashed var(--bd-outline); outline-offset: 3px; }
 .stall-page {
@@ -399,7 +350,6 @@ const MARKET_CSS = `
 .sr-only-market { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-/** The painted market from the design board: sky, three stalls with awnings, Daw Hla and the basket. */
 function MarketBackdrop() {
   return (
     <svg aria-hidden="true" width="1280" height="800" viewBox="0 0 1280 800" style={{ position: "absolute", left: 0, top: 0, background: "var(--bd-cream)" }}>
@@ -444,13 +394,11 @@ function MarketBackdrop() {
         <g fill="#B5543C" stroke="#5A3A22" strokeWidth="2">
           <ellipse cx="832" cy="380" rx="16" ry="12" /><ellipse cx="814" cy="386" rx="13" ry="10" />
         </g>
-        {/* Daw Hla */}
         <path d="M60 800 q-6 -120 70 -150 q30 -12 54 -12 q24 0 54 12 q76 30 70 150 Z" fill="#6E8B3D" stroke="#5A3A22" strokeWidth="3" />
         <circle cx="184" cy="590" r="42" fill="#C68B5E" stroke="#5A3A22" strokeWidth="3" />
         <path d="M140 584 q6 -46 44 -46 q38 0 44 46 q-14 -24 -44 -24 q-30 0 -44 24 Z" fill="#5A3A22" />
         <path d="M128 572 q56 -46 112 0 l-6 -16 q-50 -36 -100 0 Z" fill="#E8A33D" stroke="#5A3A22" strokeWidth="2" />
         <path d="M166 594 q6 -6 12 0 M190 594 q6 -6 12 0 M172 610 q12 10 24 0" stroke="#5A3A22" strokeWidth="3" fill="none" strokeLinecap="round" />
-        {/* The basket */}
         <g transform="translate(1000 640)">
           <path d="M0 0 h200 l-20 120 h-160 Z" fill="#D9B48F" stroke="#7A4E2D" strokeWidth="3" />
           <path d="M10 30 h180 M16 60 h168 M22 90 h156" stroke="#7A4E2D" strokeWidth="2" />

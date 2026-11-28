@@ -1,8 +1,4 @@
-/**
- * SVG filters shared by every papercraft screen. Rendered once per stage.
- * - #rough: wobbles edges so shapes look hand-cut from paper.
- * - #grain: paper texture laid over the whole scene.
- */
+// Shared SVG filters for the papercraft look.
 export function PaperFilters() {
   return (
     <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
@@ -18,7 +14,7 @@ export function PaperFilters() {
   );
 }
 
-/** Warm vignette + paper grain, drawn on top of a scene. Never catches clicks. */
+// Vignette and paper grain over a scene.
 export function PaperOverlay({ vignette }: { vignette: string }) {
   return (
     <>

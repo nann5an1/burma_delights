@@ -6,13 +6,7 @@ export type CardSlot = { left: number; top: number; rotate: number };
 
 const MEDAL_COLOURS: Record<MedalTierName, string> = { gold: "#F2C14E", silver: "#C9CED6", bronze: "#C07A45" };
 
-/**
- * One dish card in the recipe book. What it looks like depends on the API's `status`:
- * - open             -> a link to the dish's recipe page, outlined in chilli red
- * - locked           -> faded, with a padlock and the dish whose medal unlocks it
- * - festival-closed  -> the lacquer + gold card, with the festival it opens for
- * Festival dishes that are open use the lacquer card too, and are links.
- */
+// One dish card in the recipe book, styled by its status.
 export function DishCard({ dish, slot, nameOf }: { dish: ProgressDish; slot: CardSlot; nameOf: (slug: string) => string }) {
   const festival = dish.festivalName !== null;
   const art = dishArt(dish.id);
@@ -55,7 +49,6 @@ export function DishCard({ dish, slot, nameOf }: { dish: ProgressDish; slot: Car
 
   if (dish.status === "open") {
     return (
-      // The dish's recipe-book page: its ingredient list (GET /api/dish-recipe).
       <Link href={`/recipe/ingredient-list?dish=${encodeURIComponent(dish.id)}`} prefetch={false} className={className} style={position} aria-label={`${dish.name}, ${status}`}>
         {body}
       </Link>
@@ -89,7 +82,6 @@ function Padlock() {
   );
 }
 
-/** A small medal pinned to the card's corner. The status line also names the tier, for screen readers. */
 function MedalBadge({ tier }: { tier: MedalTierName }) {
   return (
     <svg aria-hidden="true" width="40" height="52" viewBox="0 0 40 52" style={{ position: "absolute", right: -10, top: -14 }}>

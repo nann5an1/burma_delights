@@ -1,9 +1,3 @@
-// POST /api/auth/resend -> emails a new 6-digit confirmation code.
-//
-// Request:  { email: string }
-// Success:  200 { ok: true }   (also for unknown emails, so this route can't be used to find accounts)
-// Errors:   400 invalid_input, 403 forbidden, 429 rate_limited, 500 server_error
-
 import { ResendConfirmationCodeCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { z } from "zod";
 import { cognito, generateHash } from "@/lib/cognito";
@@ -13,6 +7,7 @@ import { emailSchema } from "@/lib/validation";
 
 const Body = z.object({ email: emailSchema });
 
+// Re-sends the account confirmation code.
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) return forbidden();
 

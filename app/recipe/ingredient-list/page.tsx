@@ -1,16 +1,5 @@
 "use client";
 
-/**
- * Design "1 · Recipe book": the chosen dish's page, reached by tapping an open dish in /recipe/choice.
- * URL: /recipe/ingredient-list?dish=<slug>
- *
- * Left page:  the shopping list (the dish's required DISH_INGREDIENTS) and which stall sells each.
- * Right page: the dish picture, name, description, step count and Grandma's line.
- * All data comes from GET /api/dish-recipe; <DataResponse> handles loading and errors.
- * Viewing the page writes nothing. "Go to the market" is where the game starts: it POSTs
- * /api/cooking-sessions, which creates the cooking session (or continues the running one).
- */
-
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type CSSProperties } from "react";
@@ -30,6 +19,7 @@ const STALL_LABEL: Record<MarketStall, string> = {
   dry_goods: "dry goods",
 };
 
+// Recipe page listing a dish's ingredients and steps.
 export default function IngredientListPage() {
   return (
     <Stage>
@@ -37,7 +27,6 @@ export default function IngredientListPage() {
       <div style={{ position: "absolute", left: 36, top: 8, fontSize: 18, color: "var(--bd-sun)" }}>
         recipe book <span style={{ opacity: 0.6 }}>→ market → kitchen → serve → medal</span>
       </div>
-      {/* useSearchParams reads the URL in the browser, so it must sit inside <Suspense>. */}
       <Suspense fallback={null}>
         <RecipeForDish />
       </Suspense>
@@ -48,14 +37,12 @@ export default function IngredientListPage() {
 
 function RecipeForDish() {
   const slug = useSearchParams().get("dish") ?? "";
-  // A missing or odd slug is still sent: the BFF validates it and answers `invalid_input`.
   const { state, retry } = useDataResponse<DishRecipeResponse>(`/api/dish-recipe?dish=${encodeURIComponent(slug)}`);
 
   return (
     <DataResponse
       state={state}
       retry={retry}
-      // Loading and error messages sit on the left page, where the list will appear.
       style={{ position: "absolute", left: 170, top: 130, width: 420 }}
       loading={<p style={{ margin: 0, fontSize: 21 }}>Grandma is turning to the right page…</p>}
       errorActions={() => <BackToDishList />}
@@ -72,7 +59,6 @@ function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
 
   return (
     <>
-      {/* Left page: the shopping list */}
       <section aria-labelledby="need-title" style={{ position: "absolute", left: 170, top: 116, width: 430 }}>
         <h2 id="need-title" style={{ margin: 0, fontSize: 38, fontWeight: 700, lineHeight: 1 }}>What we’ll need</h2>
         <div style={{ fontSize: 17, color: "var(--bd-ink-soft)", margin: "4px 0 8px" }}>
@@ -86,7 +72,6 @@ function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
         )}
       </section>
 
-      {/* Right page: the dish */}
       <div style={{ position: "absolute", left: 720, top: 116 }}>
         <DishPicture slug={dish.id} festival={festival} width={280} />
       </div>
@@ -117,7 +102,6 @@ function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
   );
 }
 
-/** The shopping list. Long lists use tighter rows so they still fit on the page. */
 function IngredientList({ ingredients }: { ingredients: RecipeIngredient[] }) {
   const compact = ingredients.length > 10;
   const row: CSSProperties = {
@@ -140,10 +124,6 @@ function IngredientList({ ingredients }: { ingredients: RecipeIngredient[] }) {
   );
 }
 
-/**
- * "Go to the market": POST /api/cooking-sessions, then open /market?session=<id>.
- * Tapping it again (or after Back) is safe: the server returns the running session for this dish.
- */
 function GoToMarket({ dishId, stepCount }: { dishId: string; stepCount: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -157,15 +137,13 @@ function GoToMarket({ dishId, stepCount }: { dishId: string; stepCount: number }
     if (res.ok) {
       if (res.data.status === "shopping") {
         router.push(`/market?session=${encodeURIComponent(res.data.sessionId)}`);
-        return; // keep the button disabled while the market loads
+        return;
       }
-      // This dish's game is already past the market. Those screens aren't built yet.
       setMessage("You've already done the shopping for this dish. The kitchen opens soon.");
     } else if (SIGNED_OUT_CODES.has(res.error.code)) {
       router.replace("/login");
       return;
     } else {
-      // e.g. session_active: "You're already cooking another dish. Finish it or give it up first."
       setMessage(res.error.message);
     }
     setBusy(false);
