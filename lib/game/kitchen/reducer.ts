@@ -1,8 +1,9 @@
-import type { KitchenResponse } from "@/lib/api/types";
-import { blockReason, stationOf, stepFinished } from "./rules";
-import type { KitchenAction, KitchenState } from "./types";
+import type { KitchenResponse, KitchenStep } from "@/lib/api/types";
+import { blockReason, bowlItemsFor, stationOf, stepFinished } from "./rules";
+import { BOWL_ID, type IngredientState, type KitchenAction, type KitchenState } from "./types";
 
 export const CHOP_MS = 2000;
+export const MIX_MS = 2500;
 
 // Builds the starting kitchen state from the API response.
 export function initialKitchen(kitchen: KitchenResponse): KitchenState {
@@ -17,32 +18,48 @@ export function initialKitchen(kitchen: KitchenResponse): KitchenState {
     current: 0,
     currentStartedAt: null,
     chopping: null,
+    mixing: null,
     simmer: null,
     records: {},
     now: null,
   };
 }
 
-// Applies one placed ingredient or clock tick to the kitchen state.
+// Applies one placed ingredient (or the tipped-in bowl) or a clock tick to the kitchen state.
 export function kitchenReducer(state: KitchenState, action: KitchenAction): KitchenState {
   if (action.type === "tick") return advanceClock(state, action.at);
 
   const step = state.plan.steps[state.current];
   if (!step || blockReason(state, action.id) !== null) return state;
   const startedAt = state.currentStartedAt ?? action.at;
+  const moveTo = (ids: readonly string[], where: IngredientState): KitchenState => ({
+    ...state,
+    ingredients: { ...state.ingredients, ...Object.fromEntries(ids.map((id) => [id, where])) },
+    currentStartedAt: startedAt,
+    now: action.at,
+  });
 
-  if (stationOf(step.tool) === "board") {
+  if (action.id === BOWL_ID) return afterPotDrop(moveTo(bowlItemsFor(state, step), "inPot"), step, startedAt, action.at);
+
+  const station = stationOf(step.tool);
+  if (station === "board") {
     return { ...state, chopping: { id: action.id, startedAt: action.at }, currentStartedAt: startedAt, now: action.at };
   }
+  if (station === "bowl") {
+    const next = moveTo([action.id], "inBowl");
+    return stepFinished(next, step) ? { ...next, mixing: { startedAt: action.at } } : next;
+  }
+  return afterPotDrop(moveTo([action.id], "inPot"), step, startedAt, action.at);
+}
 
-  const next = { ...state, ingredients: { ...state.ingredients, [action.id]: "inPot" as const }, currentStartedAt: startedAt, now: action.at };
+function afterPotDrop(next: KitchenState, step: KitchenStep, startedAt: number, at: number): KitchenState {
   if (!stepFinished(next, step)) return next;
-  if (!step.durationSeconds) return completeCurrent(next, action.at);
+  if (!step.durationSeconds) return completeCurrent(next, at);
   return {
     ...next,
-    simmer: { stepId: step.id, stepStartedAt: startedAt, startedAt: action.at, durationMs: step.durationSeconds * 1000 },
-    current: state.current + 1,
-    currentStartedAt: action.at,
+    simmer: { stepId: step.id, stepStartedAt: startedAt, startedAt: at, durationMs: step.durationSeconds * 1000 },
+    current: next.current + 1,
+    currentStartedAt: at,
   };
 }
 
@@ -55,6 +72,11 @@ function advanceClock(state: KitchenState, at: number): KitchenState {
     next = { ...next, chopping: null, ingredients: { ...next.ingredients, [chopping.id]: "prepped" } };
     const step = next.plan.steps[next.current];
     if (step && stationOf(step.tool) === "board" && stepFinished(next, step)) next = completeCurrent(next, end);
+  }
+
+  const { mixing } = next;
+  if (mixing && at >= mixing.startedAt + MIX_MS) {
+    next = completeCurrent({ ...next, mixing: null }, mixing.startedAt + MIX_MS);
   }
 
   const { simmer } = next;

@@ -9,6 +9,8 @@ import { BasketCell } from "./BasketCell";
 import { BASKET_COLUMNS, BASKET_PAGE_SIZE, BASKET_ROWS } from "./layout";
 import type { Drag, DragHandlers } from "./useIngredientDrag";
 
+const HINT: Record<Station, string> = { board: "drag onto the cutting board", bowl: "drag into the mixing bowl", stove: "drag into the pot" };
+
 // Paged basket grid; opens on the first page holding an ingredient the current step can use.
 export function BasketPanel({ basket, state, station, drag, handlersFor }: {
   basket: readonly KitchenIngredient[]; state: KitchenState; station: Station | null; drag: Drag | null; handlersFor: (id: string) => DragHandlers;
@@ -37,7 +39,7 @@ export function BasketPanel({ basket, state, station, drag, handlersFor }: {
                 status={state.ingredients[item.id]}
                 dragging={drag?.id === item.id}
                 reason={blockReason(state, item.id)}
-                hint={station === "board" ? "drag onto the cutting board" : "drag into the pot"}
+                hint={station ? HINT[station] : ""}
                 handlers={handlersFor(item.id)}
               />
             </li>

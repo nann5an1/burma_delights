@@ -1,5 +1,6 @@
-// Kitchen counter backdrop: tiled wall, cutting board, stove and basket shelf.
-export function KitchenBackdrop() {
+// Kitchen counter backdrop: tiled wall, cutting board, stove (left out when the dish has no stove steps) and basket shelf.
+export function KitchenBackdrop({ boardHeight = 356, stove = true }: { boardHeight?: number; stove?: boolean }) {
+  const grain = boardHeight > 300 ? "M100 330 q140 -10 300 4 M96 420 q160 8 310 -4 M104 540 q150 -8 296 6" : "M100 326 q140 -10 300 4 M96 392 q160 8 310 -4 M104 456 q150 -8 296 6";
   return (
     <svg aria-hidden="true" width="1280" height="800" viewBox="0 0 1280 800" style={{ position: "absolute", left: 0, top: 0, background: "var(--bd-teak)" }}>
       <g filter="url(#rough)">
@@ -13,11 +14,12 @@ export function KitchenBackdrop() {
           <path d="M0 300 q320 -12 660 6 t620 -4 M0 660 q300 10 620 -6 t660 6 M200 760 q240 -8 480 4" />
         </g>
 
-        <rect x="66" y="276" width="368" height="356" rx="34" fill="#5A3A22" opacity="0.25" transform="translate(8 10)" />
-        <rect x="66" y="276" width="368" height="356" rx="34" fill="#D9B48F" stroke="#7A4E2D" strokeWidth="4" />
-        <g stroke="#C59A72" strokeWidth="2" fill="none"><path d="M100 330 q140 -10 300 4 M96 420 q160 8 310 -4 M104 540 q150 -8 296 6" /></g>
+        <rect x="66" y="276" width="368" height={boardHeight} rx="34" fill="#5A3A22" opacity="0.25" transform="translate(8 10)" />
+        <rect x="66" y="276" width="368" height={boardHeight} rx="34" fill="#D9B48F" stroke="#7A4E2D" strokeWidth="4" />
+        <g stroke="#C59A72" strokeWidth="2" fill="none"><path d={grain} /></g>
         <circle cx="406" cy="308" r="10" fill="#8A5A35" />
 
+        {stove ? (
         <g transform="translate(640 458) scale(0.86) translate(-640 -458)">
           <circle cx="640" cy="458" r="196" fill="#5A3A22" opacity="0.25" transform="translate(8 10)" />
           <circle cx="640" cy="458" r="196" fill="#A65A3A" stroke="#5A3A22" strokeWidth="4" />
@@ -26,6 +28,7 @@ export function KitchenBackdrop() {
           <g fill="#C8462B"><circle cx="540" cy="540" r="9" /><circle cx="760" cy="500" r="9" /><circle cx="700" cy="590" r="8" /></g>
           <circle cx="640" cy="452" r="132" fill="#7A3E25" stroke="#3E2414" strokeWidth="10" />
         </g>
+        ) : null}
 
         <rect x="852" y="276" width="368" height="356" rx="20" fill="#5A3A22" opacity="0.25" transform="translate(8 10)" />
         <rect x="852" y="276" width="368" height="356" rx="20" fill="#7A4E2D" stroke="#5A3A22" strokeWidth="4" />

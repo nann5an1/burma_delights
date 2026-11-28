@@ -14,7 +14,9 @@ export const KITCHEN_CSS = `
 .basket-cell.dragging .dot { opacity: 0.35; }
 .basket-cell:disabled { cursor: not-allowed; }
 .basket-cell:disabled .dot, .basket-cell:disabled .name { opacity: 0.45; }
-.basket-cell.in-pot .dot { background: #d9c7ae; }
+.basket-cell.in-pot .dot, .basket-cell.in-bowl .dot { background: #d9c7ae; }
+.bowl-handle { position: absolute; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; border-radius: 30px; }
+.bowl-handle:focus-visible { outline: 3px dashed var(--bd-sun); outline-offset: 2px; }
 .basket-cell .badge {
   position: absolute; right: 12px; top: -4px; min-width: 26px; height: 26px; padding: 0 4px; box-sizing: border-box;
   border-radius: 13px; border: 2px solid var(--bd-outline); background: var(--bd-leaf); color: var(--bd-rice);
@@ -60,10 +62,12 @@ export const KITCHEN_CSS = `
 @keyframes kitchen-chop { from { transform: translateY(-14px) rotate(-8deg); } to { transform: translateY(46px) rotate(0deg); } }
 .kitchen-stir { transform-box: view-box; transform-origin: 640px 452px; animation: kitchen-stir 2.4s linear infinite; }
 @keyframes kitchen-stir { to { transform: rotate(360deg); } }
+.kitchen-mix { transform-box: fill-box; transform-origin: 50% 70%; animation: kitchen-mix 0.5s ease-in-out infinite alternate; }
+@keyframes kitchen-mix { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 .kitchen-steam { animation: kitchen-steam 1.6s ease-in-out infinite alternate; }
 @keyframes kitchen-steam { from { opacity: 0.45; transform: translateY(4px); } to { opacity: 0.85; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
-  .kitchen-steam, .kitchen-stir, .kitchen-knife { animation: none; }
+  .kitchen-steam, .kitchen-stir, .kitchen-knife, .kitchen-mix { animation: none; }
   .basket-cell .dot { transition: none; }
 }
 `;

@@ -3,7 +3,6 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { toStagePoint } from "@/components/stage/toStagePoint";
 import type { Station } from "@/lib/game/kitchen/types";
-import { zoneAt } from "./layout";
 
 const DRAG_THRESHOLD = 6;
 
@@ -18,7 +17,11 @@ export type DragHandlers = {
 };
 
 // Drag-or-tap handling for basket ingredients: a drag drops on a station, a plain tap calls onTap.
-export function useIngredientDrag(onDrop: (id: string, zone: Station, at: number) => void, onTap: (id: string, at: number) => void) {
+export function useIngredientDrag(
+  findZone: (p: { x: number; y: number }) => Station | null,
+  onDrop: (id: string, zone: Station, at: number) => void,
+  onTap: (id: string, at: number) => void,
+) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const press = useRef<{ id: string; pointerId: number; x: number; y: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -37,7 +40,7 @@ export function useIngredientDrag(onDrop: (id: string, zone: Station, at: number
         const p = toStagePoint(e);
         if (!pressed.moved && Math.hypot(p.x - pressed.x, p.y - pressed.y) < DRAG_THRESHOLD) return;
         pressed.moved = true;
-        setDrag({ id: pressed.id, x: p.x, y: p.y, over: zoneAt(p) });
+        setDrag({ id: pressed.id, x: p.x, y: p.y, over: findZone(p) });
       },
       onPointerUp(e) {
         const pressed = press.current;
@@ -45,7 +48,7 @@ export function useIngredientDrag(onDrop: (id: string, zone: Station, at: number
         if (!pressed || pressed.pointerId !== e.pointerId || !pressed.moved) return;
         suppressClick.current = true;
         setDrag(null);
-        const zone = zoneAt(toStagePoint(e));
+        const zone = findZone(toStagePoint(e));
         if (zone) onDrop(pressed.id, zone, Date.now());
       },
       onPointerCancel() {

@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { SignOutCorner } from "@/components/auth/SignOutCorner";
 import { BackToBook } from "@/components/book/BackToBook";
 import { KitchenScene } from "@/components/kitchen/KitchenScene";
 import { KITCHEN_CSS } from "@/components/kitchen/kitchenCss";
@@ -17,8 +18,7 @@ export default function KitchenPage() {
   return (
     <Stage>
       <style>{KITCHEN_CSS}</style>
-      <KitchenBackdrop />
-      <Suspense fallback={null}>
+      <Suspense fallback={<KitchenBackdrop />}>
         <KitchenForDish />
       </Suspense>
       <PaperOverlay vignette="radial-gradient(ellipse at 50% 45%, rgba(251,227,176,0.3), rgba(60,36,20,0.32) 100%)" />
@@ -33,11 +33,15 @@ function KitchenForDish() {
 
   if (!mock) {
     return (
-      <div role="alert" style={{ position: "absolute", left: 60, top: 270, width: 560, padding: "18px 22px", boxSizing: "border-box", isolation: "isolate" }}>
-        <span aria-hidden="true" style={PAPER_CARD} />
-        <p style={{ margin: "0 0 10px", fontSize: 22 }}>The kitchen steps for this dish are coming soon.</p>
-        <BackToBook />
-      </div>
+      <>
+        <KitchenBackdrop />
+        <div role="alert" style={{ position: "absolute", left: 60, top: 270, width: 560, padding: "18px 22px", boxSizing: "border-box", isolation: "isolate" }}>
+          <span aria-hidden="true" style={PAPER_CARD} />
+          <p style={{ margin: "0 0 10px", fontSize: 22 }}>The kitchen steps for this dish are coming soon.</p>
+          <BackToBook />
+        </div>
+        <SignOutCorner />
+      </>
     );
   }
 
