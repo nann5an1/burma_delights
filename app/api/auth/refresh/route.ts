@@ -1,9 +1,10 @@
 import { InitiateAuthCommand } from "@aws-sdk/client-cognito-identity-provider";
-import { getVerifier } from "@/lib/auth";
-import { cognito, generateHash } from "@/lib/cognito";
-import { clearAuthCookies, readRefreshToken, readUsername, setAuthCookies } from "@/lib/cookies";
+import { getVerifier } from "@/lib/auth/verify";
+import { cognito, generateHash } from "@/lib/auth/cognito";
+import { clearAuthCookies, readRefreshToken, readUsername, setAuthCookies } from "@/lib/auth/cookies";
 import { env } from "@/lib/env";
-import { NO_STORE, cognitoErrorCode, errorResponse, forbidden, isSameOrigin, logError } from "@/lib/http";
+import { cognitoErrorCode } from "@/lib/auth/cognitoErrors";
+import { NO_STORE, errorResponse, forbidden, isSameOrigin, logError } from "@/lib/http";
 
 async function endSession(): Promise<Response> {
   await clearAuthCookies();

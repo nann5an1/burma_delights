@@ -64,38 +64,3 @@ export async function readJson(req: Request): Promise<unknown> {
     return null;
   }
 }
-
-export function cognitoErrorCode(e: unknown): ErrorCode {
-  switch ((e as { name?: string } | null)?.name) {
-    case "UsernameExistsException":
-      return "email_taken";
-    case "InvalidPasswordException":
-      return "weak_password";
-    case "InvalidParameterException":
-      return "invalid_input";
-    case "CodeMismatchException":
-      return "wrong_code";
-    case "ExpiredCodeException":
-      return "expired_code";
-    case "UserNotConfirmedException":
-      return "not_confirmed";
-    case "NotAuthorizedException":
-    case "UserNotFoundException":
-      return "bad_credentials";
-    case "TooManyRequestsException":
-    case "LimitExceededException":
-    case "TooManyFailedAttemptsException":
-      return "rate_limited";
-    case "PasswordResetRequiredException":
-      return "password_reset_required";
-    case "InternalErrorException":
-      return "service_unavailable";
-    default:
-      return "server_error";
-  }
-}
-
-export function cognitoErrorResponse(context: string, e: unknown): Response {
-  logError(context, e);
-  return errorResponse(cognitoErrorCode(e));
-}

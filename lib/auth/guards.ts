@@ -1,5 +1,5 @@
 import "server-only";
-import { getVerifiedSub } from "@/lib/auth";
+import { getVerifiedSub } from "@/lib/auth/verify";
 import { forbidden, isSameOrigin, unauthorized } from "@/lib/http";
 
 export type GuardResult<T> = T | { error: Response };

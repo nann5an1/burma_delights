@@ -1,10 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { env } from "./env";
+import { env } from "@/lib/env";
 
 export const ACCESS_COOKIE = "bd_access";
 export const REFRESH_COOKIE = "bd_refresh";
-export const USER_COOKIE = "bd_user";
+const USER_COOKIE = "bd_user";
 
 const AUTH_PATH = "/api/auth";
 const SECONDS_PER_DAY = 60 * 60 * 24;

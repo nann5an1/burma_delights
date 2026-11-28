@@ -1,8 +1,8 @@
 import "server-only";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { cookies } from "next/headers";
-import { env } from "./env";
-import { ACCESS_COOKIE } from "./cookies";
+import { env } from "@/lib/env";
+import { ACCESS_COOKIE } from "@/lib/auth/cookies";
 
 function makeVerifier() {
   return CognitoJwtVerifier.create({
@@ -29,8 +29,3 @@ export async function getVerifiedSub(): Promise<string | null> {
   }
 }
 
-// Verified sub for Server Components.
-export async function getSessionSub(): Promise<string | null> {
-  "use cache: private";
-  return getVerifiedSub();
-}

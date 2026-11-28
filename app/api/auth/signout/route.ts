@@ -1,6 +1,6 @@
 import { RevokeTokenCommand } from "@aws-sdk/client-cognito-identity-provider";
-import { cognito } from "@/lib/cognito";
-import { clearAuthCookies, readRefreshToken } from "@/lib/cookies";
+import { cognito } from "@/lib/auth/cognito";
+import { clearAuthCookies, readRefreshToken } from "@/lib/auth/cookies";
 import { env } from "@/lib/env";
 import { NO_STORE, forbidden, isSameOrigin, logError } from "@/lib/http";
 

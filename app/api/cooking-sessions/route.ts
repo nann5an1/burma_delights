@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ActiveSessionStatus, StartSessionResponse } from "@/lib/api/types";
-import { requireUserForWrite } from "@/lib/guards";
+import { requireUserForWrite } from "@/lib/auth/guards";
 import { ACTIVE_STATUSES } from "@/lib/game/session";
 import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, errorResponse, invalid, readJson, serverError } from "@/lib/http";

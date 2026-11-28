@@ -1,14 +1,13 @@
 import { InitiateAuthCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { z } from "zod";
-import { recordSignIn } from "@/lib/account";
-import { getVerifier } from "@/lib/auth";
-import { cognito, generateHash } from "@/lib/cognito";
-import { setAuthCookies } from "@/lib/cookies";
+import { recordSignIn } from "@/lib/auth/account";
+import { getVerifier } from "@/lib/auth/verify";
+import { cognito, generateHash } from "@/lib/auth/cognito";
+import { setAuthCookies } from "@/lib/auth/cookies";
 import { env } from "@/lib/env";
-import {
-  NO_STORE, cognitoErrorResponse, errorResponse, forbidden, invalid, isSameOrigin, logError, readJson, serverError,
-} from "@/lib/http";
-import { emailSchema, passwordSchema } from "@/lib/validation";
+import { cognitoErrorResponse } from "@/lib/auth/cognitoErrors";
+import { NO_STORE, errorResponse, forbidden, invalid, isSameOrigin, logError, readJson, serverError } from "@/lib/http";
+import { emailSchema, passwordSchema } from "@/lib/auth/schemas";
 
 const Body = z.object({ email: emailSchema, password: passwordSchema });
 

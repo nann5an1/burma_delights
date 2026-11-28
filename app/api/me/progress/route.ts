@@ -1,5 +1,5 @@
 import type { ProgressResponse } from "@/lib/api/types";
-import { requireUser } from "@/lib/guards";
+import { requireUser } from "@/lib/auth/guards";
 import { tierName } from "@/lib/game/medals";
 import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, serverError } from "@/lib/http";
