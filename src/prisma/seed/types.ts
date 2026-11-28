@@ -19,3 +19,15 @@ export interface DishSeed {
   lookalikes?: { slug: string; hint: string }[];
   garnishes?: string[];
 }
+
+export type StepAction = "chop" | "pound" | "toast" | "fry" | "boil" | "simmer" | "stir" | "add" | "mix";
+export type StepTool = "board" | "mortar" | "pot" | "pan" | "bowl";
+
+export interface StepSeed {
+  title: string;
+  action: StepAction;
+  tool: StepTool;
+  durationSeconds?: number;
+  tip?: string;
+  ingredients: string[];
+}

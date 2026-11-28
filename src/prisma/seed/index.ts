@@ -1,52 +1,9 @@
 import { db } from "../db";
 import { DISHES } from "./dishes";
 import { INGREDIENTS } from "./ingredients";
-import type { DishSeed } from "./types";
-
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const HEX = /^#[0-9A-Fa-f]{6}$/;
-
-function validateSeedData(): void {
-  const errors: string[] = [];
-  const ingredientSlugs = new Set<string>();
-  for (const i of INGREDIENTS) {
-    if (!SLUG.test(i.slug)) errors.push(`ingredient "${i.slug}": bad slug`);
-    if (!HEX.test(i.swatch)) errors.push(`ingredient "${i.slug}": bad swatch ${i.swatch}`);
-    if (ingredientSlugs.has(i.slug)) errors.push(`ingredient "${i.slug}": duplicate`);
-    ingredientSlugs.add(i.slug);
-  }
-
-  const dishSlugs = new Set(DISHES.map((d) => d.slug));
-  if (dishSlugs.size !== DISHES.length) errors.push("duplicate dish slug");
-  const sortOrders = new Set(DISHES.map((d) => d.sortOrder));
-  if (sortOrders.size !== DISHES.length) errors.push("duplicate dish sortOrder");
-
-  for (const d of DISHES) {
-    if (!SLUG.test(d.slug)) errors.push(`dish "${d.slug}": bad slug`);
-    if (d.required.length === 0) errors.push(`dish "${d.slug}": no required ingredients`);
-    const market = [...d.required, ...(d.lookalikes ?? []).map((l) => l.slug)];
-    if (new Set(market).size !== market.length) errors.push(`dish "${d.slug}": ingredient listed twice`);
-    for (const s of market) if (!ingredientSlugs.has(s)) errors.push(`dish "${d.slug}": unknown ingredient "${s}"`);
-    for (const l of d.lookalikes ?? []) if (!l.hint.trim()) errors.push(`dish "${d.slug}": look-alike "${l.slug}" needs a hint`);
-    const garnishes = d.garnishes ?? [];
-    if (new Set(garnishes).size !== garnishes.length) errors.push(`dish "${d.slug}": garnish listed twice`);
-    if (d.unlockAfter !== undefined && !dishSlugs.has(d.unlockAfter)) errors.push(`dish "${d.slug}": unknown unlockAfter "${d.unlockAfter}"`);
-    if (d.unlockAfter === d.slug) errors.push(`dish "${d.slug}": unlocks after itself`);
-    if (d.festival && d.festival.from > d.festival.to) errors.push(`dish "${d.slug}": festival ends before it starts`);
-  }
-
-  const bySlug = new Map(DISHES.map((d) => [d.slug, d]));
-  for (const d of DISHES) {
-    const seen = new Set<string>();
-    for (let cur: DishSeed | undefined = d; cur?.unlockAfter; cur = bySlug.get(cur.unlockAfter)) {
-      if (seen.has(cur.slug)) { errors.push(`dish "${d.slug}": unlock chain has a cycle`); break; }
-      seen.add(cur.slug);
-    }
-  }
-  if (!DISHES.some((d) => !d.unlockAfter && !d.festival)) errors.push("no starter dish is open by default");
-
-  if (errors.length) throw new Error(`Seed data is invalid:\n- ${errors.join("\n- ")}`);
-}
+import { seedDishSteps } from "./seedSteps";
+import { DISH_STEPS } from "./steps";
+import { validateSeedData } from "./validate";
 
 // Seeds the catalogue tables.
 async function seedDatabase() {
@@ -92,6 +49,8 @@ async function seedDatabase() {
 
     let marketRows = 0;
     let garnishRows = 0;
+    let stepRows = 0;
+    let stepIngredientRows = 0;
     for (const d of DISHES) {
       const id = dishId.get(d.slug)!;
 
@@ -129,9 +88,13 @@ async function seedDatabase() {
       }
       const staleGarnish = existingGarnishes.filter((g) => !garnishes.includes(g.name)).map((g) => g.id);
       if (staleGarnish.length) await orm.DishGarnish.where((r) => r.id.in(staleGarnish)).deleteAll();
+
+      const stepSummary = await seedDishSteps(orm, id, DISH_STEPS[d.slug] ?? [], ingredientId);
+      stepRows += stepSummary.steps;
+      stepIngredientRows += stepSummary.ingredientRows;
     }
 
-    return { ingredients: ingredientId.size, dishes: dishId.size, marketRows, garnishRows };
+    return { ingredients: ingredientId.size, dishes: dishId.size, marketRows, garnishRows, stepRows, stepIngredientRows };
   });
 
   console.log("Seed complete:", summary);
