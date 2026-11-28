@@ -73,6 +73,35 @@ export type BasketResponse = BasketState & {
   hint: string | null;
 };
 
+export type KitchenTool = "board" | "mortar" | "pot" | "pan" | "bowl";
+
+export type StepAction = "chop" | "pound" | "toast" | "fry" | "boil" | "simmer" | "stir" | "add" | "mix";
+
+export type KitchenStep = {
+  id: string;
+  position: number;
+  title: string;
+  action: StepAction;
+  tool: KitchenTool;
+  durationSeconds: number | null;
+  tip: string | null;
+  ingredientIds: string[];
+};
+
+export type KitchenIngredient = {
+  id: string;
+  name: string;
+  swatch: string | null;
+};
+
+export type KitchenResponse = {
+  sessionId: string;
+  status: "cooking";
+  dish: { id: string; name: string };
+  basket: KitchenIngredient[];
+  steps: KitchenStep[];
+};
+
 export type MarketResponse = {
   sessionId: string;
   status: "shopping";

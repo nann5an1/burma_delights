@@ -181,6 +181,7 @@ function MarketScene({ market }: { market: MarketResponse }) {
         basket={basket}
         left={left}
         tapError={tapError}
+        kitchenHref={`/kitchen?session=${encodeURIComponent(market.sessionId)}&dish=${encodeURIComponent(market.dish.id)}`}
       />
     </>
   );
@@ -255,8 +256,8 @@ function ItemButton({ item, wrong, busy, onTap }: { item: MarketItem; wrong: boo
   );
 }
 
-function ShoppingList({ dishName, list, basket, left, tapError }: {
-  dishName: string; list: MarketItem[]; basket: BasketState; left: number; tapError: string | null;
+function ShoppingList({ dishName, list, basket, left, tapError, kitchenHref }: {
+  dishName: string; list: MarketItem[]; basket: BasketState; left: number; tapError: string | null; kitchenHref: string;
 }) {
   const lineHeight = list.length > 9 ? 30 : 35;
 
@@ -288,17 +289,17 @@ function ShoppingList({ dishName, list, basket, left, tapError }: {
         ))}
       </ul>
 
-      <button
-        type="button"
-        className={basket.complete ? "tag" : "tag tag-off"}
-        disabled
-        aria-describedby="kitchen-note"
-        style={{ marginTop: 14 }}
-      >
-        {basket.complete ? "To the kitchen" : `To the kitchen (${left} left)`}
-      </button>
+      {basket.complete ? (
+        <Link href={kitchenHref} className="tag" aria-describedby="kitchen-note" style={{ marginTop: 14 }}>
+          To the kitchen
+        </Link>
+      ) : (
+        <button type="button" className="tag tag-off" disabled aria-describedby="kitchen-note" style={{ marginTop: 14 }}>
+          To the kitchen ({left} left)
+        </button>
+      )}
       <p id="kitchen-note" style={{ margin: "6px 0 0", fontSize: 15, color: "var(--bd-ink-soft)" }}>
-        {basket.complete ? "All bought! The kitchen opens soon." : "Fill the basket to cook."}
+        {basket.complete ? "All bought! Off to the kitchen." : "Fill the basket to cook."}
       </p>
       {tapError && (
         <p role="alert" className="form-error" style={{ marginTop: 8, fontSize: 17 }}>
