@@ -16,6 +16,8 @@ export interface DishSeed {
   unlockAfter?: string;
   festival?: { name: string; from: Date; to: Date };
   required: string[];
+  /** Teaspoons per serving, keyed by a required ingredient slug; only spoon-measured powders, pastes and sauces. */
+  qty?: Record<string, number>;
   lookalikes?: { slug: string; hint: string }[];
   garnishes?: string[];
 }

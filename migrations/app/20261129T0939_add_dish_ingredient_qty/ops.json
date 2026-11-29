@@ -1,0 +1,109 @@
+[
+  {
+    "id": "column.public.DISH_INGREDIENTS.QTY",
+    "label": "Add column \"QTY\" to \"DISH_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "QTY",
+        "table": "DISH_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"QTY\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_INGREDIENTS",
+          "QTY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"QTY\" on \"DISH_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"QTY\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_INGREDIENTS\" ADD COLUMN \"QTY\" numeric(5,3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"QTY\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_INGREDIENTS",
+          "QTY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"QTY\" on \"DISH_INGREDIENTS\""
+        }
+      },
+      {
+        "description": "verify column \"QTY\" has type \"numeric(5,3)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_INGREDIENTS",
+          "QTY",
+          "numeric(5,3)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.DISH_INGREDIENTS.DISH_INGREDIENTS_qty_positive_required_114f168c",
+    "label": "Add check constraint \"DISH_INGREDIENTS_qty_positive_required_114f168c\" on \"DISH_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "DISH_INGREDIENTS_qty_positive_required_114f168c",
+        "table": "DISH_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DISH_INGREDIENTS_qty_positive_required_114f168c\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_INGREDIENTS_qty_positive_required_114f168c",
+          "public",
+          "\"public\".\"DISH_INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DISH_INGREDIENTS_qty_positive_required_114f168c\" on \"DISH_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"DISH_INGREDIENTS_qty_positive_required_114f168c\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_INGREDIENTS\" ADD CONSTRAINT \"DISH_INGREDIENTS_qty_positive_required_114f168c\" CHECK (\"QTY\" IS NULL OR (\"QTY\" > 0 AND \"IS_REQUIRED\"))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"DISH_INGREDIENTS_qty_positive_required_114f168c\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "DISH_INGREDIENTS_qty_positive_required_114f168c",
+          "public",
+          "\"public\".\"DISH_INGREDIENTS\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

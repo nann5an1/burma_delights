@@ -12,6 +12,7 @@ export const DISHES: DishSeed[] = [
       "catfish", "fish-sauce", "shrimp-paste", "lemongrass", "banana-stem", "rice-vermicelli",
       "toasted-rice-flour", "toasted-chickpea-flour", "shallots", "garlic", "ginger", "turmeric",
     ],
+    qty: { "fish-sauce": 1.5, "shrimp-paste": 0.25, "toasted-rice-flour": 1.5, "toasted-chickpea-flour": 1.5, "turmeric": 0.375 },
     lookalikes: [
       { slug: "galangal", hint: "Galangal looks like ginger, but mohinga wants ginger. Try the dry goods stall, dear." },
       { slug: "prawns", hint: "Mohinga is made with catfish, not prawns." },
@@ -28,6 +29,7 @@ export const DISHES: DishSeed[] = [
       "chicken", "coconut-milk", "wheat-noodles", "toasted-chickpea-flour", "onion", "garlic",
       "ginger", "turmeric", "red-chilli", "fish-sauce",
     ],
+    qty: { "toasted-chickpea-flour": 1.5, "turmeric": 0.25, "fish-sauce": 1.5 },
     garnishes: ["Boiled egg", "Crispy noodles", "Sliced onion", "Lime wedge", "Coriander", "Chilli flakes"],
   },
   {
@@ -36,9 +38,11 @@ export const DISHES: DishSeed[] = [
     sortOrder: 3,
     description: "Pickled tea leaf salad with crunchy beans, peanuts, garlic and sesame.",
     required: [
-      "pickled-tea-leaves", "cabbage", "tomato", "green-chilli", "garlic", "fried-split-peas",
-      "roasted-peanuts", "toasted-sesame", "dried-shrimp", "peanut-oil", "fish-sauce", "lime",
+      "pickled-tea-leaves", "cabbage", "tomato", "garlic", "fried-split-peas",
+      "toasted-sesame", "dried-shrimp", "peanut-oil", "fish-sauce",
     ],
+    qty: { "pickled-tea-leaves": 0.75, "dried-shrimp": 0.75, "peanut-oil": 0.75, "fish-sauce": 0.75, "toasted-sesame": 0.5 },
+    garnishes: ["Fried garlic", "Crushed peanuts", "Lime wedge", "Sliced green chilli"],
   },
   {
     slug: "mont-lone-yay-paw",
@@ -68,6 +72,7 @@ export const DISHES: DishSeed[] = [
       "thick-rice-noodles", "chicken", "onion", "ginger", "garlic", "turmeric", "dried-chilli",
       "peanut-oil", "toasted-chickpea-flour", "fish-sauce", "lime",
     ],
+    qty: { "toasted-chickpea-flour": 1.5, "turmeric": 0.125, "dried-chilli": 0.25, "peanut-oil": 2.25, "fish-sauce": 0.75 },
     garnishes: ["Boiled egg", "Fish cake", "Fried shallots", "Bean sprouts", "Crispy noodles", "Coriander"],
   },
   {
@@ -80,6 +85,7 @@ export const DISHES: DishSeed[] = [
       "rice-vermicelli", "minced-pork", "pork-bones", "eggs", "mustard-greens", "garlic",
       "shallots", "soy-sauce", "black-pepper",
     ],
+    qty: { "soy-sauce": 1.25, "black-pepper": 0.125 },
     garnishes: ["Tomato and green chilli sauce"],
   },
   {
@@ -90,6 +96,8 @@ export const DISHES: DishSeed[] = [
     grandmaLine: "At Tabodwe the whole street makes htamane together — someone always gets stuck stirring the big pan!",
     festival: FESTIVALS.tabodwe,
     required: ["glutinous-rice", "peanut-oil", "ginger", "shredded-coconut", "roasted-peanuts", "toasted-sesame"],
+    qty: { "peanut-oil": 2.25, "shredded-coconut": 0.75, "roasted-peanuts": 0.75, "toasted-sesame": 0.75 },
+    garnishes: ["Shredded coconut", "Fried shallots", "Toasted sesame"],
   },
   {
     slug: "a-sone-thoke",
@@ -101,6 +109,7 @@ export const DISHES: DishSeed[] = [
       "wheat-noodles", "glass-noodles", "rice-vermicelli", "tofu", "cabbage", "green-papaya",
       "carrot", "cucumber", "onion", "tamarind", "dried-shrimp", "fish-sauce", "toasted-chickpea-flour",
     ],
+    qty: { "tamarind": 0.75, "dried-shrimp": 3, "fish-sauce": 3, "toasted-chickpea-flour": 1.5 },
     garnishes: ["Fried garlic", "Coriander"],
   },
 ];

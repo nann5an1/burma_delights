@@ -102,6 +102,7 @@ model DishIngredient {
   ingredientId  BigInt                 @map("INGREDIENT_ID")
   isRequired    Boolean                @map("IS_REQUIRED")
   wrongPickHint String?                @map("WRONG_PICK_HINT") // the vendor's line when a look-alike is picked
+  qty           Decimal(precision: 5, scale: 3)? @map("QTY") // teaspoons per serving, for spoon-measured powders, pastes and sauces
   createdAt     DateTime(precision: 6) @default(now()) @map("CREATED_AT")
   dish          Dish                   @relation(fields: [dishId], references: [id], map: "DISH_INGREDIENTS_DISH_ID_fkey", onDelete: Cascade, index: false) // covered by the (DISH_ID, INGREDIENT_ID) unique key
   ingredient    Ingredient             @relation(fields: [ingredientId], references: [id], map: "DISH_INGREDIENTS_INGREDIENT_ID_fkey", onDelete: Restrict)
@@ -109,6 +110,7 @@ model DishIngredient {
   @@unique([dishId, ingredientId], map: "DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key")
   @@index([ingredientId], name: "DISH_INGREDIENTS_INGREDIENT_ID_idx")
   @@check(expression: sql`"IS_REQUIRED" OR "WRONG_PICK_HINT" IS NOT NULL`, name: "DISH_INGREDIENTS_lookalike_has_hint")
+  @@check(expression: sql`"QTY" IS NULL OR ("QTY" > 0 AND "IS_REQUIRED")`, name: "DISH_INGREDIENTS_qty_positive_required")
   @@rls
   @@map("DISH_INGREDIENTS")
 }

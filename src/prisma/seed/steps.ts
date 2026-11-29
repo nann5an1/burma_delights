@@ -18,8 +18,8 @@ export const DISH_STEPS: Record<string, StepSeed[]> = {
     { title: "Thicken the broth", action: "simmer", tool: "pot", durationSeconds: 30, tip: "Pour the bowl in slowly while you stir.", ingredients: ["toasted-chickpea-flour"] },
   ],
   "laphet-thoke": [
-    { title: "Shred and slice the vegetables", action: "chop", tool: "board", tip: "Shred the cabbage fine, like hair.", ingredients: ["cabbage", "tomato", "green-chilli", "garlic", "lime"] },
-    { title: "Mix the salad", action: "mix", tool: "bowl", tip: "Put everything in the bowl first, then mix it all together with your fingers.", ingredients: ["pickled-tea-leaves", "cabbage", "tomato", "green-chilli", "garlic", "lime", "fried-split-peas", "roasted-peanuts", "toasted-sesame", "dried-shrimp", "peanut-oil", "fish-sauce"] },
+    { title: "Shred and slice the vegetables", action: "chop", tool: "board", tip: "Shred the cabbage fine, like hair.", ingredients: ["cabbage", "tomato", "garlic"] },
+    { title: "Mix the salad", action: "mix", tool: "bowl", tip: "Put everything in the bowl first, then mix it all together with your fingers.", ingredients: ["pickled-tea-leaves", "cabbage", "tomato", "garlic", "fried-split-peas", "toasted-sesame", "dried-shrimp", "peanut-oil", "fish-sauce"] },
   ],
   "mont-lone-yay-paw": [
     { title: "Break the jaggery into pieces", action: "chop", tool: "board", tip: "Small pieces, so every ball gets a sweet middle.", ingredients: ["jaggery"] },

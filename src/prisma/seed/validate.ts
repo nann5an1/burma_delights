@@ -29,7 +29,12 @@ export function validateSeedData(): void {
     if (new Set(market).size !== market.length) errors.push(`dish "${d.slug}": ingredient listed twice`);
     for (const s of market) if (!ingredientSlugs.has(s)) errors.push(`dish "${d.slug}": unknown ingredient "${s}"`);
     for (const l of d.lookalikes ?? []) if (!l.hint.trim()) errors.push(`dish "${d.slug}": look-alike "${l.slug}" needs a hint`);
+    for (const [slug, qty] of Object.entries(d.qty ?? {})) {
+      if (!d.required.includes(slug)) errors.push(`dish "${d.slug}": qty for "${slug}", which is not a required ingredient`);
+      if (!(qty > 0 && qty < 100 && Number.isInteger(qty * 1000))) errors.push(`dish "${d.slug}": qty for "${slug}" must be > 0, < 100, at most 3 decimals`);
+    }
     const garnishes = d.garnishes ?? [];
+    if (garnishes.length === 0) errors.push(`dish "${d.slug}": no garnishes (the serve step needs at least one)`);
     if (new Set(garnishes).size !== garnishes.length) errors.push(`dish "${d.slug}": garnish listed twice`);
     if (d.unlockAfter !== undefined && !dishSlugs.has(d.unlockAfter)) errors.push(`dish "${d.slug}": unknown unlockAfter "${d.unlockAfter}"`);
     if (d.unlockAfter === d.slug) errors.push(`dish "${d.slug}": unlocks after itself`);

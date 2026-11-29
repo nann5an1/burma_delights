@@ -55,16 +55,16 @@ async function seedDatabase() {
       const id = dishId.get(d.slug)!;
 
       const market = [
-        ...d.required.map((slug) => ({ slug, isRequired: true, wrongPickHint: null as string | null })),
-        ...(d.lookalikes ?? []).map((l) => ({ slug: l.slug, isRequired: false, wrongPickHint: l.hint })),
+        ...d.required.map((slug) => ({ slug, isRequired: true, wrongPickHint: null as string | null, qty: d.qty?.[slug]?.toString() ?? null })),
+        ...(d.lookalikes ?? []).map((l) => ({ slug: l.slug, isRequired: false, wrongPickHint: l.hint, qty: null })),
       ];
       const keepIngredientIds: bigint[] = [];
       for (const m of market) {
         const ingId = ingredientId.get(m.slug)!;
         keepIngredientIds.push(ingId);
         await orm.DishIngredient.upsert({
-          create: { dishId: id, ingredientId: ingId, isRequired: m.isRequired, wrongPickHint: m.wrongPickHint },
-          update: { isRequired: m.isRequired, wrongPickHint: m.wrongPickHint },
+          create: { dishId: id, ingredientId: ingId, isRequired: m.isRequired, wrongPickHint: m.wrongPickHint, qty: m.qty },
+          update: { isRequired: m.isRequired, wrongPickHint: m.wrongPickHint, qty: m.qty },
           conflictOn: { dishId: id, ingredientId: ingId },
         });
         marketRows++;
