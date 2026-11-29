@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { MarketItem } from "@/lib/api/types";
+import type { BasketItem } from "./useMarketBasket";
 import { STALL_PAGE_SIZE } from "@/lib/game/market/stalls";
 import { LIST_HEIGHT, ROW_GAP, STALL_TOP } from "./layout";
 
 // One market stall: its goods in a paged column.
 export function Stall({ label, left, goods, renderItem }: {
-  label: string; left: number; goods: MarketItem[]; renderItem: (item: MarketItem) => ReactNode;
+  label: string; left: number; goods: BasketItem[]; renderItem: (item: BasketItem) => ReactNode;
 }) {
   const pages = Math.ceil(goods.length / STALL_PAGE_SIZE);
   const [page, setPage] = useState(0);

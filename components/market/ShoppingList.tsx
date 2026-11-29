@@ -1,9 +1,10 @@
-import Link from "next/link";
-import type { BasketState, MarketItem } from "@/lib/api/types";
+import type { BasketState } from "@/lib/api/types";
+import type { BasketItem } from "./useMarketBasket";
 
 // The shopping list card: what is still needed, and the way to the kitchen once the basket is full.
-export function ShoppingList({ dishName, list, basket, left, tapError, kitchenHref }: {
-  dishName: string; list: MarketItem[]; basket: BasketState; left: number; tapError: string | null; kitchenHref: string;
+export function ShoppingList({ dishName, list, basket, left, kitchen }: {
+  dishName: string; list: BasketItem[]; basket: BasketState; left: number;
+  kitchen: { moving: boolean; error: string | null; goToKitchen: () => void };
 }) {
   const lineHeight = list.length > 9 ? 30 : 35;
 
@@ -36,9 +37,9 @@ export function ShoppingList({ dishName, list, basket, left, tapError, kitchenHr
       </ul>
 
       {basket.complete ? (
-        <Link href={kitchenHref} className="tag" aria-describedby="kitchen-note" style={{ marginTop: 14 }}>
-          To the kitchen
-        </Link>
+        <button type="button" className="tag" onClick={kitchen.goToKitchen} disabled={kitchen.moving} aria-describedby="kitchen-note" style={{ marginTop: 14 }}>
+          {kitchen.moving ? "Walking to the kitchen…" : "To the kitchen"}
+        </button>
       ) : (
         <button type="button" className="tag tag-off" disabled aria-describedby="kitchen-note" style={{ marginTop: 14 }}>
           To the kitchen ({left} left)
@@ -47,9 +48,9 @@ export function ShoppingList({ dishName, list, basket, left, tapError, kitchenHr
       <p id="kitchen-note" style={{ margin: "6px 0 0", fontSize: 15, color: "var(--bd-ink-soft)" }}>
         {basket.complete ? "All bought! Off to the kitchen." : "Fill the basket to cook."}
       </p>
-      {tapError && (
+      {kitchen.error && (
         <p role="alert" className="form-error" style={{ marginTop: 8, fontSize: 17 }}>
-          {tapError}
+          {kitchen.error}
         </p>
       )}
     </aside>

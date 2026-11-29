@@ -1,84 +1,47 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { SIGNED_OUT_CODES, sessionApi } from "@/lib/api/client";
-import type { BasketResponse, BasketState, MarketItem, MarketResponse } from "@/lib/api/types";
+import { useEffect, useReducer } from "react";
+import type { BasketState, MarketItem, MarketResponse } from "@/lib/api/types";
+import { initialBasket, marketBasketReducer, rememberBasket, type BasketMemory } from "@/lib/game/market/basketReducer";
 
-export const VENDOR_HELLO = "Everything on your list is here somewhere, dear. Take your time.";
-const VENDOR_WRONG = "Hmm, that's not quite what your dish needs, dear.";
+export type BasketItem = MarketItem & { inBasket: boolean };
 
-// Market basket state: optimistic picks and put-backs, sent to the API one at a time and rolled back on error.
+const storageKeyFor = (sessionId: string) => `bd:market-basket:${sessionId}`;
+
+function readSavedBasket(sessionId: string): BasketMemory | null {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(storageKeyFor(sessionId)) ?? "null") as Partial<BasketMemory> | null;
+    if (!saved || !Array.isArray(saved.basket) || !Array.isArray(saved.wrong)) return null;
+    return { basket: saved.basket.map(String), wrong: saved.wrong.map(String) };
+  } catch {
+    return null;
+  }
+}
+
+// The market basket, kept in the browser (and remembered across a refresh) until checkout sends the wrong-pick count.
 export function useMarketBasket(market: MarketResponse) {
-  const router = useRouter();
-  const [items, setItems] = useState<MarketItem[]>(market.items);
-  const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
-  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
-  const [wrongPicks, setWrongPicks] = useState(market.basket.wrongPicks);
-  const [vendorLine, setVendorLine] = useState(VENDOR_HELLO);
-  const [tapError, setTapError] = useState<string | null>(null);
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  const [state, dispatch] = useReducer(marketBasketReducer, market, (m) =>
+    initialBasket({ items: m.items, shoppingList: m.shoppingList, saved: readSavedBasket(m.sessionId) }),
+  );
 
-  const required = new Set(market.shoppingList);
+  const savedJson = JSON.stringify(rememberBasket(state));
+  useEffect(() => {
+    window.sessionStorage.setItem(storageKeyFor(market.sessionId), savedJson);
+  }, [market.sessionId, savedJson]);
 
-  function setInBasket(id: string, inBasket: boolean) {
-    setItems((all) => all.map((i) => (i.id === id ? { ...i, inBasket } : i)));
-  }
-  function toggleInSet(setter: typeof setWrong, id: string, on: boolean) {
-    setter((ids) => {
-      const next = new Set(ids);
-      if (on) next.add(id);
-      else next.delete(id);
-      return next;
-    });
-  }
-
-  function tapItem(item: MarketItem) {
-    if (pending.has(item.id) || wrong.has(item.id)) return;
-    setTapError(null);
-
-    const puttingBack = item.inBasket;
-    const lookalike = !puttingBack && !required.has(item.id);
-    if (lookalike) {
-      toggleInSet(setWrong, item.id, true);
-      setVendorLine(VENDOR_WRONG);
-    } else {
-      setInBasket(item.id, !puttingBack);
-    }
-    toggleInSet(setPending, item.id, true);
-
-    queue.current = queue.current.then(async () => {
-      const res = puttingBack
-        ? await sessionApi.putBackIngredient(market.sessionId, item.id)
-        : await sessionApi.pickIngredient(market.sessionId, item.id);
-      toggleInSet(setPending, item.id, false);
-
-      if (!res.ok) {
-        if (lookalike) toggleInSet(setWrong, item.id, false);
-        else setInBasket(item.id, puttingBack);
-        if (SIGNED_OUT_CODES.has(res.error.code)) router.replace("/login");
-        else setTapError(res.error.message);
-        return;
-      }
-      applyBasketResult(res.data);
-    });
-  }
-
-  function applyBasketResult(r: BasketResponse) {
-    setInBasket(r.ingredientId, r.inBasket);
-    setWrongPicks(r.wrongPicks);
-    if (!r.accepted) {
-      toggleInSet(setWrong, r.ingredientId, true);
-      setVendorLine(r.hint ?? VENDOR_WRONG);
-    } else {
-      toggleInSet(setWrong, r.ingredientId, false);
-    }
-  }
-
+  const items: BasketItem[] = market.items.map((i) => ({ ...i, inBasket: state.basket.has(i.id) }));
   const byId = new Map(items.map((i) => [i.id, i]));
-  const basketCount = market.shoppingList.filter((id) => byId.get(id)?.inBasket).length;
   const needed = market.shoppingList.length;
-  const basket: BasketState = { basketCount, needed, complete: basketCount === needed, wrongPicks };
+  const basketCount = state.basket.size;
+  const basket: BasketState = { basketCount, needed, complete: basketCount === needed, wrongPicks: state.wrong.size };
 
-  return { items, byId, wrong, pending, vendorLine, tapError, basket, tapItem };
+  return {
+    items,
+    byId,
+    wrong: state.wrong,
+    vendorLine: state.vendorLine,
+    basket,
+    tapItem: (item: MarketItem) => dispatch({ type: "tap", item }),
+    forgetBasket: () => window.sessionStorage.removeItem(storageKeyFor(market.sessionId)),
+  };
 }

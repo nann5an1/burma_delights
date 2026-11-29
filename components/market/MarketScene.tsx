@@ -1,8 +1,11 @@
 "use client";
 
 import { JourneyTrail } from "@/components/navigation/JourneyTrail";
+import { useAdvanceSession } from "@/components/navigation/useAdvanceSession";
 import { CharacterNote } from "@/components/paper/CharacterNote";
+import { sessionApi } from "@/lib/api/client";
 import type { MarketResponse } from "@/lib/api/types";
+import { cookHref, recipeHref } from "@/lib/routes";
 import { MARKET_STALLS } from "@/lib/game/market/stalls";
 import { STALL_LEFT } from "./layout";
 import { MarketItemButton } from "./MarketItemButton";
@@ -12,11 +15,13 @@ import { useMarketBasket } from "./useMarketBasket";
 
 // One market visit: the three stalls, the vendor's remarks and the shopping list.
 export function MarketScene({ market }: { market: MarketResponse }) {
-  const { items, byId, wrong, pending, vendorLine, tapError, basket, tapItem } = useMarketBasket(market);
+  const { items, byId, wrong, vendorLine, basket, tapItem, forgetBasket } = useMarketBasket(market);
+  const kitchenHref = cookHref(market.sessionId, "kitchen");
+  const checkout = useAdvanceSession(() => sessionApi.checkoutBasket(market.sessionId, basket.wrongPicks), kitchenHref);
 
   return (
     <>
-      <JourneyTrail current="market" links={{ book: { href: `/recipe/ingredient-list?dish=${encodeURIComponent(market.dish.id)}` } }} />
+      <JourneyTrail current="market" links={{ book: { href: recipeHref(market.dish.id) } }} />
       <h1 className="sr-only">Market: shopping for {market.dish.name}</h1>
 
       {MARKET_STALLS.map((stall, index) => {
@@ -28,7 +33,7 @@ export function MarketScene({ market }: { market: MarketResponse }) {
             label={stall.label}
             left={STALL_LEFT[index]}
             goods={goods}
-            renderItem={(item) => <MarketItemButton item={item} wrong={wrong.has(item.id)} busy={pending.has(item.id)} onTap={tapItem} />}
+            renderItem={(item) => <MarketItemButton item={item} wrong={wrong.has(item.id)} onTap={tapItem} />}
           />
         );
       })}
@@ -45,8 +50,7 @@ export function MarketScene({ market }: { market: MarketResponse }) {
         })}
         basket={basket}
         left={basket.needed - basket.basketCount}
-        tapError={tapError}
-        kitchenHref={`/kitchen?session=${encodeURIComponent(market.sessionId)}&dish=${encodeURIComponent(market.dish.id)}`}
+        kitchen={{ moving: checkout.moving, error: checkout.error, goToKitchen: () => checkout.advanceToNextPhase(forgetBasket) }}
       />
     </>
   );

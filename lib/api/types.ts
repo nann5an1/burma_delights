@@ -28,7 +28,7 @@ export type MarketItem = {
   name: string;
   stall: MarketStall;
   swatch: string | null;
-  inBasket: boolean;
+  hint: string | null;
 };
 
 export type TotalStalls = {
@@ -70,13 +70,6 @@ export type StartSessionResponse = {
   dishId: string;
   status: ActiveSessionStatus;
   resumed: boolean;
-};
-
-export type BasketResponse = BasketState & {
-  ingredientId: string;
-  accepted: boolean;
-  inBasket: boolean;
-  hint: string | null;
 };
 
 export type KitchenTool = "board" | "mortar" | "pot" | "pan" | "bowl";
@@ -124,5 +117,4 @@ export type MarketResponse = {
   dish: { id: string; name: string };
   items: MarketItem[];
   shoppingList: string[];
-  basket: BasketState;
 }
