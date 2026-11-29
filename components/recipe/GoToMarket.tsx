@@ -3,10 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { SIGNED_OUT_CODES, sessionApi } from "@/lib/api/client";
+import { cookHref } from "@/lib/routes";
 import { SwitchDishToast } from "./SwitchDishToast";
 
-// Starts the cooking session and walks to the market, or explains why not.
-export function GoToMarket({ dishId, dishName, stepCount }: { dishId: string; dishName: string; stepCount: number }) {
+// Starts (or resumes) the cooking session and walks to its current phase, or explains why not.
+export function GoToMarket({ dishId, dishName, stepCount, resumeSessionId }: {
+  dishId: string;
+  dishName: string;
+  stepCount: number;
+  resumeSessionId: string | null;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -14,15 +20,16 @@ export function GoToMarket({ dishId, dishName, stepCount }: { dishId: string; di
 
   async function startSessionAndGoToMarket(restart: boolean) {
     setBusy(true);
+    if (resumeSessionId && !restart) {
+      router.push(cookHref(resumeSessionId));
+      return;
+    }
     setMessage(null);
     const res = await sessionApi.startSession(dishId, restart);
 
     if (res.ok) {
-      if (res.data.status === "shopping") {
-        router.push(`/market?session=${encodeURIComponent(res.data.sessionId)}`);
-        return;
-      }
-      setMessage("You've already done the shopping for this dish. The kitchen opens soon.");
+      router.push(cookHref(res.data.sessionId));
+      return;
     } else if (SIGNED_OUT_CODES.has(res.error.code)) {
       router.replace("/login");
       return;
@@ -49,7 +56,9 @@ export function GoToMarket({ dishId, dishName, stepCount }: { dishId: string; di
         aria-describedby={message ? "market-message" : undefined}
         style={{ transform: "rotate(-1.5deg)" }}
       >
-        {busy && !askToSwitch ? "Walking to the market…" : "Go to the market"}
+        {resumeSessionId
+          ? (busy ? "Heading back…" : "Continue cooking")
+          : (busy && !askToSwitch ? "Walking to the market…" : "Go to the market")}
       </button>
       <span style={{ fontSize: 17, color: "var(--bd-ink-soft)" }}>{stepCount} {stepCount === 1 ? "step" : "steps"}</span>
       {message && (

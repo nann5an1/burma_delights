@@ -1,6 +1,7 @@
 import { z } from "zod";
-import type { DishRecipeResponse, MarketStall } from "@/lib/api/types";
+import type { ActiveSessionStatus, DishRecipeResponse, MarketStall } from "@/lib/api/types";
 import { requireUser } from "@/lib/auth/guards";
+import { ACTIVE_STATUSES, findPlayerId } from "@/lib/game/session";
 import { dishStatus } from "@/lib/game/unlocks";
 import { NO_STORE, errorResponse, invalidInputResponse, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
@@ -20,7 +21,8 @@ export async function GET(req: Request) {
   const slug = parsed.data.dish;
 
   try {
-    const dish = await db.orm.public.Dish.where({ slug })
+    const dish = await db.orm.public.Dish
+      .where({ slug })
       .select("id", "slug", "name", "description", "grandmaLine", "festivalName", "unlockAfterDishId", "festivalFrom", "festivalTo")
       .include("steps", (steps) => steps.count())
       .first();
@@ -32,10 +34,13 @@ export async function GET(req: Request) {
     if (status === "locked") return errorResponse("dish_locked");
     if (status === "festival-closed") return errorResponse("dish_festival_closed");
 
-    const rows = await db.orm.public.DishIngredient.where({ dishId: dish.id })
-      .select("id", "isRequired")
-      .include("ingredient", (ingredient) => ingredient.select("slug", "name", "stall", "swatch"))
-      .all();
+    const [rows, resume] = await Promise.all([
+      db.orm.public.DishIngredient.where({ dishId: dish.id })
+        .select("id", "isRequired")
+        .include("ingredient", (ingredient) => ingredient.select("slug", "name", "stall", "swatch"))
+        .all(),
+      activeSessionFor(userSub, dish.id),
+    ]);
 
     const ingredients = rows
       .flatMap((row) => (row.isRequired && row.ingredient ? [{ id: row.id, ingredient: row.ingredient }] : []))
@@ -59,12 +64,24 @@ export async function GET(req: Request) {
         stepCount: dish.steps,
         ingredients,
         hasLookalikes: rows.some((row) => !row.isRequired),
+        resume: resume ? { sessionId: resume.id, status: resume.status as ActiveSessionStatus } : null,
       } satisfies DishRecipeResponse,
       { headers: NO_STORE },
     );
   } catch (error) {
     return serverError("dish-recipe", error);
   }
+}
+
+// The player's unfinished cooking session for this dish, if there is one.
+async function activeSessionFor(userSub: string, dishId: bigint) {
+  const playerId = await findPlayerId(userSub);
+  if (playerId === null) return null;
+  return db.orm.public.CookingSession
+    .where({ playerId, dishId })
+    .where((s) => s.status.in([...ACTIVE_STATUSES]))
+    .select("id", "status")
+    .first();
 }
 
 async function medalOn(userSub: string, dishId: bigint) {

@@ -55,6 +55,8 @@ export type DishRecipeResponse = {
   stepCount: number;
   ingredients: RecipeIngredient[];
   hasLookalikes: boolean;
+  // The player's unfinished session for this dish; "Go to the market" continues it.
+  resume: { sessionId: string; status: ActiveSessionStatus } | null;
 };
 
 export type ActiveSessionStatus = "shopping" | "cooking" | "serving";

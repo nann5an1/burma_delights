@@ -4,10 +4,11 @@ import { CharacterNote } from "@/components/paper/CharacterNote";
 import type { DishRecipeResponse } from "@/lib/api/types";
 import { GoToMarket } from "./GoToMarket";
 import { IngredientList } from "./IngredientList";
+import { ResumeBanner } from "./ResumeBanner";
 
 // The open recipe: what to buy on the left page, the dish and the way to the market on the right.
 export function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
-  const { dish, ingredients, stepCount, hasLookalikes } = recipe;
+  const { dish, ingredients, stepCount, hasLookalikes, resume } = recipe;
   const festival = dish.festivalName !== null;
   const my = dishArt(dish.id).my;
 
@@ -37,8 +38,9 @@ export function RecipePages({ recipe }: { recipe: DishRecipeResponse }) {
           {my && <span className="my" lang="my" style={{ fontSize: 22 }}>{my}</span>}
         </div>
         {dish.description && <p style={{ margin: 0, fontSize: 20, lineHeight: 1.3 }}>{dish.description}</p>}
+        {resume && <ResumeBanner dishName={dish.name} status={resume.status} />}
         <div style={{ display: "flex", gap: 16, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
-          <GoToMarket dishId={dish.id} dishName={dish.name} stepCount={stepCount} />
+          <GoToMarket dishId={dish.id} dishName={dish.name} stepCount={stepCount} resumeSessionId={resume?.sessionId ?? null} />
         </div>
         <BackToBook label="← choose another dish" />
       </section>
