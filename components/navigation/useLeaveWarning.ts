@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
-// Warns before leaving a screen with unsaved progress (browser back, guarded links or actions, reload).
+// Warns before leaving a screen with unsaved progress (browser back, guarded links or actions, reload); drops its extra history entry once the work is done.
 export function useLeaveWarning(active: boolean) {
   const router = useRouter();
   const [prompt, setPrompt] = useState<{ href: string | null; action?: () => void } | null>(null);
@@ -11,7 +11,13 @@ export function useLeaveWarning(active: boolean) {
   const leaving = useRef(false);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active) {
+      if (armed.current && !leaving.current) {
+        armed.current = false;
+        window.history.back();
+      }
+      return;
+    }
     if (!armed.current) {
       window.history.pushState(null, "", window.location.href);
       armed.current = true;

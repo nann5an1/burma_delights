@@ -1,4 +1,4 @@
-import type { BasketResponse, ProgressResponse, StartSessionResponse } from "./types";
+import type { ProgressResponse, SessionStatusResponse, StartSessionResponse } from "./types";
 
 export type ApiError = { code: string; message: string };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
@@ -112,13 +112,16 @@ export const meApi = {
 export const sessionApi = {
   startSession: (dishId: string, restart = false) =>
     requestJson<StartSessionResponse>("POST", "/api/cooking-sessions", restart ? { dishId, restart } : { dishId }),
-  marketPath: (sessionId: string) => `/api/cooking-sessions/${encodeURIComponent(sessionId)}/market`,
-  pickIngredient: (sessionId: string, ingredientId: string) =>
-    requestJson<BasketResponse>("PUT", basketItemPath(sessionId, ingredientId)),
-  putBackIngredient: (sessionId: string, ingredientId: string) =>
-    requestJson<BasketResponse>("DELETE", basketItemPath(sessionId, ingredientId)),
+  statusPath: (sessionId: string) => sessionPath(sessionId),
+  marketPath: (sessionId: string) => `${sessionPath(sessionId)}/market`,
+  checkoutBasket: (sessionId: string, wrongPicks: number) =>
+    requestJson<SessionStatusResponse>("POST", `${sessionPath(sessionId)}/checkout`, { wrongPicks }),
+  kitchenPath: (sessionId: string) => `${sessionPath(sessionId)}/kitchen`,
+  finishCooking: (sessionId: string) => requestJson<SessionStatusResponse>("POST", `${sessionPath(sessionId)}/finish-cooking`),
+  servePath: (sessionId: string) => `${sessionPath(sessionId)}/serve`,
 };
 
-function basketItemPath(sessionId: string, ingredientId: string) {
-  return `/api/cooking-sessions/${encodeURIComponent(sessionId)}/basket/items/${encodeURIComponent(ingredientId)}`;
+function sessionPath(sessionId: string) {
+  return `/api/cooking-sessions/${encodeURIComponent(sessionId)}`;
 }
+

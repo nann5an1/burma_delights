@@ -59,6 +59,12 @@ export type DishRecipeResponse = {
 
 export type ActiveSessionStatus = "shopping" | "cooking" | "serving";
 
+export type SessionStatusResponse = { sessionId: string; status: ActiveSessionStatus };
+
+export type CookingSessionStatus = ActiveSessionStatus | "served" | "abandoned";
+
+export type CookingSessionResponse = { sessionId: string; status: CookingSessionStatus; dish: { id: string; name: string } };
+
 export type StartSessionResponse = {
   sessionId: string;
   dishId: string;

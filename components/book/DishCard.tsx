@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DishPicture, dishArt } from "@/components/dishes/dishArt";
 import type { MedalTierName, ProgressDish } from "@/lib/api/types";
+import { recipeHref } from "@/lib/routes";
 
 export type CardSlot = { left: number; top: number; rotate: number };
 
@@ -49,7 +50,7 @@ export function DishCard({ dish, slot, nameOf }: { dish: ProgressDish; slot: Car
 
   if (dish.status === "open") {
     return (
-      <Link href={`/recipe/ingredient-list?dish=${encodeURIComponent(dish.id)}`} prefetch={false} className={className} style={position} aria-label={`${dish.name}, ${status}`}>
+      <Link href={recipeHref(dish.id)} prefetch={false} className={className} style={position} aria-label={`${dish.name}, ${status}`}>
         {body}
       </Link>
     );

@@ -22,6 +22,7 @@ const ERRORS = {
   ingredient_not_found: { status: 404, message: "That isn't sold at this market." },
   session_active: { status: 409, message: "You're already cooking another dish. Finish it or give it up first." },
   wrong_phase: { status: 409, message: "You've already moved past this part of the cooking." },
+  steps_incomplete: { status: 409, message: "There are still steps to finish in the kitchen." },
   password_reset_required: { status: 403, message: "Please reset your password before signing in." },
   email_taken: { status: 409, message: "An account with this email already exists." },
   rate_limited: { status: 429, message: "Too many attempts. Please wait a moment and try again." },

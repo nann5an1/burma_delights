@@ -1,9 +1,9 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { Suspense, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { SignOutCorner } from "@/components/auth/SignOutCorner";
 import { BackToBook } from "@/components/book/BackToBook";
+import { useCookSessionId } from "@/components/cook/CookSessionGate";
 import { DataResponse } from "@/components/data/DataResponse";
 import { useDataResponse } from "@/components/data/useDataResponse";
 import { MARKET_CSS } from "@/components/market/marketCss";
@@ -22,9 +22,7 @@ export default function MarketPage() {
     <Stage>
       <style>{MARKET_CSS}</style>
       <MarketBackdrop />
-      <Suspense fallback={null}>
-        <MarketForSession />
-      </Suspense>
+      <MarketForSession />
       <SignOutCorner />
       <PaperOverlay vignette="radial-gradient(ellipse at 30% 20%, rgba(251,227,176,0.35), rgba(122,62,37,0.22) 100%)" />
     </Stage>
@@ -32,17 +30,8 @@ export default function MarketPage() {
 }
 
 function MarketForSession() {
-  const sessionId = useSearchParams().get("session");
-  const { state, retry } = useDataResponse<MarketResponse>(sessionId ? sessionApi.marketPath(sessionId) : null);
-
-  if (!sessionId) {
-    return (
-      <div role="alert" style={{ ...MESSAGE_SPOT, display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
-        <p className="form-error" style={{ fontSize: 21 }}>We couldn&apos;t find that cooking game. Please start again from the recipe book.</p>
-        <BackToBook />
-      </div>
-    );
-  }
+  const sessionId = useCookSessionId();
+  const { state, retry } = useDataResponse<MarketResponse>(sessionApi.marketPath(sessionId));
 
   return (
     <DataResponse

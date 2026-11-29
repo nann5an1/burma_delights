@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Suspense } from "react";
 import { SignOutCorner } from "@/components/auth/SignOutCorner";
 import { BackToBook } from "@/components/book/BackToBook";
@@ -13,8 +13,8 @@ import { BookSpread } from "@/components/scenes/BookSpread";
 import { Stage } from "@/components/stage/Stage";
 import type { DishRecipeResponse } from "@/lib/api/types";
 
-// Recipe page listing a dish's ingredients and steps.
-export default function IngredientListPage() {
+// Recipe page at /recipe/<dish slug>, listing the dish's ingredients and the way to the market.
+export default function RecipePage() {
   return (
     <Stage>
       <BookSpread />
@@ -29,7 +29,7 @@ export default function IngredientListPage() {
 }
 
 function RecipeForDish() {
-  const slug = useSearchParams().get("dish") ?? "";
+  const { slug } = useParams<{ slug: string }>();
   const { state, retry } = useDataResponse<DishRecipeResponse>(`/api/dish-recipe?dish=${encodeURIComponent(slug)}`);
 
   return (
