@@ -1,27 +1,23 @@
-// POST /api/auth/resend -> emails a new 6-digit confirmation code.
-//
-// Request:  { email: string }
-// Success:  200 { ok: true }   (also for unknown emails, so this route can't be used to find accounts)
-// Errors:   400 invalid_input, 403 forbidden, 429 rate_limited, 500 server_error
-
 import { ResendConfirmationCodeCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { z } from "zod";
-import { cognito, generateHash } from "@/lib/cognito";
+import { cognitoClient, generateHash } from "@/lib/auth/cognito";
 import { env } from "@/lib/env";
-import { NO_STORE, cognitoErrorResponse, forbidden, invalid, isSameOrigin, logError, readJson } from "@/lib/http";
-import { emailSchema } from "@/lib/validation";
+import { cognitoErrorResponse } from "@/lib/auth/cognitoErrors";
+import { NO_STORE, forbiddenResponse, invalidInputResponse, isSameOrigin, logError, readJson } from "@/lib/http";
+import { emailSchema } from "@/lib/auth/schemas";
 
 const Body = z.object({ email: emailSchema });
 
+// Re-sends the account confirmation code.
 export async function POST(req: Request) {
-  if (!isSameOrigin(req)) return forbidden();
+  if (!isSameOrigin(req)) return forbiddenResponse();
 
   const parsed = Body.safeParse(await readJson(req));
-  if (!parsed.success) return invalid();
+  if (!parsed.success) return invalidInputResponse();
   const { email } = parsed.data;
 
   try {
-    await cognito().send(new ResendConfirmationCodeCommand({
+    await cognitoClient().send(new ResendConfirmationCodeCommand({
       ClientId: env.clientId,
       Username: email,
       SecretHash: generateHash(email),

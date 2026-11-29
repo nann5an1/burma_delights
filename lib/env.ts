@@ -7,8 +7,7 @@ const environmentSchema = z.object({
   COGNITO_USER_POOL_ID: z.string().min(1),
   COGNITO_CLIENT_ID: z.string().min(1),
   COGNITO_REFRESH_TTL_DAYS: z.coerce.number().int().positive(),
-  COGNITO_CLIENT_SECRET:  z.string().min(1),
-  SUPABASE_URL: z.string().url(),
+  COGNITO_CLIENT_SECRET: z.string().min(1),
 });
 
 const result = environmentSchema.safeParse({
@@ -18,7 +17,6 @@ const result = environmentSchema.safeParse({
   COGNITO_CLIENT_ID: process.env.COGNITO_CLIENT_ID,
   COGNITO_REFRESH_TTL_DAYS: process.env.COGNITO_REFRESH_TTL_DAYS,
   COGNITO_CLIENT_SECRET: process.env.COGNITO_CLIENT_SECRET,
-  SUPABASE_URL: process.env.SUPABASE_URL,
 });
 
 if (!result.success) {
@@ -34,6 +32,5 @@ export const env = {
   userPoolId: result.data.COGNITO_USER_POOL_ID,
   clientId: result.data.COGNITO_CLIENT_ID,
   refreshTtlDays: result.data.COGNITO_REFRESH_TTL_DAYS,
-  supabaseUrl: result.data.SUPABASE_URL,
-  clientSecret: result.data.COGNITO_CLIENT_SECRET
+  clientSecret: result.data.COGNITO_CLIENT_SECRET,
 };

@@ -1,6 +1,5 @@
 import "server-only";
 
-/** TIER_RANK in the database: 1 is best. Matches the CHECK (TIER_RANK BETWEEN 1 AND 3). */
 export const MEDAL_TIERS = { 1: "gold", 2: "silver", 3: "bronze" } as const;
 export type MedalTier = (typeof MEDAL_TIERS)[keyof typeof MEDAL_TIERS];
 

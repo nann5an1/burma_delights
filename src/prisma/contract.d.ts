@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'5fcd9cf54769a6bc14eb67fd93fa0f79cba0a88ead1507f57703bf523cf7894f'>;
+  StorageHashBase<'6ce321f349f23f8ab7ee34237c8e1ecbb2e63cd2b756b5d209c56ca2b212bd5e'>;
 export type ExecutionHash =
   ExecutionHashBase<'c65fd731482cd78f4d976db9d84343146141b2fba2d648729ab6cb23ea398962'>;
 export type ProfileHash =
@@ -436,6 +436,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['DishIngredient']['id'];
     ingredientId: FieldOutputTypes['public']['DishIngredient']['ingredientId'];
     isRequired: FieldOutputTypes['public']['DishIngredient']['isRequired'];
+    qty: FieldOutputTypes['public']['DishIngredient']['qty'];
     wrongPickHint: FieldOutputTypes['public']['DishIngredient']['wrongPickHint'];
     dish: public_Dish;
     ingredient: public_Ingredient;
@@ -862,6 +863,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/bool';
                   readonly codecId: 'pg/bool@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly QTY: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 5; readonly scale: 3 };
                   readonly many: false;
                 };
                 readonly WRONG_PICK_HINT: {
@@ -2147,6 +2155,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly qty: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 5; readonly scale: 3 };
+                };
+              };
               readonly wrongPickHint: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2184,6 +2200,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'DISH_INGREDIENTS_ID' };
                 readonly ingredientId: { readonly column: 'INGREDIENT_ID' };
                 readonly isRequired: { readonly column: 'IS_REQUIRED' };
+                readonly qty: { readonly column: 'QTY' };
                 readonly wrongPickHint: { readonly column: 'WRONG_PICK_HINT' };
               };
             };

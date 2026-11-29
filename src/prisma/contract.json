@@ -842,6 +842,17 @@
                   "kind": "scalar"
                 }
               },
+              "qty": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 3
+                  }
+                }
+              },
               "wrongPickHint": {
                 "nullable": true,
                 "type": {
@@ -900,6 +911,9 @@
                 },
                 "isRequired": {
                   "column": "IS_REQUIRED"
+                },
+                "qty": {
+                  "column": "QTY"
                 },
                 "wrongPickHint": {
                   "column": "WRONG_PICK_HINT"
@@ -2363,6 +2377,11 @@
                   "expression": "\"IS_REQUIRED\" OR \"WRONG_PICK_HINT\" IS NOT NULL",
                   "name": "DISH_INGREDIENTS_lookalike_has_hint_a1f5c532",
                   "prefix": "DISH_INGREDIENTS_lookalike_has_hint"
+                },
+                {
+                  "expression": "\"QTY\" IS NULL OR (\"QTY\" > 0 AND \"IS_REQUIRED\")",
+                  "name": "DISH_INGREDIENTS_qty_positive_required_114f168c",
+                  "prefix": "DISH_INGREDIENTS_qty_positive_required"
                 }
               ],
               "columns": {
@@ -2401,6 +2420,15 @@
                   "codecId": "pg/bool@1",
                   "dataType": "pg/bool",
                   "nullable": false
+                },
+                "QTY": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 3
+                  }
                 },
                 "WRONG_PICK_HINT": {
                   "codecId": "pg/text@1",
@@ -3336,7 +3364,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "5fcd9cf54769a6bc14eb67fd93fa0f79cba0a88ead1507f57703bf523cf7894f"
+    "storageHash": "6ce321f349f23f8ab7ee34237c8e1ecbb2e63cd2b756b5d209c56ca2b212bd5e"
   },
   "execution": {
     "executionHash": "c65fd731482cd78f4d976db9d84343146141b2fba2d648729ab6cb23ea398962",

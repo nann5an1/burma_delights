@@ -1,24 +1,15 @@
-// GET /api/me/progress -> the recipe book's dish list for the signed-in player.
-//
-// Success: 200 {
-//   serverNow: ISO string,
-//   totals: { medals, open, dishes },
-//   dishes: [{ id: slug, name, status: "open" | "locked" | "festival-closed",
-//              medal: "gold" | "silver" | "bronze" | null, festivalName: string | null,
-//              lockedBy?: slug }]          // lockedBy only when status = "locked"
-// }
-// Errors:  401 not_signed_in, 500 server_error
-
-import { getVerifiedSub } from "@/lib/auth";
+import type { ProgressResponse } from "@/lib/api/types";
+import { requireUser } from "@/lib/auth/guards";
 import { tierName } from "@/lib/game/medals";
-import { NO_STORE, serverError, unauthorized } from "@/lib/http";
+import { dishStatus } from "@/lib/game/unlocks";
+import { NO_STORE, serverError } from "@/lib/http";
 import { db } from "@/src/prisma/db";
 
-type DishStatus = "open" | "locked" | "festival-closed";
-
+// Returns the player's dishes with their status and medals.
 export async function GET() {
-  const userSub = await getVerifiedSub();
-  if (!userSub) return unauthorized();
+  const auth = await requireUser();
+  if ("error" in auth) return auth.error;
+  const { userSub } = auth;
 
   try {
     const now = new Date();
@@ -29,24 +20,17 @@ export async function GET() {
       db.orm.public.Player.where({ userSub }).select("id").first(),
     ]);
 
-    // A signed-in user with no player row yet (sign-in creates it) simply has no medals.
     const medals = player
       ? await db.orm.public.Medal.where({ playerId: player.id }).select("dishId", "tierRank").all()
       : [];
 
-    // One medal per (player, dish) is guaranteed by the MEDALS unique key.
     const tierByDish = new Map(medals.map((m) => [m.dishId, m.tierRank]));
     const slugById = new Map(dishes.map((d) => [d.id, d.slug]));
 
     const list = [...dishes]
       .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((dish) => {
-        const from = dish.festivalFrom?.getTime();
-        const to = dish.festivalTo?.getTime();
-        const festivalClosed =
-          (from !== undefined && now.getTime() < from) || (to !== undefined && now.getTime() > to);
-        const unlocked = dish.unlockAfterDishId === null || tierByDish.has(dish.unlockAfterDishId);
-        const status: DishStatus = festivalClosed ? "festival-closed" : unlocked ? "open" : "locked";
+        const status = dishStatus(dish, (id) => tierByDish.has(id), now);
         const tier = tierByDish.get(dish.id);
 
         return {
@@ -70,7 +54,7 @@ export async function GET() {
           dishes: list.length,
         },
         dishes: list,
-      },
+      } satisfies ProgressResponse,
       { headers: NO_STORE },
     );
   } catch (error) {
