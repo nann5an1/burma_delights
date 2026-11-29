@@ -92,6 +92,8 @@ export type KitchenIngredient = {
   id: string;
   name: string;
   swatch: string | null;
+  /** Teaspoons per serving for spoon-measured powders, pastes and sauces; null otherwise. */
+  qty: number | null;
 };
 
 export type KitchenResponse = {

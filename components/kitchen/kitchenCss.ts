@@ -22,6 +22,12 @@ export const KITCHEN_CSS = `
   border-radius: 13px; border: 2px solid var(--bd-outline); background: var(--bd-leaf); color: var(--bd-rice);
   font: 700 14px var(--font-kalam), cursive; display: flex; align-items: center; justify-content: center;
 }
+.basket-cell .qty {
+  position: absolute; left: 2px; top: -6px; height: 22px; padding: 0 6px; box-sizing: border-box; white-space: nowrap;
+  border-radius: 4px; border: 2px solid var(--bd-outline); background: var(--bd-sun); color: var(--bd-outline);
+  font: 700 13px var(--font-kalam), cursive; line-height: 18px; transform: rotate(-6deg); box-shadow: 1px 2px 0 rgba(90,58,34,0.3);
+}
+.basket-cell:disabled .qty { opacity: 0.6; }
 .basket-cell:focus-visible { outline: 3px dashed var(--bd-sun); outline-offset: 2px; }
 .step-mark {
   width: 26px; height: 26px; border-radius: 50%; box-sizing: border-box; flex: none;
@@ -57,8 +63,7 @@ export const KITCHEN_CSS = `
 .tag.off { color: var(--bd-outline); }
 .tag.off::before { background: #d9b48f; box-shadow: 2px 3px 0 rgba(90,58,34,0.25); }
 .tag.off:hover::before { background: #d9b48f; }
-.tag.kitchen-btn:disabled { cursor: not-allowed; opacity: 0.6; }
-.kitchen-knife { animation: kitchen-chop 0.4s ease-in-out infinite alternate; transform-origin: 100% 20%; }
+.tag.kitchen-btn:disabled { cursor: not-allowed; opacity: 0.6; }.kitchen-knife { animation: kitchen-chop 0.4s ease-in-out infinite alternate; transform-origin: 100% 20%; }
 @keyframes kitchen-chop { from { transform: translateY(-14px) rotate(-8deg); } to { transform: translateY(46px) rotate(0deg); } }
 .kitchen-stir { transform-box: view-box; transform-origin: 640px 452px; animation: kitchen-stir 2.4s linear infinite; }
 @keyframes kitchen-stir { to { transform: rotate(360deg); } }

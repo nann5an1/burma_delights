@@ -1,4 +1,5 @@
-import type { KitchenResponse, KitchenStep } from "@/lib/api/types";
+import type { KitchenResponse } from "@/lib/api/types";
+import { addSpoonful, completeCurrent, dropsForQty, dropsLeftAfterThis, notePotAdds, recordOf, stirPot, stopPot } from "./pot";
 import { blockReason, bowlItemsFor, stationOf, stepFinished } from "./rules";
 import { BOWL_ID, type IngredientState, type KitchenAction, type KitchenState } from "./types";
 
@@ -13,21 +14,28 @@ export function initialKitchen(kitchen: KitchenResponse): KitchenState {
       steps,
       prepIds: new Set(steps.filter((s) => stationOf(s.tool) === "board").flatMap((s) => s.ingredientIds)),
       usedIds: new Set(steps.flatMap((s) => s.ingredientIds)),
+      dropsNeeded: Object.fromEntries(kitchen.basket.flatMap((i) => (i.qty === null ? [] : [[i.id, dropsForQty(i.qty)]]))),
     },
     ingredients: Object.fromEntries(kitchen.basket.map((i) => [i.id, "raw" as const])),
+    drops: {},
     current: 0,
     currentStartedAt: null,
     chopping: null,
     mixing: null,
     simmer: null,
+    potAdds: [],
+    potOrigins: {},
+    stops: 0,
     records: {},
     now: null,
   };
 }
 
-// Applies one placed ingredient (or the tipped-in bowl) or a clock tick to the kitchen state.
+// Applies one placed ingredient (or the tipped-in bowl), a press of Stir or Stop, or a clock tick to the kitchen state.
 export function kitchenReducer(state: KitchenState, action: KitchenAction): KitchenState {
   if (action.type === "tick") return advanceClock(state, action.at);
+  if (action.type === "stir") return stirPot(state, action.at);
+  if (action.type === "stop") return stopPot(state, action.at);
 
   const step = state.plan.steps[state.current];
   if (!step || blockReason(state, action.id) !== null) return state;
@@ -38,10 +46,12 @@ export function kitchenReducer(state: KitchenState, action: KitchenAction): Kitc
     currentStartedAt: startedAt,
     now: action.at,
   });
+  const addToPot = (ids: readonly string[]): KitchenState => ({ ...moveTo(ids, "inPot"), ...notePotAdds(state, ids) });
 
-  if (action.id === BOWL_ID) return afterPotDrop(moveTo(bowlItemsFor(state, step), "inPot"), step, startedAt, action.at);
+  if (action.id === BOWL_ID) return addToPot(bowlItemsFor(state, step));
 
   const station = stationOf(step.tool);
+  if (station !== "board" && dropsLeftAfterThis(state, action.id) > 0) return addSpoonful(state, action.id, station === "stove", startedAt, action.at);
   if (station === "board") {
     return { ...state, chopping: { id: action.id, startedAt: action.at }, currentStartedAt: startedAt, now: action.at };
   }
@@ -49,18 +59,7 @@ export function kitchenReducer(state: KitchenState, action: KitchenAction): Kitc
     const next = moveTo([action.id], "inBowl");
     return stepFinished(next, step) ? { ...next, mixing: { startedAt: action.at } } : next;
   }
-  return afterPotDrop(moveTo([action.id], "inPot"), step, startedAt, action.at);
-}
-
-function afterPotDrop(next: KitchenState, step: KitchenStep, startedAt: number, at: number): KitchenState {
-  if (!stepFinished(next, step)) return next;
-  if (!step.durationSeconds) return completeCurrent(next, at);
-  return {
-    ...next,
-    simmer: { stepId: step.id, stepStartedAt: startedAt, startedAt: at, durationMs: step.durationSeconds * 1000 },
-    current: next.current + 1,
-    currentStartedAt: at,
-  };
+  return addToPot([action.id]);
 }
 
 function advanceClock(state: KitchenState, at: number): KitchenState {
@@ -82,18 +81,9 @@ function advanceClock(state: KitchenState, at: number): KitchenState {
   const { simmer } = next;
   if (simmer && at >= simmer.startedAt + simmer.durationMs) {
     const end = simmer.startedAt + simmer.durationMs;
-    next = { ...next, simmer: null, records: { ...next.records, [simmer.stepId]: { startedAt: simmer.stepStartedAt, completedAt: end, mistakes: 0 } } };
+    const record = { startedAt: simmer.stepStartedAt, completedAt: end, ...recordOf(simmer.check) };
+    next = { ...next, simmer: null, records: { ...next.records, [simmer.stepId]: record } };
   }
 
   return next;
-}
-
-function completeCurrent(state: KitchenState, at: number): KitchenState {
-  const step = state.plan.steps[state.current];
-  return {
-    ...state,
-    records: { ...state.records, [step.id]: { startedAt: state.currentStartedAt ?? at, completedAt: at, mistakes: 0 } },
-    current: state.current + 1,
-    currentStartedAt: at,
-  };
 }

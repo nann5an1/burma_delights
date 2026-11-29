@@ -16,6 +16,8 @@ const ERRORS = {
   dish_locked: { status: 403, message: "This dish is still locked. Earn a medal on the dish before it first." },
   dish_festival_closed: { status: 403, message: "This festival dish opens on its festival days." },
   dish_not_found: { status: 404, message: "That dish isn't in Grandma's book." },
+  garnish_not_found: { status: 404, message: "Garnish is not found for the dish" },
+  steps_not_found: { status: 404, message: "The kitchen steps for this dish are coming soon." },
   session_not_found: { status: 404, message: "We couldn't find that cooking game. Please start again from the recipe book." },
   ingredient_not_found: { status: 404, message: "That isn't sold at this market." },
   session_active: { status: 409, message: "You're already cooking another dish. Finish it or give it up first." },

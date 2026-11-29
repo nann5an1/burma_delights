@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { IngredientArt } from "@/components/ingredients/ingredientArt";
 import type { KitchenIngredient } from "@/lib/api/types";
-import { blockReason } from "@/lib/game/kitchen/rules";
+import { blockReason, dropsLeft } from "@/lib/game/kitchen/rules";
 import type { KitchenState, Station } from "@/lib/game/kitchen/types";
 import { BasketCell } from "./BasketCell";
 import { BASKET_COLUMNS, BASKET_PAGE_SIZE, BASKET_ROWS } from "./layout";
@@ -18,9 +18,9 @@ export function BasketPanel({ basket, state, station, drag, handlersFor }: {
   const [pagePick, setPagePick] = useState<{ step: number; page: number } | null>(null);
 
   const pages = Math.max(1, Math.ceil(basket.length / BASKET_PAGE_SIZE));
-  const pagesWithPicks = new Set(
-    basket.flatMap((item, index) => (blockReason(state, item.id) === null ? [Math.floor(index / BASKET_PAGE_SIZE)] : [])),
-  );
+  const step = state.plan.steps[state.current];
+  const isWanted = (id: string) => blockReason(state, id) === null && (station !== "stove" || Boolean(step?.ingredientIds.includes(id)));
+  const pagesWithPicks = new Set(basket.flatMap((item, index) => (isWanted(item.id) ? [Math.floor(index / BASKET_PAGE_SIZE)] : [])));
   const autoPage = pagesWithPicks.size > 0 ? Math.min(...pagesWithPicks) : 0;
   const page = pagePick?.step === state.current ? pagePick.page : autoPage;
   const shown = basket.slice(page * BASKET_PAGE_SIZE, (page + 1) * BASKET_PAGE_SIZE);
@@ -37,6 +37,7 @@ export function BasketPanel({ basket, state, station, drag, handlersFor }: {
                 left={BASKET_COLUMNS[index % 3] - 55}
                 top={BASKET_ROWS[Math.floor(index / 3)] - 36}
                 status={state.ingredients[item.id]}
+                dropsLeft={dropsLeft(state, item.id)}
                 dragging={drag?.id === item.id}
                 reason={blockReason(state, item.id)}
                 hint={station ? HINT[station] : ""}
