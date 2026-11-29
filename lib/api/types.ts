@@ -104,6 +104,14 @@ export type KitchenResponse = {
   steps: KitchenStep[];
 };
 
+export type ServeGarnish = { id: string; name: string };
+
+export type ServeResponse = {
+  sessionId: string;
+  dish: { id: string; name: string };
+  garnishes: ServeGarnish[];
+};
+
 export type MarketResponse = {
   sessionId: string;
   status: "shopping";
