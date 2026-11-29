@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { SIGNED_OUT_CODES, getJson, sessionApi, type ApiResult } from "@/lib/api/client";
 import type { CookingSessionResponse } from "@/lib/api/types";
 import { cookHref, phaseForStatus, type CookPhase } from "@/lib/routes";
@@ -29,6 +29,9 @@ export function CookSessionGate({ children }: { children: ReactNode }) {
   const phase = PHASES.find((p) => pathname.endsWith(`/${p}`)) ?? null;
   const key = `${sessionId}:${phase ?? ""}`;
   const [checked, setChecked] = useState<Checked | null>(null);
+
+  // Forget the last check when Next hides this screen, so coming Back re-checks the phase before showing anything.
+  useLayoutEffect(() => () => setChecked(null), []);
 
   useEffect(() => {
     let cancelled = false;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import { SIGNED_OUT_CODES, sessionApi } from "@/lib/api/client";
 import { cookHref } from "@/lib/routes";
 import { SwitchDishToast } from "./SwitchDishToast";
@@ -17,6 +17,13 @@ export function GoToMarket({ dishId, dishName, stepCount, resumeSessionId }: {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [askToSwitch, setAskToSwitch] = useState(false);
+
+  // Next keeps this page alive but hidden after leaving it; clear the pressed button and the switch toast so Back shows a fresh page.
+  useLayoutEffect(() => () => {
+    setBusy(false);
+    setMessage(null);
+    setAskToSwitch(false);
+  }, []);
 
   async function startSessionAndGoToMarket(restart: boolean) {
     setBusy(true);
