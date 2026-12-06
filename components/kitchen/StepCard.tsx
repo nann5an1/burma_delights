@@ -1,21 +1,21 @@
 import { PAPER_CARD } from "@/components/paper/paperCard";
 import type { KitchenStep } from "@/lib/api/types";
-import { formatTime } from "@/lib/format";
 import type { KitchenState } from "@/lib/game/kitchen/types";
 
-type StepMark = "done" | "cooking" | "now" | "todo";
+type StepMark = "done" | "burnt" | "cooking" | "now" | "todo";
 
-const STEP_MARK_LABEL: Record<StepMark, string> = { done: "done", cooking: "cooking on the stove", now: "do this now", todo: "still to do" };
+const STEP_MARK_LABEL: Record<StepMark, string> = { done: "done", burnt: "done, but it burnt once", cooking: "cooking on the stove", now: "do this now", todo: "still to do" };
 
 function stepMark(state: KitchenState, step: KitchenStep, index: number): StepMark {
-  if (state.records[step.id]) return "done";
+  const record = state.records[step.id];
+  if (record) return state.burns[step.id] ? "burnt" : "done";
   if (state.simmer?.stepId === step.id) return "cooking";
   return index === state.current ? "now" : "todo";
 }
 
 // Current step card: title, instruction, simmer timer and the row of step marks.
-export function StepCard({ steps, state, focus, allDone, remainingMs, instruction }: {
-  steps: readonly KitchenStep[]; state: KitchenState; focus: KitchenStep | null; allDone: boolean; remainingMs: number; instruction: string;
+export function StepCard({ steps, state, focus, allDone, timerText, instruction }: {
+  steps: readonly KitchenStep[]; state: KitchenState; focus: KitchenStep | null; allDone: boolean; timerText: string | null; instruction: string;
 }) {
   const doneCount = steps.filter((s) => state.records[s.id]).length;
   const position = focus ? steps.indexOf(focus) + 1 : steps.length;
@@ -26,7 +26,7 @@ export function StepCard({ steps, state, focus, allDone, remainingMs, instructio
       <span aria-hidden="true" style={PAPER_CARD} />
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16, color: "var(--bd-ink-soft)" }}>
         <span>{allDone ? `all ${steps.length} steps done` : `step ${position} of ${steps.length}`}</span>
-        {state.simmer && <span>step {simmerPosition} on the stove · {formatTime(remainingMs)} left</span>}
+        {timerText && <span>step {simmerPosition} on the stove · {timerText}</span>}
       </div>
       <h2 style={{ margin: 0, fontSize: 26, fontWeight: 400, lineHeight: 1.05 }}>{allDone ? <strong className="step-keyword">Ready to serve</strong> : focus && <StepTitle title={focus.title} />}</h2>
       <p aria-live="polite" style={{ margin: "4px 0 0", fontSize: 18, lineHeight: 1.2 }}>{instruction}</p>
@@ -36,7 +36,7 @@ export function StepCard({ steps, state, focus, allDone, remainingMs, instructio
             const mark = stepMark(state, s, i);
             return (
               <li key={s.id} className={`step-mark ${mark}`} title={`Step ${i + 1}: ${STEP_MARK_LABEL[mark]}`}>
-                <span aria-hidden="true">{mark === "done" ? "✓" : mark === "cooking" ? <PotIcon /> : i + 1}</span>
+                <span aria-hidden="true">{mark === "done" ? "✓" : mark === "burnt" ? "✕" : mark === "cooking" ? <PotIcon /> : i + 1}</span>
                 <span className="sr-only">Step {i + 1}, {STEP_MARK_LABEL[mark]}</span>
               </li>
             );

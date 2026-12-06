@@ -1,5 +1,6 @@
 import type { KitchenResponse } from "@/lib/api/types";
-import { addSpoonful, completeCurrent, dropsForQty, dropsLeftAfterThis, notePotAdds, recordOf, stirPot, stopPot } from "./pot";
+import { burnIfOverdue, takeOffHeat } from "./heat";
+import { addSpoonful, completeCurrent, dropsForQty, dropsLeftAfterThis, notePotAdds, stirPot, stopPot } from "./pot";
 import { blockReason, bowlItemsFor, stationOf, stepFinished } from "./rules";
 import { BOWL_ID, type IngredientState, type KitchenAction, type KitchenState } from "./types";
 
@@ -26,16 +27,19 @@ export function initialKitchen(kitchen: KitchenResponse): KitchenState {
     potAdds: [],
     potOrigins: {},
     stops: 0,
+    burns: {},
+    scorched: null,
     records: {},
     now: null,
   };
 }
 
-// Applies one placed ingredient (or the tipped-in bowl), a press of Stir or Stop, or a clock tick to the kitchen state.
+// Applies one placed ingredient (or the tipped-in bowl), a press of Stir, Stop or Take off the heat, or a clock tick to the kitchen state.
 export function kitchenReducer(state: KitchenState, action: KitchenAction): KitchenState {
   if (action.type === "tick") return advanceClock(state, action.at);
   if (action.type === "stir") return stirPot(state, action.at);
   if (action.type === "stop") return stopPot(state, action.at);
+  if (action.type === "takeOff") return takeOffHeat(state, action.at);
 
   const step = state.plan.steps[state.current];
   if (!step || blockReason(state, action.id) !== null) return state;
@@ -78,12 +82,5 @@ function advanceClock(state: KitchenState, at: number): KitchenState {
     next = completeCurrent({ ...next, mixing: null }, mixing.startedAt + MIX_MS);
   }
 
-  const { simmer } = next;
-  if (simmer && at >= simmer.startedAt + simmer.durationMs) {
-    const end = simmer.startedAt + simmer.durationMs;
-    const record = { startedAt: simmer.stepStartedAt, completedAt: end, ...recordOf(simmer.check) };
-    next = { ...next, simmer: null, records: { ...next.records, [simmer.stepId]: record } };
-  }
-
-  return next;
+  return burnIfOverdue(next, at);
 }

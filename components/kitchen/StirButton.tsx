@@ -1,15 +1,26 @@
 import type { KitchenIngredient } from "@/lib/api/types";
 import { listNames } from "@/lib/format";
+import { heatOf } from "@/lib/game/kitchen/heat";
 import { canStir, checkPot, stationOf } from "@/lib/game/kitchen/rules";
 import type { KitchenState, PotCheck } from "@/lib/game/kitchen/types";
 
+export type PotButtonAction = "stir" | "stop" | "takeOff";
+
+const TAKE_OFF_REMARK = "Just in time! That's cooked perfectly.";
 const STOP_REMARK = "Alright, I took everything back out of the pot. Try that step again, dear.";
 const BUTTON_SPOT = { position: "absolute", left: 640, top: 588, transform: "translateX(-50%) rotate(-2deg)", zIndex: 5 } as const;
 
-// The button under the pot: Stir starts cooking what the player put in; while it cooks, Stop takes it all back out to redo the step.
+// The button under the pot: Stir starts cooking; while it cooks, Stop takes it all back out; once time's up, Take off the heat before it burns.
 export function StirButton({ state, byId, onPress }: {
-  state: KitchenState; byId: ReadonlyMap<string, KitchenIngredient>; onPress: (type: "stir" | "stop", at: number, remark: string | null) => void;
+  state: KitchenState; byId: ReadonlyMap<string, KitchenIngredient>; onPress: (type: PotButtonAction, at: number, remark: string | null) => void;
 }) {
+  if (state.simmer && heatOf(state.simmer, state.now ?? 0).phase === "warning") {
+    return (
+      <button type="button" className="tag kitchen-btn kitchen-hurry" style={BUTTON_SPOT} title="Time's up! Take it off before it burns" onClick={() => onPress("takeOff", Date.now(), TAKE_OFF_REMARK)}>
+        Take off the heat
+      </button>
+    );
+  }
   if (state.simmer) {
     return (
       <button type="button" className="tag kitchen-btn" style={BUTTON_SPOT} title="Made a mistake? Stop and take everything back out" onClick={() => onPress("stop", Date.now(), STOP_REMARK)}>

@@ -34,7 +34,7 @@ export function stirPot(state: KitchenState, at: number): KitchenState {
   const step: KitchenStep = state.plan.steps[state.current];
   const check = checkPot(state, step);
   const stepStartedAt = state.currentStartedAt ?? at;
-  const next: KitchenState = { ...state, potAdds: [], potOrigins: {}, now: at };
+  const next: KitchenState = { ...state, potAdds: [], potOrigins: {}, scorched: null, now: at };
   if (!step.durationSeconds) return completeCurrent(next, at, check);
   return {
     ...next,
@@ -44,8 +44,14 @@ export function stirPot(state: KitchenState, at: number): KitchenState {
   };
 }
 
-// Stop rewinds to just before Stir: the step reopens and everything added for it goes back to the basket (or bowl) it came from.
+// Stop rewinds to just before Stir (only while it is still cooking): the step reopens and everything added for it goes back where it came from.
 export function stopPot(state: KitchenState, at: number): KitchenState {
+  if (!state.simmer || at >= state.simmer.startedAt + state.simmer.durationMs) return state;
+  return { ...rewindToBeforeStir(state), stops: state.stops + 1, now: at };
+}
+
+// The kitchen as it was just before Stir, with everything added for the step handed back; counters (stops, burns) are kept.
+export function rewindToBeforeStir(state: KitchenState): KitchenState {
   if (!state.simmer) return state;
   const before = state.simmer.before;
   const ingredients = { ...before.ingredients };
@@ -54,14 +60,14 @@ export function stopPot(state: KitchenState, at: number): KitchenState {
     ingredients[id] = before.potOrigins[id] ?? "raw";
     delete drops[id];
   }
-  return { ...before, ingredients, drops, potAdds: [], potOrigins: {}, stops: state.stops + 1, now: at };
+  return { ...before, ingredients, drops, potAdds: [], potOrigins: {}, stops: state.stops, burns: state.burns, scorched: null, now: state.now };
 }
 
 export function completeCurrent(state: KitchenState, at: number, check: PotCheck = CLEAN): KitchenState {
   const step = state.plan.steps[state.current];
   return {
     ...state,
-    records: { ...state.records, [step.id]: { startedAt: state.currentStartedAt ?? at, completedAt: at, ...recordOf(check) } },
+    records: { ...state.records, [step.id]: { startedAt: state.currentStartedAt ?? at, completedAt: at, ...recordOf(check), timing: "untimed" } },
     current: state.current + 1,
     currentStartedAt: at,
   };

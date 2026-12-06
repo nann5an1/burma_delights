@@ -9,11 +9,13 @@ import { CharacterNote } from "@/components/paper/CharacterNote";
 import { KitchenBackdrop } from "@/components/scenes/KitchenBackdrop";
 import { sessionApi } from "@/lib/api/client";
 import type { KitchenResponse } from "@/lib/api/types";
-import { formatTime } from "@/lib/format";
 import { cookHref } from "@/lib/routes";
+import { heatOf } from "@/lib/game/kitchen/heat";
 import { CHOP_MS, MIX_MS, initialKitchen, kitchenReducer } from "@/lib/game/kitchen/reducer";
+import { stepResultsFor } from "@/lib/game/kitchen/results";
 import { blockReason, chopFirstRemark, instructionFor, stationOf } from "@/lib/game/kitchen/rules";
 import { BOWL_ID, type Station } from "@/lib/game/kitchen/types";
+import { auntieLineFor, stoveLabelFor, timerTextFor, type AuntieRemark } from "./auntieLines";
 import { BasketPanel } from "./BasketPanel";
 import { bowlResultArt } from "./bowlResults";
 import { CuttingBoard } from "./CuttingBoard";
@@ -22,7 +24,7 @@ import { LeaveToast } from "./LeaveToast";
 import { MixingBowl } from "./MixingBowl";
 import { ServeTableButton } from "./ServeTableButton";
 import { StepCard } from "./StepCard";
-import { StirButton } from "./StirButton";
+import { StirButton, type PotButtonAction } from "./StirButton";
 import { Stove } from "./Stove";
 import { useIngredientDrag } from "./useIngredientDrag";
 
@@ -33,11 +35,11 @@ const GOES_TO: Record<Station, string> = { board: "on the cutting board", bowl: 
 export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
   const [state, dispatch] = useReducer(kitchenReducer, kitchen, initialKitchen);
   const [notice, setNotice] = useState<string | null>(null);
-  const [auntieRemark, setAuntieRemark] = useState<string | null>(null);
+  const [auntieRemark, setAuntieRemark] = useState<AuntieRemark | null>(null);
 
   const hasProgress = state.currentStartedAt !== null || Object.keys(state.records).length > 0;
-  const cooked = !state.plan.steps[state.current] && !state.simmer;
-  const leave = useLeaveWarning(hasProgress && !cooked);
+  const allDone = !state.plan.steps[state.current] && !state.simmer;
+  const leave = useLeaveWarning(hasProgress && !allDone);
 
   const busy = Boolean(state.chopping || state.mixing || state.simmer);
   useEffect(() => {
@@ -53,22 +55,21 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
   const station = step ? stationOf(step.tool) : null;
   const simmerStep = state.simmer ? steps.find((s) => s.id === state.simmer?.stepId) ?? null : null;
   const focus = step ?? simmerStep;
-  const allDone = cooked;
   const now = state.now ?? 0;
-  const remainingMs = state.simmer ? Math.max(0, state.simmer.startedAt + state.simmer.durationMs - now) : 0;
+  const heat = state.simmer ? heatOf(state.simmer, now) : null;
+  const { scorched } = state;
   const chopProgress = state.chopping ? Math.min(1, (now - state.chopping.startedAt) / CHOP_MS) : 0;
   const mixProgress = state.mixing ? Math.min(1, (now - state.mixing.startedAt) / MIX_MS) : 0;
   const canTipBowl = blockReason(state, BOWL_ID) === null;
   const inBowl = kitchen.basket.filter((i) => state.ingredients[i.id] === "inBowl");
   const stepsLeft = steps.filter((s) => !state.records[s.id]).length;
-  const stoveLabel = state.simmer ? `stove · ${simmerStep?.action ?? "cooking"} ${formatTime(remainingMs)}` : "stove";
 
   function placeIngredient(id: string, target: Station, at: number) {
     if (id === BOWL_ID && target === "bowl") return;
     const name = id === BOWL_ID ? "mixing bowl" : byId.get(id)?.name ?? id;
     const chopRemark = chopFirstRemark(state, id, target, name);
     if (chopRemark) {
-      setAuntieRemark(chopRemark);
+      setAuntieRemark({ text: chopRemark, at });
       return;
     }
     if (target !== station) {
@@ -76,13 +77,13 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
       return;
     }
     setNotice(null);
-    setAuntieRemark(null);
+    setAuntieRemark({ text: null, at });
     dispatch({ type: "place", id, at });
   }
 
-  function pressPotButton(type: "stir" | "stop", at: number, remark: string | null) {
+  function pressPotButton(type: PotButtonAction, at: number, remark: string | null) {
     setNotice(null);
-    setAuntieRemark(remark);
+    setAuntieRemark({ text: remark, at });
     dispatch({ type, at });
   }
 
@@ -91,7 +92,7 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
   });
   const validOver = drag?.over && drag.over === station ? drag.over : null;
   const serveHref = cookHref(kitchen.sessionId, "serve");
-  const finishing = useAdvanceSession(() => sessionApi.finishCooking(kitchen.sessionId), serveHref);
+  const finishing = useAdvanceSession(() => sessionApi.finishCooking(kitchen.sessionId, stepResultsFor(state)), serveHref);
   const marketHref = cookHref(kitchen.sessionId, "market");
 
   return (
@@ -113,18 +114,18 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
         state={state}
         focus={focus}
         allDone={allDone}
-        remainingMs={remainingMs}
+        timerText={heat && timerTextFor(heat)}
         instruction={finishing.error ?? notice ?? instructionFor(state, byId, kitchen.basket)}
       />
       <CharacterNote who="Auntie" style={{ position: "absolute", left: 820, top: 40, width: 320, transform: "rotate(1.5deg)", fontSize: 19 }}>
-        {allDone ? "Smells just like home. Go and serve it while it's hot!" : auntieRemark ?? focus?.tip ?? "Take your time, dear."}
+        {auntieLineFor({ allDone, heat, scorched, burnt: Object.keys(state.burns).length > 0, scorchedStep: steps.find((s) => s.id === scorched?.stepId), remark: auntieRemark, tip: focus?.tip })}
       </CharacterNote>
 
       <p className="kitchen-zone" style={{ left: 72 }}>cutting board{state.chopping ? " · chopping" : ""}</p>
       {layout.bowl && (
         <p className="kitchen-zone" style={layout.bowlSpot === "side" ? { left: 72, top: 500 } : CENTRE_LABEL}>mixing bowl{state.mixing ? " · mixing" : ""}</p>
       )}
-      {layout.stove && <p className="kitchen-zone" style={CENTRE_LABEL} aria-live="polite">{stoveLabel}</p>}
+      {layout.stove && <p className="kitchen-zone" style={CENTRE_LABEL} aria-live="polite">{stoveLabelFor(heat, simmerStep, scorched !== null)}</p>}
       <p className="kitchen-zone" style={{ left: 858 }}>from your basket</p>
 
       <CuttingBoard
@@ -152,7 +153,7 @@ export function KitchenScene({ kitchen }: { kitchen: KitchenResponse }) {
         />
       )}
       {layout.stove && (
-        <Stove inPot={kitchen.basket.filter((i) => state.ingredients[i.id] === "inPot")} simmer={state.simmer} remainingMs={remainingMs} highlight={validOver === "stove"} />
+        <Stove inPot={kitchen.basket.filter((i) => state.ingredients[i.id] === "inPot")} heat={heat} scorched={scorched !== null} highlight={validOver === "stove"} />
       )}
       <StirButton state={state} byId={byId} onPress={pressPotButton} />
       <BasketPanel basket={kitchen.basket} state={state} station={station} drag={drag} handlersFor={handlersFor} />

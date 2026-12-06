@@ -7,6 +7,8 @@ import { CharacterNote } from "@/components/paper/CharacterNote";
 import { PAPER_CARD } from "@/components/paper/paperCard";
 import type { ServeResponse } from "@/lib/api/types";
 import { listNames } from "@/lib/format";
+import { MedalResult } from "./MedalResult";
+import { useServeDish } from "./useServeDish";
 import { useToppingChoice } from "./useToppingChoice";
 
 function customerLineFor(chosen: number, total: number) {
@@ -19,10 +21,12 @@ function customerLineFor(chosen: number, total: number) {
 export function ServeScene({ serve }: { serve: ServeResponse }) {
   const toppings = useToppingChoice(serve.sessionId, serve.garnishes);
   const chosenNames = toppings.chosen.map((g) => g.name.toLowerCase());
+  const serving = useServeDish(serve.sessionId);
+  const served = serving.result !== null;
 
   return (
     <>
-      <JourneyTrail current="serve" links={{ book: { href: "/recipe/choice" } }} />
+      <JourneyTrail current={served ? "medal" : "serve"} links={{ book: { href: "/recipe/choice" } }} />
       <SignOutCorner />
       <h1 className="sr-only">Serve table: finishing {serve.dish.name}</h1>
 
@@ -57,11 +61,18 @@ export function ServeScene({ serve }: { serve: ServeResponse }) {
       </p>
 
       <div style={{ position: "absolute", left: 0, right: 0, top: 700, display: "flex", justifyContent: "center" }}>
-        <button type="button" className="tag" disabled aria-describedby="medal-note" style={{ fontSize: 24, padding: "0 30px", transform: "rotate(-1.5deg)" }}>
-          Serve the bowl
+        <button
+          type="button"
+          className="tag"
+          disabled={serving.sending || served}
+          onClick={() => serving.serveTheBowl(toppings.chosenIds, toppings.forgetToppings)}
+          style={{ fontSize: 24, padding: "0 30px", transform: "rotate(-1.5deg)" }}
+        >
+          {serving.sending ? "Carrying it over…" : "Serve the bowl"}
         </button>
       </div>
-      <p id="medal-note" className="sr-only">Serving opens soon.</p>
+      {serving.error && <p role="alert" className="form-error" style={{ position: "absolute", left: 360, top: 760, width: 560, margin: 0, textAlign: "center" }}>{serving.error}</p>}
+      {serving.result && <MedalResult result={serving.result} dishName={serve.dish.name} />}
     </>
   );
 }
