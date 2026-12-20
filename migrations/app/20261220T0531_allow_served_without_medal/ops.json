@@ -1,0 +1,99 @@
+[
+  {
+    "id": "dropCheckConstraint.COOKING_SESSIONS.COOKING_SESSIONS_served_has_result_816e0406",
+    "label": "Drop check constraint \"COOKING_SESSIONS_served_has_result_816e0406\" on \"COOKING_SESSIONS\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "COOKING_SESSIONS_served_has_result_816e0406",
+        "table": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"COOKING_SESSIONS_served_has_result_816e0406\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "COOKING_SESSIONS_served_has_result_816e0406",
+          "public",
+          "\"public\".\"COOKING_SESSIONS\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"COOKING_SESSIONS_served_has_result_816e0406\" on \"COOKING_SESSIONS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"COOKING_SESSIONS_served_has_result_816e0406\"",
+        "sql": "ALTER TABLE \"public\".\"COOKING_SESSIONS\" DROP CONSTRAINT \"COOKING_SESSIONS_served_has_result_816e0406\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"COOKING_SESSIONS_served_has_result_816e0406\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "COOKING_SESSIONS_served_has_result_816e0406",
+          "public",
+          "\"public\".\"COOKING_SESSIONS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"COOKING_SESSIONS_served_has_result_816e0406\" on \"COOKING_SESSIONS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.COOKING_SESSIONS.COOKING_SESSIONS_served_has_result_c234eb58",
+    "label": "Add check constraint \"COOKING_SESSIONS_served_has_result_c234eb58\" on \"COOKING_SESSIONS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "COOKING_SESSIONS_served_has_result_c234eb58",
+        "table": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"COOKING_SESSIONS_served_has_result_c234eb58\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "COOKING_SESSIONS_served_has_result_c234eb58",
+          "public",
+          "\"public\".\"COOKING_SESSIONS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"COOKING_SESSIONS_served_has_result_c234eb58\" on \"COOKING_SESSIONS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"COOKING_SESSIONS_served_has_result_c234eb58\"",
+        "sql": "ALTER TABLE \"public\".\"COOKING_SESSIONS\" ADD CONSTRAINT \"COOKING_SESSIONS_served_has_result_c234eb58\" CHECK ((\"SESSION_STATUS\" = 'served') = (\"SERVED_AT\" IS NOT NULL AND \"SCORE\" IS NOT NULL))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"COOKING_SESSIONS_served_has_result_c234eb58\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "COOKING_SESSIONS_served_has_result_c234eb58",
+          "public",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

@@ -46,7 +46,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
 
   try {
-    const owned = await loadOwnedSession(id, ["serving", "served"]);
+    const owned = await loadOwnedSession(id, ["serving", "served"], "gameAction");
     if ("error" in owned) return owned.error;
     const { session, playerId } = owned;
     if (session.status === "served") return Response.json(await servedResult(db.orm.public, session, playerId), { headers: NO_STORE });

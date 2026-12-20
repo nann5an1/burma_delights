@@ -34,9 +34,9 @@ const ERRORS = {
 export type ErrorCode = keyof typeof ERRORS;
 
 // Builds the standard error response for a code.
-export function errorResponse(code: ErrorCode): Response {
+export function errorResponse(code: ErrorCode, headers: Record<string, string> = {}): Response {
   const { status, message } = ERRORS[code];
-  return Response.json({ error: { code, message } }, { status, headers: NO_STORE });
+  return Response.json({ error: { code, message } }, { status, headers: { ...NO_STORE, ...headers } });
 }
 
 export const forbiddenResponse = () => errorResponse("forbidden");

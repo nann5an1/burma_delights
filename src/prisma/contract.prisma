@@ -4,8 +4,8 @@
 // UPPER_SNAKE database names, so renaming a TypeScript name never touches the database.
 // Decisions behind this schema: docs/db-design-review.md §8.
 //
-// RLS: every table has RLS on with NO policies = deny-all for Supabase's anon/authenticated roles.
-// Only the server (role `postgres`, BYPASSRLS) talks to the database. Never add a browser client.
+// RLS: every table has RLS on with NO policies = deny-all for any role without BYPASSRLS.
+// Only the server (the database owner role, BYPASSRLS) talks to the database. Never add a browser client.
 
 // ─── Enums (stored as text, enforced by generated CHECK constraints) ───────────────────────────
 enum SessionStatus {
@@ -201,7 +201,7 @@ model CookingSession {
   updatedAt      DateTime(precision: 6)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("UPDATED_AT")
   servedAt       DateTime(precision: 6)? @map("SERVED_AT")
   score          Int?                    @map("SCORE") // 0–100, set when served
-  tierRank       Int?                    @map("TIER_RANK") // 1 gold, 2 silver, 3 bronze; set when served
+  tierRank       Int?                    @map("TIER_RANK") // 1 gold, 2 silver, 3 bronze; null when served without a medal
   createdAt      DateTime(precision: 6)  @default(now()) @map("CREATED_AT")
   dish           Dish                    @relation(fields: [dishId], references: [id], map: "COOKING_SESSIONS_DISH_ID_fkey", onDelete: Restrict)
   player         Player                  @relation(fields: [playerId], references: [id], map: "COOKING_SESSIONS_PLAYER_ID_fkey", onDelete: Cascade)
@@ -216,7 +216,7 @@ model CookingSession {
   @@check(expression: sql`"STEP_IDX" >= 0 AND "WRONG_PICKS" >= 0 AND "PAUSED_TOTAL_MS" >= 0`, name: "COOKING_SESSIONS_counters_non_negative")
   @@check(expression: sql`"SCORE" IS NULL OR "SCORE" BETWEEN 0 AND 100`, name: "COOKING_SESSIONS_score_range")
   @@check(expression: sql`"TIER_RANK" IS NULL OR "TIER_RANK" BETWEEN 1 AND 3`, name: "COOKING_SESSIONS_tier_range")
-  @@check(expression: sql`("SESSION_STATUS" = 'served') = ("SERVED_AT" IS NOT NULL AND "SCORE" IS NOT NULL AND "TIER_RANK" IS NOT NULL)`, name: "COOKING_SESSIONS_served_has_result")
+  @@check(expression: sql`("SESSION_STATUS" = 'served') = ("SERVED_AT" IS NOT NULL AND "SCORE" IS NOT NULL)`, name: "COOKING_SESSIONS_served_has_result")
   @@rls
   @@map("COOKING_SESSIONS")
 }
@@ -287,20 +287,4 @@ model Medal {
   @@check(expression: sql`"SCORE" BETWEEN 0 AND 100`, name: "MEDALS_score_range")
   @@rls
   @@map("MEDALS")
-}
-
-namespace extensions {
-  extension pg_stat_statements {
-  }
-
-  extension pgcrypto {
-  }
-
-  extension uuid-ossp {
-  }
-}
-
-namespace vault {
-  extension supabase_vault {
-  }
 }

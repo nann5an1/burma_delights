@@ -5,6 +5,7 @@ import { clearAuthCookies, readRefreshToken, readUsername, setAuthCookies } from
 import { env } from "@/lib/env";
 import { cognitoErrorCode } from "@/lib/auth/cognitoErrors";
 import { NO_STORE, errorResponse, forbiddenResponse, isSameOrigin, logError } from "@/lib/http";
+import { enforceRateLimit } from "@/lib/rateLimit/limiter";
 
 async function endSession(): Promise<Response> {
   await clearAuthCookies();
@@ -17,6 +18,9 @@ export async function POST(req: Request) {
 
   const [refreshToken, username] = await Promise.all([readRefreshToken(), readUsername()]);
   if (!refreshToken || !username) return endSession();
+
+  const limited = await enforceRateLimit("refresh", refreshToken);
+  if (limited) return limited;
 
   let out;
   try {

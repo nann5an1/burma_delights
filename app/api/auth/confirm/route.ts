@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { cognitoErrorResponse } from "@/lib/auth/cognitoErrors";
 import { NO_STORE, forbiddenResponse, invalidInputResponse, isSameOrigin, readJson } from "@/lib/http";
 import { confirmationCodeSchema, emailSchema } from "@/lib/auth/schemas";
+import { enforceRateLimit } from "@/lib/rateLimit/limiter";
 
 const Body = z.object({ email: emailSchema, code: confirmationCodeSchema });
 
@@ -15,6 +16,9 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await readJson(req));
   if (!parsed.success) return invalidInputResponse();
   const { email, code } = parsed.data;
+
+  const limited = await enforceRateLimit("confirmEmail", email);
+  if (limited) return limited;
 
   try {
     await cognitoClient().send(new ConfirmSignUpCommand({

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ActiveSessionStatus } from "@/lib/api/types";
 import { requireUser } from "@/lib/auth/guards";
 import { errorResponse } from "@/lib/http";
+import type { PlayerLimitName } from "@/lib/rateLimit/limits";
 import { db } from "@/src/prisma/db";
 
 export type SessionStatus = ActiveSessionStatus | "served" | "abandoned";
@@ -28,9 +29,9 @@ export async function findPlayerId(userSub: string): Promise<bigint | null> {
   return player.id;
 }
 
-// Loads the caller's own session in an allowed phase, or the error response.
-export async function loadOwnedSession(rawId: string, allowed: readonly SessionStatus[]) {
-  const auth = await requireUser();
+// Loads the caller's own session in an allowed phase, or the error response; writes pass "gameAction" for the tighter rate limit.
+export async function loadOwnedSession(rawId: string, allowed: readonly SessionStatus[], limit: PlayerLimitName = "dataRetrieval") {
+  const auth = await requireUser(limit);
   if ("error" in auth) return auth;
   const { userSub } = auth;
 

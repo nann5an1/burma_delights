@@ -6,6 +6,7 @@ import { env } from "@/lib/env";
 import { cognitoErrorResponse } from "@/lib/auth/cognitoErrors";
 import { NO_STORE, forbiddenResponse, invalidInputResponse, isSameOrigin, logError, readJson } from "@/lib/http";
 import { emailSchema, newPasswordSchema } from "@/lib/auth/schemas";
+import { enforceEmailSendingLimit, enforceRateLimit } from "@/lib/rateLimit/limiter";
 
 const Body = z.object({ email: emailSchema, password: newPasswordSchema });
 
@@ -16,6 +17,9 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await readJson(req));
   if (!parsed.success) return invalidInputResponse();
   const { email, password } = parsed.data;
+
+  const limited = (await enforceEmailSendingLimit(req)) ?? (await enforceRateLimit("signupEmail", email));
+  if (limited) return limited;
 
   let userSub: string | undefined;
   try {

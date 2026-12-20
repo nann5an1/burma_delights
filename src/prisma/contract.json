@@ -1797,27 +1797,6 @@
   },
   "storage": {
     "namespaces": {
-      "extensions": {
-        "entries": {
-          "extension": {
-            "pg_stat_statements": {
-              "kind": "extension",
-              "name": "pg_stat_statements"
-            },
-            "pgcrypto": {
-              "kind": "extension",
-              "name": "pgcrypto"
-            },
-            "uuid-ossp": {
-              "kind": "extension",
-              "name": "uuid-ossp"
-            }
-          },
-          "table": {}
-        },
-        "id": "extensions",
-        "kind": "postgres-schema"
-      },
       "public": {
         "entries": {
           "rls": {
@@ -1901,8 +1880,8 @@
                   "prefix": "COOKING_SESSIONS_score_range"
                 },
                 {
-                  "expression": "(\"SESSION_STATUS\" = 'served') = (\"SERVED_AT\" IS NOT NULL AND \"SCORE\" IS NOT NULL AND \"TIER_RANK\" IS NOT NULL)",
-                  "name": "COOKING_SESSIONS_served_has_result_816e0406",
+                  "expression": "(\"SESSION_STATUS\" = 'served') = (\"SERVED_AT\" IS NOT NULL AND \"SCORE\" IS NOT NULL)",
+                  "name": "COOKING_SESSIONS_served_has_result_c234eb58",
                   "prefix": "COOKING_SESSIONS_served_has_result"
                 },
                 {
@@ -3349,22 +3328,9 @@
         },
         "id": "public",
         "kind": "postgres-schema"
-      },
-      "vault": {
-        "entries": {
-          "extension": {
-            "supabase_vault": {
-              "kind": "extension",
-              "name": "supabase_vault"
-            }
-          },
-          "table": {}
-        },
-        "id": "vault",
-        "kind": "postgres-schema"
       }
     },
-    "storageHash": "6ce321f349f23f8ab7ee34237c8e1ecbb2e63cd2b756b5d209c56ca2b212bd5e"
+    "storageHash": "62f5cfb5d77ee6d242ccc60e181ff14daa69122ece4c8d3e37ebcd62242a7127"
   },
   "execution": {
     "executionHash": "c65fd731482cd78f4d976db9d84343146141b2fba2d648729ab6cb23ea398962",
