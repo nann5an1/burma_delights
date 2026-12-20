@@ -1,47 +1,11 @@
+import { sendOnce, sendWithRetry, type ApiError, type ApiResult, type Method } from "./send";
 import type { KitchenStepResult, ProgressResponse, ServeResultResponse, SessionStatusResponse, StartSessionResponse } from "./types";
 
-export type ApiError = { code: string; message: string };
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
-
-const NETWORK_ERROR: ApiError = {
-  code: "network_error",
-  message: "We couldn't reach the kitchen. Check your connection and try again.",
-};
-
-const UNKNOWN_ERROR: ApiError = {
-  code: "server_error",
-  message: "Something went wrong on our side. Please try again.",
-};
-
-function isApiError(v: unknown): v is ApiError {
-  const e = v as ApiError | null;
-  return !!e && typeof e.code === "string" && typeof e.message === "string";
-}
+export type { ApiError, ApiResult };
 
 // POSTs JSON to a BFF route; never throws.
 export async function postJson<T = { ok: true }>(path: string, body?: unknown): Promise<ApiResult<T>> {
-  let res: Response;
-  try {
-    res = await fetch(path, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    return { ok: false, error: NETWORK_ERROR };
-  }
-
-  let json: unknown = null;
-  try {
-    json = await res.json();
-  } catch {
-  }
-
-  if (res.ok) return { ok: true, data: json as T };
-
-  const error = (json as { error?: unknown } | null)?.error;
-  return { ok: false, error: isApiError(error) ? error : UNKNOWN_ERROR };
+  return (await sendOnce<T>("POST", path, body)).result;
 }
 
 export const SIGNED_OUT_CODES = new Set(["not_signed_in", "session_expired"]);
@@ -55,31 +19,6 @@ function refreshSession(): Promise<ApiResult<unknown>> {
   return refreshing;
 }
 
-type Method = "GET" | "POST" | "PUT" | "DELETE";
-
-async function requestOnce<T>(method: Method, path: string, body?: unknown): Promise<{ status: number; result: ApiResult<T> }> {
-  let res: Response;
-  try {
-    res = await fetch(path, {
-      method,
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    return { status: 0, result: { ok: false, error: NETWORK_ERROR } };
-  }
-  let json: unknown = null;
-  try {
-    json = await res.json();
-  } catch {
-  }
-  if (res.ok) return { status: res.status, result: { ok: true, data: json as T } };
-  const error = (json as { error?: unknown } | null)?.error;
-  return { status: res.status, result: { ok: false, error: isApiError(error) ? error : UNKNOWN_ERROR } };
-}
-
 // GETs a signed-in BFF route, refreshing the access cookie once on 401.
 export function getJson<T>(path: string): Promise<ApiResult<T>> {
   return requestJson<T>("GET", path);
@@ -87,13 +26,13 @@ export function getJson<T>(path: string): Promise<ApiResult<T>> {
 
 // Sends any signed-in BFF request with the same one-time refresh.
 export async function requestJson<T>(method: Method, path: string, body?: unknown): Promise<ApiResult<T>> {
-  const first = await requestOnce<T>(method, path, body);
+  const first = await sendWithRetry<T>(method, path, body);
   if (first.status !== 401) return first.result;
 
   const refreshed = await refreshSession();
   if (!refreshed.ok) return refreshed;
 
-  return (await requestOnce<T>(method, path, body)).result;
+  return (await sendWithRetry<T>(method, path, body)).result;
 }
 
 export const authApi = {
