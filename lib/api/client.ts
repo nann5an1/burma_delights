@@ -1,4 +1,4 @@
-import type { ProgressResponse, SessionStatusResponse, StartSessionResponse } from "./types";
+import type { KitchenStepResult, ProgressResponse, ServeResultResponse, SessionStatusResponse, StartSessionResponse } from "./types";
 
 export type ApiError = { code: string; message: string };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
@@ -117,7 +117,10 @@ export const sessionApi = {
   checkoutBasket: (sessionId: string, wrongPicks: number) =>
     requestJson<SessionStatusResponse>("POST", `${sessionPath(sessionId)}/checkout`, { wrongPicks }),
   kitchenPath: (sessionId: string) => `${sessionPath(sessionId)}/kitchen`,
-  finishCooking: (sessionId: string) => requestJson<SessionStatusResponse>("POST", `${sessionPath(sessionId)}/finish-cooking`),
+  finishCooking: (sessionId: string, steps: KitchenStepResult[]) =>
+    requestJson<SessionStatusResponse>("POST", `${sessionPath(sessionId)}/finish-cooking`, { steps }),
+  serveDish: (sessionId: string, garnishIds: string[]) =>
+    requestJson<ServeResultResponse>("POST", `${sessionPath(sessionId)}/serve`, { garnishIds }),
   servePath: (sessionId: string) => `${sessionPath(sessionId)}/serve`,
 };
 

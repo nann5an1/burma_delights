@@ -3,7 +3,7 @@ import type { StepSeed } from "./types";
 export const DISH_STEPS: Record<string, StepSeed[]> = {
   "mohinga": [
     { title: "Bruise and chop the lemongrass", action: "chop", tool: "board", tip: "Bash it with the back of the knife before you chop.", ingredients: ["lemongrass"] },
-    { title: "Simmer the catfish with lemongrass", action: "simmer", tool: "pot", durationSeconds: 50, tip: "Bruise the lemongrass first, so the broth smells like home.", ingredients: ["catfish", "lemongrass", "turmeric"] },
+    { title: "Simmer the catfish with lemongrass", action: "simmer", tool: "pot", durationSeconds: 25, tip: "Bruise the lemongrass first, so the broth smells like home.", ingredients: ["catfish", "lemongrass", "turmeric"] },
     { title: "Chop the aromatics", action: "chop", tool: "board", tip: "Chop while the fish simmers. No time to waste!", ingredients: ["shallots", "garlic", "ginger"] },
     { title: "Slice the banana stem", action: "chop", tool: "board", tip: "Slice it thin. It should stay a little crunchy.", ingredients: ["banana-stem"] },
     { title: "Season the broth", action: "add", tool: "pot", tip: "Shrimp paste is strong. A little goes a long way.", ingredients: ["shallots", "garlic", "ginger", "shrimp-paste", "fish-sauce"] },

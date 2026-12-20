@@ -4,7 +4,9 @@ export type Station = "board" | "bowl" | "stove";
 export type IngredientState = "raw" | "prepped" | "inBowl" | "inPot";
 /** How a stove step was cooked when the player pressed Stir: what the step wanted but the pot lacked, and what went in that it didn't want. */
 export type PotCheck = { missing: readonly string[]; extra: readonly string[] };
-export type StepRecord = PotCheck & { startedAt: number; completedAt: number; mistakes: number };
+/** onTime: taken off the heat inside the warning window; untimed: a step with no cooking time. A burnt step restarts, so it has no record until it is redone. */
+export type StepTiming = "onTime" | "untimed";
+export type StepRecord = PotCheck & { startedAt: number; completedAt: number; mistakes: number; timing: StepTiming };
 export type Chopping = { id: string; startedAt: number };
 export type Mixing = { startedAt: number };
 /** before: the kitchen just before Stir was pressed, so Stop can rewind to it. */
@@ -28,6 +30,10 @@ export type KitchenState = {
   potOrigins: Readonly<Record<string, IngredientState>>;
   /** How many times the player pressed Stop; kept for the medal score. */
   stops: number;
+  /** How many times each stove step burnt and had to restart; a step that burnt loses its timer share of the medal. */
+  burns: Readonly<Record<string, number>>;
+  /** The step that last burnt, until the next Stir: the pot stays scorched and Auntie says so. */
+  scorched: { stepId: string; at: number } | null;
   records: Readonly<Record<string, StepRecord>>;
   now: number | null;
 };
@@ -38,4 +44,4 @@ export const BOWL_ID = "__bowl__";
 // The block reason for an ingredient that still needs the cutting board; it stays draggable so Auntie can say so.
 export const CHOP_FIRST = "chop it first";
 
-export type KitchenAction = { type: "place"; id: string; at: number } | { type: "stir"; at: number } | { type: "stop"; at: number } | { type: "tick"; at: number };
+export type KitchenAction = { type: "place"; id: string; at: number } | { type: "stir"; at: number } | { type: "stop"; at: number } | { type: "takeOff"; at: number } | { type: "tick"; at: number };

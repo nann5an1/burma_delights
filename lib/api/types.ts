@@ -105,6 +105,21 @@ export type KitchenResponse = {
   steps: KitchenStep[];
 };
 
+/** One finished kitchen step as the browser reports it at finish-cooking (times are epoch ms). */
+export type KitchenStepResult = { stepId: string; startedAt: number; completedAt: number; onTime: boolean; mistakes: number };
+
+/** Points earned in each part of the medal score (out of 60, 20, 15 and 5). */
+export type MedalBreakdown = { timer: number; cooking: number; market: number; toppings: number };
+
+export type ServeResultResponse = {
+  sessionId: string;
+  status: "served";
+  score: number;
+  medal: MedalTierName | null;
+  breakdown: MedalBreakdown;
+  bestMedal: MedalTierName | null;
+};
+
 export type ServeGarnish = { id: string; name: string };
 
 export type ServeResponse = {
