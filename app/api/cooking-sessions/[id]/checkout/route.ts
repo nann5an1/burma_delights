@@ -16,7 +16,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
 
   try {
-    const owned = await loadOwnedSession(id, ["shopping", "cooking"]);
+    const owned = await loadOwnedSession(id, ["shopping", "cooking"], "gameAction");
     if ("error" in owned) return owned.error;
     const { session, playerId } = owned;
     const ok: SessionStatusResponse = { sessionId: session.id, status: "cooking" };
