@@ -4,8 +4,8 @@
 // UPPER_SNAKE database names, so renaming a TypeScript name never touches the database.
 // Decisions behind this schema: docs/db-design-review.md §8.
 //
-// RLS: every table has RLS on with NO policies = deny-all for Supabase's anon/authenticated roles.
-// Only the server (role `postgres`, BYPASSRLS) talks to the database. Never add a browser client.
+// RLS: every table has RLS on with NO policies = deny-all for any role without BYPASSRLS.
+// Only the server (the database owner role, BYPASSRLS) talks to the database. Never add a browser client.
 
 // ─── Enums (stored as text, enforced by generated CHECK constraints) ───────────────────────────
 enum SessionStatus {
@@ -287,20 +287,4 @@ model Medal {
   @@check(expression: sql`"SCORE" BETWEEN 0 AND 100`, name: "MEDALS_score_range")
   @@rls
   @@map("MEDALS")
-}
-
-namespace extensions {
-  extension pg_stat_statements {
-  }
-
-  extension pgcrypto {
-  }
-
-  extension uuid-ossp {
-  }
-}
-
-namespace vault {
-  extension supabase_vault {
-  }
 }

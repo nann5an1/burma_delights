@@ -18,7 +18,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 ## Environment variables
 
 For local development, copy `.env.example` to `.env.local` and fill in the
-local Cognito and Supabase settings. `.env.local` is ignored by Git.
+local Cognito and Neon database settings. `.env.local` is ignored by Git.
 
 For production, configure these variables in the deployment platform's
 environment settings. Do not commit production credentials or use the local

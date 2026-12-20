@@ -1797,27 +1797,6 @@
   },
   "storage": {
     "namespaces": {
-      "extensions": {
-        "entries": {
-          "extension": {
-            "pg_stat_statements": {
-              "kind": "extension",
-              "name": "pg_stat_statements"
-            },
-            "pgcrypto": {
-              "kind": "extension",
-              "name": "pgcrypto"
-            },
-            "uuid-ossp": {
-              "kind": "extension",
-              "name": "uuid-ossp"
-            }
-          },
-          "table": {}
-        },
-        "id": "extensions",
-        "kind": "postgres-schema"
-      },
       "public": {
         "entries": {
           "rls": {
@@ -3349,22 +3328,9 @@
         },
         "id": "public",
         "kind": "postgres-schema"
-      },
-      "vault": {
-        "entries": {
-          "extension": {
-            "supabase_vault": {
-              "kind": "extension",
-              "name": "supabase_vault"
-            }
-          },
-          "table": {}
-        },
-        "id": "vault",
-        "kind": "postgres-schema"
       }
     },
-    "storageHash": "6ce321f349f23f8ab7ee34237c8e1ecbb2e63cd2b756b5d209c56ca2b212bd5e"
+    "storageHash": "4de23955b1dd33f73050615f93d82adf9ff9cae217aef6f0470f8b62eb4b1479"
   },
   "execution": {
     "executionHash": "c65fd731482cd78f4d976db9d84343146141b2fba2d648729ab6cb23ea398962",

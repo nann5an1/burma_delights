@@ -1,0 +1,2923 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.COOKING_SESSIONS",
+    "label": "Create table \"COOKING_SESSIONS\"",
+    "summary": "Creates table \"COOKING_SESSIONS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"COOKING_SESSIONS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"COOKING_SESSIONS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"COOKING_SESSIONS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"COOKING_SESSIONS\"",
+        "sql": "CREATE TABLE \"public\".\"COOKING_SESSIONS\" (\n  \"COOKING_SESSIONS_ID\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"CREATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"DISH_ID\" int8 NOT NULL,\n  \"PAUSED_AT\" timestamptz(6),\n  \"PAUSED_TOTAL_MS\" int8 DEFAULT '0'::int8 NOT NULL,\n  \"PLAYER_ID\" int8 NOT NULL,\n  \"SCORE\" int4,\n  \"SERVED_AT\" timestamptz(6),\n  \"SESSION_STATUS\" text DEFAULT 'shopping' NOT NULL,\n  \"STARTED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"STEP_IDX\" int4 DEFAULT 0 NOT NULL,\n  \"TIER_RANK\" int4,\n  \"TIMER_STARTED_AT\" timestamptz(6),\n  \"UPDATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"WRONG_PICKS\" int4 DEFAULT 0 NOT NULL,\n  CONSTRAINT \"COOKING_SESSIONS_pkey\" PRIMARY KEY (\"COOKING_SESSIONS_ID\"),\n  CONSTRAINT \"COOKING_SESSIONS_SESSION_STATUS_check_e6faab65\" CHECK (\"SESSION_STATUS\" IN ('shopping', 'cooking', 'serving', 'served', 'abandoned')),\n  CONSTRAINT \"COOKING_SESSIONS_counters_non_negative_adcf03e0\" CHECK (\"STEP_IDX\" >= 0 AND \"WRONG_PICKS\" >= 0 AND \"PAUSED_TOTAL_MS\" >= 0),\n  CONSTRAINT \"COOKING_SESSIONS_score_range_410f857b\" CHECK (\"SCORE\" IS NULL OR \"SCORE\" BETWEEN 0 AND 100),\n  CONSTRAINT \"COOKING_SESSIONS_served_has_result_816e0406\" CHECK ((\"SESSION_STATUS\" = 'served') = (\"SERVED_AT\" IS NOT NULL AND \"SCORE\" IS NOT NULL AND \"TIER_RANK\" IS NOT NULL)),\n  CONSTRAINT \"COOKING_SESSIONS_tier_range_30570cd7\" CHECK (\"TIER_RANK\" IS NULL OR \"TIER_RANK\" BETWEEN 1 AND 3)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"COOKING_SESSIONS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"COOKING_SESSIONS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"COOKING_SESSIONS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DISHES",
+    "label": "Create table \"DISHES\"",
+    "summary": "Creates table \"DISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DISHES\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DISHES\"",
+        "sql": "CREATE TABLE \"public\".\"DISHES\" (\n  \"CREATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"DESCRIPTION\" text,\n  \"DISHES_ID\" BIGSERIAL NOT NULL,\n  \"FESTIVAL_FROM\" timestamptz(6),\n  \"FESTIVAL_NAME\" text,\n  \"FESTIVAL_TO\" timestamptz(6),\n  \"GRANDMA_LINE\" text,\n  \"NAME\" text NOT NULL,\n  \"SLUG\" text NOT NULL,\n  \"SORT_ORDER\" int4 DEFAULT 0 NOT NULL,\n  \"STORY\" text,\n  \"UNLOCK_AFTER_DISH_ID\" int8,\n  CONSTRAINT \"DISHES_pkey\" PRIMARY KEY (\"DISHES_ID\"),\n  CONSTRAINT \"DISHES_festival_window_0f5f2149\" CHECK (\"FESTIVAL_FROM\" IS NULL OR \"FESTIVAL_TO\" IS NULL OR \"FESTIVAL_FROM\" <= \"FESTIVAL_TO\"),\n  CONSTRAINT \"DISHES_no_self_unlock_263f26a8\" CHECK (\"UNLOCK_AFTER_DISH_ID\" IS NULL OR \"UNLOCK_AFTER_DISH_ID\" <> \"DISHES_ID\"),\n  CONSTRAINT \"DISHES_slug_format_8522275c\" CHECK (\"SLUG\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DISHES\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DISHES\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DISHES\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DISH_GARNISHES",
+    "label": "Create table \"DISH_GARNISHES\"",
+    "summary": "Creates table \"DISH_GARNISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DISH_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DISH_GARNISHES\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_GARNISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DISH_GARNISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DISH_GARNISHES\"",
+        "sql": "CREATE TABLE \"public\".\"DISH_GARNISHES\" (\n  \"CREATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"DISH_GARNISHES_ID\" BIGSERIAL NOT NULL,\n  \"DISH_ID\" int8 NOT NULL,\n  \"IS_CLASSIC\" bool DEFAULT true NOT NULL,\n  \"NAME\" text NOT NULL,\n  \"POSITION\" int4 NOT NULL,\n  CONSTRAINT \"DISH_GARNISHES_pkey\" PRIMARY KEY (\"DISH_GARNISHES_ID\"),\n  CONSTRAINT \"DISH_GARNISHES_position_positive_77df9ff4\" CHECK (\"POSITION\" >= 1)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DISH_GARNISHES\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_GARNISHES\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DISH_GARNISHES\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DISH_INGREDIENTS",
+    "label": "Create table \"DISH_INGREDIENTS\"",
+    "summary": "Creates table \"DISH_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DISH_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DISH_INGREDIENTS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DISH_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DISH_INGREDIENTS\"",
+        "sql": "CREATE TABLE \"public\".\"DISH_INGREDIENTS\" (\n  \"CREATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"DISH_ID\" int8 NOT NULL,\n  \"DISH_INGREDIENTS_ID\" BIGSERIAL NOT NULL,\n  \"INGREDIENT_ID\" int8 NOT NULL,\n  \"IS_REQUIRED\" bool NOT NULL,\n  \"QTY\" numeric(5,3),\n  \"WRONG_PICK_HINT\" text,\n  CONSTRAINT \"DISH_INGREDIENTS_pkey\" PRIMARY KEY (\"DISH_INGREDIENTS_ID\"),\n  CONSTRAINT \"DISH_INGREDIENTS_lookalike_has_hint_a1f5c532\" CHECK (\"IS_REQUIRED\" OR \"WRONG_PICK_HINT\" IS NOT NULL),\n  CONSTRAINT \"DISH_INGREDIENTS_qty_positive_required_114f168c\" CHECK (\"QTY\" IS NULL OR (\"QTY\" > 0 AND \"IS_REQUIRED\"))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DISH_INGREDIENTS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_INGREDIENTS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DISH_INGREDIENTS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DISH_STEPS",
+    "label": "Create table \"DISH_STEPS\"",
+    "summary": "Creates table \"DISH_STEPS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DISH_STEPS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DISH_STEPS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_STEPS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DISH_STEPS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DISH_STEPS\"",
+        "sql": "CREATE TABLE \"public\".\"DISH_STEPS\" (\n  \"ACTION\" text NOT NULL,\n  \"CREATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"DISH_ID\" int8 NOT NULL,\n  \"DISH_STEPS_ID\" BIGSERIAL NOT NULL,\n  \"DURATION_SECONDS\" int4,\n  \"POSITION\" int4 NOT NULL,\n  \"TIP\" text,\n  \"TITLE\" text NOT NULL,\n  \"TOOL\" text NOT NULL,\n  CONSTRAINT \"DISH_STEPS_pkey\" PRIMARY KEY (\"DISH_STEPS_ID\"),\n  CONSTRAINT \"DISH_STEPS_ACTION_check_b93e9359\" CHECK (\"ACTION\" IN ('chop', 'pound', 'toast', 'fry', 'boil', 'simmer', 'stir', 'add', 'mix')),\n  CONSTRAINT \"DISH_STEPS_TOOL_check_76345094\" CHECK (\"TOOL\" IN ('board', 'mortar', 'pot', 'pan', 'bowl')),\n  CONSTRAINT \"DISH_STEPS_duration_positive_011c7e36\" CHECK (\"DURATION_SECONDS\" IS NULL OR \"DURATION_SECONDS\" > 0),\n  CONSTRAINT \"DISH_STEPS_position_positive_77df9ff4\" CHECK (\"POSITION\" >= 1)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DISH_STEPS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_STEPS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DISH_STEPS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DISH_STEP_INGREDIENTS",
+    "label": "Create table \"DISH_STEP_INGREDIENTS\"",
+    "summary": "Creates table \"DISH_STEP_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DISH_STEP_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DISH_STEP_INGREDIENTS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_STEP_INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DISH_STEP_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DISH_STEP_INGREDIENTS\"",
+        "sql": "CREATE TABLE \"public\".\"DISH_STEP_INGREDIENTS\" (\n  \"INGREDIENT_ID\" int8 NOT NULL,\n  \"STEP_ID\" int8 NOT NULL,\n  CONSTRAINT \"DISH_STEP_INGREDIENTS_pkey\" PRIMARY KEY (\"STEP_ID\", \"INGREDIENT_ID\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DISH_STEP_INGREDIENTS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_STEP_INGREDIENTS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DISH_STEP_INGREDIENTS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.INGREDIENTS",
+    "label": "Create table \"INGREDIENTS\"",
+    "summary": "Creates table \"INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"INGREDIENTS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"INGREDIENTS\"",
+        "sql": "CREATE TABLE \"public\".\"INGREDIENTS\" (\n  \"CREATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"INGREDIENTS_ID\" BIGSERIAL NOT NULL,\n  \"NAME\" text NOT NULL,\n  \"SLUG\" text NOT NULL,\n  \"STALL\" text NOT NULL,\n  \"SWATCH\" text,\n  CONSTRAINT \"INGREDIENTS_pkey\" PRIMARY KEY (\"INGREDIENTS_ID\"),\n  CONSTRAINT \"INGREDIENTS_STALL_check_11316b17\" CHECK (\"STALL\" IN ('fish', 'meat', 'produce', 'dry_goods')),\n  CONSTRAINT \"INGREDIENTS_slug_format_8522275c\" CHECK (\"SLUG\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),\n  CONSTRAINT \"INGREDIENTS_swatch_hex_ddd30376\" CHECK (\"SWATCH\" IS NULL OR \"SWATCH\" ~ '^#[0-9A-Fa-f]{6}$')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"INGREDIENTS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"INGREDIENTS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"INGREDIENTS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MEDALS",
+    "label": "Create table \"MEDALS\"",
+    "summary": "Creates table \"MEDALS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MEDALS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MEDALS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MEDALS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MEDALS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MEDALS\"",
+        "sql": "CREATE TABLE \"public\".\"MEDALS\" (\n  \"CREATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"DISH_ID\" int8 NOT NULL,\n  \"EARNED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"MEDALS_ID\" BIGSERIAL NOT NULL,\n  \"PLAYER_ID\" int8 NOT NULL,\n  \"SCORE\" int4 NOT NULL,\n  \"SESSION_ID\" uuid NOT NULL,\n  \"TIER_RANK\" int4 NOT NULL,\n  CONSTRAINT \"MEDALS_pkey\" PRIMARY KEY (\"MEDALS_ID\"),\n  CONSTRAINT \"MEDALS_score_range_bbc11023\" CHECK (\"SCORE\" BETWEEN 0 AND 100),\n  CONSTRAINT \"MEDALS_tier_range_d9aac435\" CHECK (\"TIER_RANK\" BETWEEN 1 AND 3)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MEDALS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MEDALS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MEDALS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PLAYERS",
+    "label": "Create table \"PLAYERS\"",
+    "summary": "Creates table \"PLAYERS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PLAYERS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PLAYERS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PLAYERS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PLAYERS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PLAYERS\"",
+        "sql": "CREATE TABLE \"public\".\"PLAYERS\" (\n  \"CREATED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"EMAIL\" text NOT NULL,\n  \"EMAIL_VERIFIED\" bool DEFAULT false NOT NULL,\n  \"LAST_LOGIN\" timestamptz(6),\n  \"NAME\" text,\n  \"PLAYERS_ID\" BIGSERIAL NOT NULL,\n  \"USER_SUB\" text NOT NULL,\n  CONSTRAINT \"PLAYERS_pkey\" PRIMARY KEY (\"PLAYERS_ID\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PLAYERS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PLAYERS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PLAYERS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SESSION_BASKET_ITEMS",
+    "label": "Create table \"SESSION_BASKET_ITEMS\"",
+    "summary": "Creates table \"SESSION_BASKET_ITEMS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SESSION_BASKET_ITEMS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SESSION_BASKET_ITEMS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_BASKET_ITEMS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SESSION_BASKET_ITEMS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SESSION_BASKET_ITEMS\"",
+        "sql": "CREATE TABLE \"public\".\"SESSION_BASKET_ITEMS\" (\n  \"ADDED_AT\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"INGREDIENT_ID\" int8 NOT NULL,\n  \"SESSION_ID\" uuid NOT NULL,\n  CONSTRAINT \"SESSION_BASKET_ITEMS_pkey\" PRIMARY KEY (\"SESSION_ID\", \"INGREDIENT_ID\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SESSION_BASKET_ITEMS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_BASKET_ITEMS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SESSION_BASKET_ITEMS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SESSION_GARNISHES",
+    "label": "Create table \"SESSION_GARNISHES\"",
+    "summary": "Creates table \"SESSION_GARNISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SESSION_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SESSION_GARNISHES\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_GARNISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SESSION_GARNISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SESSION_GARNISHES\"",
+        "sql": "CREATE TABLE \"public\".\"SESSION_GARNISHES\" (\n  \"GARNISH_ID\" int8 NOT NULL,\n  \"SESSION_ID\" uuid NOT NULL,\n  CONSTRAINT \"SESSION_GARNISHES_pkey\" PRIMARY KEY (\"SESSION_ID\", \"GARNISH_ID\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SESSION_GARNISHES\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_GARNISHES\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SESSION_GARNISHES\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SESSION_STEP_RESULTS",
+    "label": "Create table \"SESSION_STEP_RESULTS\"",
+    "summary": "Creates table \"SESSION_STEP_RESULTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SESSION_STEP_RESULTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SESSION_STEP_RESULTS\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_STEP_RESULTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SESSION_STEP_RESULTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SESSION_STEP_RESULTS\"",
+        "sql": "CREATE TABLE \"public\".\"SESSION_STEP_RESULTS\" (\n  \"COMPLETED_AT\" timestamptz(6) NOT NULL,\n  \"MISTAKES\" int4 DEFAULT 0 NOT NULL,\n  \"ON_TIME\" bool NOT NULL,\n  \"SESSION_ID\" uuid NOT NULL,\n  \"STARTED_AT\" timestamptz(6) NOT NULL,\n  \"STEP_ID\" int8 NOT NULL,\n  CONSTRAINT \"SESSION_STEP_RESULTS_pkey\" PRIMARY KEY (\"SESSION_ID\", \"STEP_ID\"),\n  CONSTRAINT \"SESSION_STEP_RESULTS_sane_00bcca2a\" CHECK (\"COMPLETED_AT\" >= \"STARTED_AT\" AND \"MISTAKES\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SESSION_STEP_RESULTS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_STEP_RESULTS\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SESSION_STEP_RESULTS\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.DISHES.DISHES_SLUG_key",
+    "label": "Add unique constraint on \"DISHES\" (SLUG)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DISHES_SLUG_key",
+        "table": "DISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DISHES_SLUG_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISHES_SLUG_key",
+          "public",
+          "\"public\".\"DISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DISHES_SLUG_key\" on \"DISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DISHES_SLUG_key\"",
+        "sql": "ALTER TABLE \"public\".\"DISHES\" ADD CONSTRAINT \"DISHES_SLUG_key\" UNIQUE (\"SLUG\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DISHES_SLUG_key\" exists on (SLUG)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DISHES_SLUG_key",
+          "public",
+          "\"public\".\"DISHES\"",
+          "u",
+          "[\"SLUG\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.DISH_GARNISHES.DISH_GARNISHES_DISH_ID_NAME_key",
+    "label": "Add unique constraint on \"DISH_GARNISHES\" (DISH_ID, NAME)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DISH_GARNISHES_DISH_ID_NAME_key",
+        "table": "DISH_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DISH_GARNISHES_DISH_ID_NAME_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_GARNISHES_DISH_ID_NAME_key",
+          "public",
+          "\"public\".\"DISH_GARNISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DISH_GARNISHES_DISH_ID_NAME_key\" on \"DISH_GARNISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DISH_GARNISHES_DISH_ID_NAME_key\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_GARNISHES\" ADD CONSTRAINT \"DISH_GARNISHES_DISH_ID_NAME_key\" UNIQUE (\"DISH_ID\", \"NAME\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DISH_GARNISHES_DISH_ID_NAME_key\" exists on (DISH_ID, NAME)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DISH_GARNISHES_DISH_ID_NAME_key",
+          "public",
+          "\"public\".\"DISH_GARNISHES\"",
+          "u",
+          "[\"DISH_ID\",\"NAME\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.DISH_GARNISHES.DISH_GARNISHES_DISH_ID_POSITION_key",
+    "label": "Add unique constraint on \"DISH_GARNISHES\" (DISH_ID, POSITION)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DISH_GARNISHES_DISH_ID_POSITION_key",
+        "table": "DISH_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DISH_GARNISHES_DISH_ID_POSITION_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_GARNISHES_DISH_ID_POSITION_key",
+          "public",
+          "\"public\".\"DISH_GARNISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DISH_GARNISHES_DISH_ID_POSITION_key\" on \"DISH_GARNISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DISH_GARNISHES_DISH_ID_POSITION_key\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_GARNISHES\" ADD CONSTRAINT \"DISH_GARNISHES_DISH_ID_POSITION_key\" UNIQUE (\"DISH_ID\", \"POSITION\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DISH_GARNISHES_DISH_ID_POSITION_key\" exists on (DISH_ID, POSITION)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DISH_GARNISHES_DISH_ID_POSITION_key",
+          "public",
+          "\"public\".\"DISH_GARNISHES\"",
+          "u",
+          "[\"DISH_ID\",\"POSITION\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.DISH_INGREDIENTS.DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key",
+    "label": "Add unique constraint on \"DISH_INGREDIENTS\" (DISH_ID, INGREDIENT_ID)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key",
+        "table": "DISH_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key",
+          "public",
+          "\"public\".\"DISH_INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key\" on \"DISH_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_INGREDIENTS\" ADD CONSTRAINT \"DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key\" UNIQUE (\"DISH_ID\", \"INGREDIENT_ID\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key\" exists on (DISH_ID, INGREDIENT_ID)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DISH_INGREDIENTS_DISH_ID_INGREDIENT_ID_key",
+          "public",
+          "\"public\".\"DISH_INGREDIENTS\"",
+          "u",
+          "[\"DISH_ID\",\"INGREDIENT_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.DISH_STEPS.DISH_STEPS_DISH_ID_POSITION_key",
+    "label": "Add unique constraint on \"DISH_STEPS\" (DISH_ID, POSITION)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DISH_STEPS_DISH_ID_POSITION_key",
+        "table": "DISH_STEPS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DISH_STEPS_DISH_ID_POSITION_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_STEPS_DISH_ID_POSITION_key",
+          "public",
+          "\"public\".\"DISH_STEPS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DISH_STEPS_DISH_ID_POSITION_key\" on \"DISH_STEPS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DISH_STEPS_DISH_ID_POSITION_key\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_STEPS\" ADD CONSTRAINT \"DISH_STEPS_DISH_ID_POSITION_key\" UNIQUE (\"DISH_ID\", \"POSITION\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DISH_STEPS_DISH_ID_POSITION_key\" exists on (DISH_ID, POSITION)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DISH_STEPS_DISH_ID_POSITION_key",
+          "public",
+          "\"public\".\"DISH_STEPS\"",
+          "u",
+          "[\"DISH_ID\",\"POSITION\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.INGREDIENTS.INGREDIENTS_SLUG_key",
+    "label": "Add unique constraint on \"INGREDIENTS\" (SLUG)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "INGREDIENTS_SLUG_key",
+        "table": "INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"INGREDIENTS_SLUG_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "INGREDIENTS_SLUG_key",
+          "public",
+          "\"public\".\"INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"INGREDIENTS_SLUG_key\" on \"INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"INGREDIENTS_SLUG_key\"",
+        "sql": "ALTER TABLE \"public\".\"INGREDIENTS\" ADD CONSTRAINT \"INGREDIENTS_SLUG_key\" UNIQUE (\"SLUG\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"INGREDIENTS_SLUG_key\" exists on (SLUG)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "INGREDIENTS_SLUG_key",
+          "public",
+          "\"public\".\"INGREDIENTS\"",
+          "u",
+          "[\"SLUG\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.MEDALS.MEDALS_PLAYER_ID_DISH_ID_key",
+    "label": "Add unique constraint on \"MEDALS\" (PLAYER_ID, DISH_ID)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "MEDALS_PLAYER_ID_DISH_ID_key",
+        "table": "MEDALS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MEDALS_PLAYER_ID_DISH_ID_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MEDALS_PLAYER_ID_DISH_ID_key",
+          "public",
+          "\"public\".\"MEDALS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MEDALS_PLAYER_ID_DISH_ID_key\" on \"MEDALS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"MEDALS_PLAYER_ID_DISH_ID_key\"",
+        "sql": "ALTER TABLE \"public\".\"MEDALS\" ADD CONSTRAINT \"MEDALS_PLAYER_ID_DISH_ID_key\" UNIQUE (\"PLAYER_ID\", \"DISH_ID\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"MEDALS_PLAYER_ID_DISH_ID_key\" exists on (PLAYER_ID, DISH_ID)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "MEDALS_PLAYER_ID_DISH_ID_key",
+          "public",
+          "\"public\".\"MEDALS\"",
+          "u",
+          "[\"PLAYER_ID\",\"DISH_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PLAYERS.PLAYERS_USER_SUB_key",
+    "label": "Add unique constraint on \"PLAYERS\" (USER_SUB)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PLAYERS_USER_SUB_key",
+        "table": "PLAYERS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PLAYERS_USER_SUB_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PLAYERS_USER_SUB_key",
+          "public",
+          "\"public\".\"PLAYERS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PLAYERS_USER_SUB_key\" on \"PLAYERS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PLAYERS_USER_SUB_key\"",
+        "sql": "ALTER TABLE \"public\".\"PLAYERS\" ADD CONSTRAINT \"PLAYERS_USER_SUB_key\" UNIQUE (\"USER_SUB\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PLAYERS_USER_SUB_key\" exists on (USER_SUB)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PLAYERS_USER_SUB_key",
+          "public",
+          "\"public\".\"PLAYERS\"",
+          "u",
+          "[\"USER_SUB\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.COOKING_SESSIONS.COOKING_SESSIONS_DISH_ID_idx_81337318",
+    "label": "Create index \"COOKING_SESSIONS_DISH_ID_idx_81337318\" on \"COOKING_SESSIONS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "COOKING_SESSIONS_DISH_ID_idx_81337318",
+        "table": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"COOKING_SESSIONS_DISH_ID_idx_81337318\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"COOKING_SESSIONS_DISH_ID_idx_81337318\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"COOKING_SESSIONS_DISH_ID_idx_81337318\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"COOKING_SESSIONS_DISH_ID_idx_81337318\"",
+        "sql": "CREATE INDEX \"COOKING_SESSIONS_DISH_ID_idx_81337318\" ON \"public\".\"COOKING_SESSIONS\" (\"DISH_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"COOKING_SESSIONS_DISH_ID_idx_81337318\" exists on \"COOKING_SESSIONS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"COOKING_SESSIONS_DISH_ID_idx_81337318\"",
+          "i",
+          "I",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "btree",
+          "[\"DISH_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.COOKING_SESSIONS.COOKING_SESSIONS_PLAYER_ID_idx_38dbe959",
+    "label": "Create index \"COOKING_SESSIONS_PLAYER_ID_idx_38dbe959\" on \"COOKING_SESSIONS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "COOKING_SESSIONS_PLAYER_ID_idx_38dbe959",
+        "table": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"COOKING_SESSIONS_PLAYER_ID_idx_38dbe959\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"COOKING_SESSIONS_PLAYER_ID_idx_38dbe959\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"COOKING_SESSIONS_PLAYER_ID_idx_38dbe959\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"COOKING_SESSIONS_PLAYER_ID_idx_38dbe959\"",
+        "sql": "CREATE INDEX \"COOKING_SESSIONS_PLAYER_ID_idx_38dbe959\" ON \"public\".\"COOKING_SESSIONS\" (\"PLAYER_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"COOKING_SESSIONS_PLAYER_ID_idx_38dbe959\" exists on \"COOKING_SESSIONS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"COOKING_SESSIONS_PLAYER_ID_idx_38dbe959\"",
+          "i",
+          "I",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "btree",
+          "[\"PLAYER_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.COOKING_SESSIONS.COOKING_SESSIONS_one_active_per_player_3c3d89d7",
+    "label": "Create index \"COOKING_SESSIONS_one_active_per_player_3c3d89d7\" on \"COOKING_SESSIONS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "COOKING_SESSIONS_one_active_per_player_3c3d89d7",
+        "table": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"COOKING_SESSIONS_one_active_per_player_3c3d89d7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"COOKING_SESSIONS_one_active_per_player_3c3d89d7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"COOKING_SESSIONS_one_active_per_player_3c3d89d7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"COOKING_SESSIONS_one_active_per_player_3c3d89d7\"",
+        "sql": "CREATE UNIQUE INDEX \"COOKING_SESSIONS_one_active_per_player_3c3d89d7\" ON \"public\".\"COOKING_SESSIONS\" (\"PLAYER_ID\") WHERE (\"SESSION_STATUS\" NOT IN ('served', 'abandoned'))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"COOKING_SESSIONS_one_active_per_player_3c3d89d7\" exists on \"COOKING_SESSIONS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"COOKING_SESSIONS_one_active_per_player_3c3d89d7\"",
+          "i",
+          "I",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "btree",
+          "[\"PLAYER_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DISHES.DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced",
+    "label": "Create index \"DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced\" on \"DISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced",
+        "table": "DISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced\"",
+        "sql": "CREATE INDEX \"DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced\" ON \"public\".\"DISHES\" (\"UNLOCK_AFTER_DISH_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced\" exists on \"DISHES\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DISHES_UNLOCK_AFTER_DISH_ID_idx_6f099ced\"",
+          "i",
+          "I",
+          "\"public\".\"DISHES\"",
+          "btree",
+          "[\"UNLOCK_AFTER_DISH_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DISH_INGREDIENTS.DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624",
+    "label": "Create index \"DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\" on \"DISH_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624",
+        "table": "DISH_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\"",
+        "sql": "CREATE INDEX \"DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\" ON \"public\".\"DISH_INGREDIENTS\" (\"INGREDIENT_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\" exists on \"DISH_INGREDIENTS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\"",
+          "i",
+          "I",
+          "\"public\".\"DISH_INGREDIENTS\"",
+          "btree",
+          "[\"INGREDIENT_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DISH_STEP_INGREDIENTS.DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624",
+    "label": "Create index \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\" on \"DISH_STEP_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624",
+        "table": "DISH_STEP_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\"",
+        "sql": "CREATE INDEX \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\" ON \"public\".\"DISH_STEP_INGREDIENTS\" (\"INGREDIENT_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\" exists on \"DISH_STEP_INGREDIENTS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DISH_STEP_INGREDIENTS_INGREDIENT_ID_idx_6da9f624\"",
+          "i",
+          "I",
+          "\"public\".\"DISH_STEP_INGREDIENTS\"",
+          "btree",
+          "[\"INGREDIENT_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MEDALS.MEDALS_DISH_ID_idx_81337318",
+    "label": "Create index \"MEDALS_DISH_ID_idx_81337318\" on \"MEDALS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MEDALS_DISH_ID_idx_81337318",
+        "table": "MEDALS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MEDALS_DISH_ID_idx_81337318\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MEDALS_DISH_ID_idx_81337318\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MEDALS_DISH_ID_idx_81337318\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MEDALS_DISH_ID_idx_81337318\"",
+        "sql": "CREATE INDEX \"MEDALS_DISH_ID_idx_81337318\" ON \"public\".\"MEDALS\" (\"DISH_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MEDALS_DISH_ID_idx_81337318\" exists on \"MEDALS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MEDALS_DISH_ID_idx_81337318\"",
+          "i",
+          "I",
+          "\"public\".\"MEDALS\"",
+          "btree",
+          "[\"DISH_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MEDALS.MEDALS_SESSION_ID_idx_13b4c408",
+    "label": "Create index \"MEDALS_SESSION_ID_idx_13b4c408\" on \"MEDALS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MEDALS_SESSION_ID_idx_13b4c408",
+        "table": "MEDALS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MEDALS_SESSION_ID_idx_13b4c408\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MEDALS_SESSION_ID_idx_13b4c408\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MEDALS_SESSION_ID_idx_13b4c408\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MEDALS_SESSION_ID_idx_13b4c408\"",
+        "sql": "CREATE INDEX \"MEDALS_SESSION_ID_idx_13b4c408\" ON \"public\".\"MEDALS\" (\"SESSION_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MEDALS_SESSION_ID_idx_13b4c408\" exists on \"MEDALS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MEDALS_SESSION_ID_idx_13b4c408\"",
+          "i",
+          "I",
+          "\"public\".\"MEDALS\"",
+          "btree",
+          "[\"SESSION_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SESSION_BASKET_ITEMS.SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624",
+    "label": "Create index \"SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624\" on \"SESSION_BASKET_ITEMS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624",
+        "table": "SESSION_BASKET_ITEMS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624\"",
+        "sql": "CREATE INDEX \"SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624\" ON \"public\".\"SESSION_BASKET_ITEMS\" (\"INGREDIENT_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624\" exists on \"SESSION_BASKET_ITEMS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_BASKET_ITEMS_INGREDIENT_ID_idx_6da9f624\"",
+          "i",
+          "I",
+          "\"public\".\"SESSION_BASKET_ITEMS\"",
+          "btree",
+          "[\"INGREDIENT_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SESSION_GARNISHES.SESSION_GARNISHES_GARNISH_ID_idx_72da2bde",
+    "label": "Create index \"SESSION_GARNISHES_GARNISH_ID_idx_72da2bde\" on \"SESSION_GARNISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SESSION_GARNISHES_GARNISH_ID_idx_72da2bde",
+        "table": "SESSION_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SESSION_GARNISHES_GARNISH_ID_idx_72da2bde\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_GARNISHES_GARNISH_ID_idx_72da2bde\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SESSION_GARNISHES_GARNISH_ID_idx_72da2bde\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SESSION_GARNISHES_GARNISH_ID_idx_72da2bde\"",
+        "sql": "CREATE INDEX \"SESSION_GARNISHES_GARNISH_ID_idx_72da2bde\" ON \"public\".\"SESSION_GARNISHES\" (\"GARNISH_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SESSION_GARNISHES_GARNISH_ID_idx_72da2bde\" exists on \"SESSION_GARNISHES\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_GARNISHES_GARNISH_ID_idx_72da2bde\"",
+          "i",
+          "I",
+          "\"public\".\"SESSION_GARNISHES\"",
+          "btree",
+          "[\"GARNISH_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SESSION_STEP_RESULTS.SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f",
+    "label": "Create index \"SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f\" on \"SESSION_STEP_RESULTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f",
+        "table": "SESSION_STEP_RESULTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f\"",
+        "sql": "CREATE INDEX \"SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f\" ON \"public\".\"SESSION_STEP_RESULTS\" (\"STEP_ID\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f\" exists on \"SESSION_STEP_RESULTS\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SESSION_STEP_RESULTS_STEP_ID_idx_3eeae04f\"",
+          "i",
+          "I",
+          "\"public\".\"SESSION_STEP_RESULTS\"",
+          "btree",
+          "[\"STEP_ID\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.COOKING_SESSIONS.COOKING_SESSIONS_DISH_ID_fkey",
+    "label": "Add foreign key \"COOKING_SESSIONS_DISH_ID_fkey\" on \"COOKING_SESSIONS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "COOKING_SESSIONS_DISH_ID_fkey",
+        "table": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"COOKING_SESSIONS_DISH_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "COOKING_SESSIONS_DISH_ID_fkey",
+          "public",
+          "\"public\".\"COOKING_SESSIONS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"COOKING_SESSIONS_DISH_ID_fkey\" on \"COOKING_SESSIONS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"COOKING_SESSIONS_DISH_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"COOKING_SESSIONS\"\nADD CONSTRAINT \"COOKING_SESSIONS_DISH_ID_fkey\"\nFOREIGN KEY (\"DISH_ID\")\nREFERENCES \"public\".\"DISHES\" (\"DISHES_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"COOKING_SESSIONS_DISH_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "COOKING_SESSIONS_DISH_ID_fkey",
+          "public",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "f",
+          "[\"DISH_ID\"]",
+          "\"public\".\"DISHES\"",
+          "[\"DISHES_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.COOKING_SESSIONS.COOKING_SESSIONS_PLAYER_ID_fkey",
+    "label": "Add foreign key \"COOKING_SESSIONS_PLAYER_ID_fkey\" on \"COOKING_SESSIONS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "COOKING_SESSIONS_PLAYER_ID_fkey",
+        "table": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"COOKING_SESSIONS_PLAYER_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "COOKING_SESSIONS_PLAYER_ID_fkey",
+          "public",
+          "\"public\".\"COOKING_SESSIONS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"COOKING_SESSIONS_PLAYER_ID_fkey\" on \"COOKING_SESSIONS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"COOKING_SESSIONS_PLAYER_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"COOKING_SESSIONS\"\nADD CONSTRAINT \"COOKING_SESSIONS_PLAYER_ID_fkey\"\nFOREIGN KEY (\"PLAYER_ID\")\nREFERENCES \"public\".\"PLAYERS\" (\"PLAYERS_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"COOKING_SESSIONS_PLAYER_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "COOKING_SESSIONS_PLAYER_ID_fkey",
+          "public",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "f",
+          "[\"PLAYER_ID\"]",
+          "\"public\".\"PLAYERS\"",
+          "[\"PLAYERS_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DISHES.DISHES_UNLOCK_AFTER_DISH_ID_fkey",
+    "label": "Add foreign key \"DISHES_UNLOCK_AFTER_DISH_ID_fkey\" on \"DISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DISHES_UNLOCK_AFTER_DISH_ID_fkey",
+        "table": "DISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DISHES_UNLOCK_AFTER_DISH_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISHES_UNLOCK_AFTER_DISH_ID_fkey",
+          "public",
+          "\"public\".\"DISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DISHES_UNLOCK_AFTER_DISH_ID_fkey\" on \"DISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DISHES_UNLOCK_AFTER_DISH_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DISHES\"\nADD CONSTRAINT \"DISHES_UNLOCK_AFTER_DISH_ID_fkey\"\nFOREIGN KEY (\"UNLOCK_AFTER_DISH_ID\")\nREFERENCES \"public\".\"DISHES\" (\"DISHES_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DISHES_UNLOCK_AFTER_DISH_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DISHES_UNLOCK_AFTER_DISH_ID_fkey",
+          "public",
+          "\"public\".\"DISHES\"",
+          "f",
+          "[\"UNLOCK_AFTER_DISH_ID\"]",
+          "\"public\".\"DISHES\"",
+          "[\"DISHES_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DISH_GARNISHES.DISH_GARNISHES_DISH_ID_fkey",
+    "label": "Add foreign key \"DISH_GARNISHES_DISH_ID_fkey\" on \"DISH_GARNISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DISH_GARNISHES_DISH_ID_fkey",
+        "table": "DISH_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DISH_GARNISHES_DISH_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_GARNISHES_DISH_ID_fkey",
+          "public",
+          "\"public\".\"DISH_GARNISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DISH_GARNISHES_DISH_ID_fkey\" on \"DISH_GARNISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DISH_GARNISHES_DISH_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_GARNISHES\"\nADD CONSTRAINT \"DISH_GARNISHES_DISH_ID_fkey\"\nFOREIGN KEY (\"DISH_ID\")\nREFERENCES \"public\".\"DISHES\" (\"DISHES_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DISH_GARNISHES_DISH_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DISH_GARNISHES_DISH_ID_fkey",
+          "public",
+          "\"public\".\"DISH_GARNISHES\"",
+          "f",
+          "[\"DISH_ID\"]",
+          "\"public\".\"DISHES\"",
+          "[\"DISHES_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DISH_INGREDIENTS.DISH_INGREDIENTS_DISH_ID_fkey",
+    "label": "Add foreign key \"DISH_INGREDIENTS_DISH_ID_fkey\" on \"DISH_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DISH_INGREDIENTS_DISH_ID_fkey",
+        "table": "DISH_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DISH_INGREDIENTS_DISH_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_INGREDIENTS_DISH_ID_fkey",
+          "public",
+          "\"public\".\"DISH_INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DISH_INGREDIENTS_DISH_ID_fkey\" on \"DISH_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DISH_INGREDIENTS_DISH_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_INGREDIENTS\"\nADD CONSTRAINT \"DISH_INGREDIENTS_DISH_ID_fkey\"\nFOREIGN KEY (\"DISH_ID\")\nREFERENCES \"public\".\"DISHES\" (\"DISHES_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DISH_INGREDIENTS_DISH_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DISH_INGREDIENTS_DISH_ID_fkey",
+          "public",
+          "\"public\".\"DISH_INGREDIENTS\"",
+          "f",
+          "[\"DISH_ID\"]",
+          "\"public\".\"DISHES\"",
+          "[\"DISHES_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DISH_INGREDIENTS.DISH_INGREDIENTS_INGREDIENT_ID_fkey",
+    "label": "Add foreign key \"DISH_INGREDIENTS_INGREDIENT_ID_fkey\" on \"DISH_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DISH_INGREDIENTS_INGREDIENT_ID_fkey",
+        "table": "DISH_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DISH_INGREDIENTS_INGREDIENT_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_INGREDIENTS_INGREDIENT_ID_fkey",
+          "public",
+          "\"public\".\"DISH_INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DISH_INGREDIENTS_INGREDIENT_ID_fkey\" on \"DISH_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DISH_INGREDIENTS_INGREDIENT_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_INGREDIENTS\"\nADD CONSTRAINT \"DISH_INGREDIENTS_INGREDIENT_ID_fkey\"\nFOREIGN KEY (\"INGREDIENT_ID\")\nREFERENCES \"public\".\"INGREDIENTS\" (\"INGREDIENTS_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DISH_INGREDIENTS_INGREDIENT_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DISH_INGREDIENTS_INGREDIENT_ID_fkey",
+          "public",
+          "\"public\".\"DISH_INGREDIENTS\"",
+          "f",
+          "[\"INGREDIENT_ID\"]",
+          "\"public\".\"INGREDIENTS\"",
+          "[\"INGREDIENTS_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DISH_STEPS.DISH_STEPS_DISH_ID_fkey",
+    "label": "Add foreign key \"DISH_STEPS_DISH_ID_fkey\" on \"DISH_STEPS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DISH_STEPS_DISH_ID_fkey",
+        "table": "DISH_STEPS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DISH_STEPS_DISH_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_STEPS_DISH_ID_fkey",
+          "public",
+          "\"public\".\"DISH_STEPS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DISH_STEPS_DISH_ID_fkey\" on \"DISH_STEPS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DISH_STEPS_DISH_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_STEPS\"\nADD CONSTRAINT \"DISH_STEPS_DISH_ID_fkey\"\nFOREIGN KEY (\"DISH_ID\")\nREFERENCES \"public\".\"DISHES\" (\"DISHES_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DISH_STEPS_DISH_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DISH_STEPS_DISH_ID_fkey",
+          "public",
+          "\"public\".\"DISH_STEPS\"",
+          "f",
+          "[\"DISH_ID\"]",
+          "\"public\".\"DISHES\"",
+          "[\"DISHES_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DISH_STEP_INGREDIENTS.DISH_STEP_INGREDIENTS_STEP_ID_fkey",
+    "label": "Add foreign key \"DISH_STEP_INGREDIENTS_STEP_ID_fkey\" on \"DISH_STEP_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DISH_STEP_INGREDIENTS_STEP_ID_fkey",
+        "table": "DISH_STEP_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DISH_STEP_INGREDIENTS_STEP_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_STEP_INGREDIENTS_STEP_ID_fkey",
+          "public",
+          "\"public\".\"DISH_STEP_INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DISH_STEP_INGREDIENTS_STEP_ID_fkey\" on \"DISH_STEP_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DISH_STEP_INGREDIENTS_STEP_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_STEP_INGREDIENTS\"\nADD CONSTRAINT \"DISH_STEP_INGREDIENTS_STEP_ID_fkey\"\nFOREIGN KEY (\"STEP_ID\")\nREFERENCES \"public\".\"DISH_STEPS\" (\"DISH_STEPS_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DISH_STEP_INGREDIENTS_STEP_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DISH_STEP_INGREDIENTS_STEP_ID_fkey",
+          "public",
+          "\"public\".\"DISH_STEP_INGREDIENTS\"",
+          "f",
+          "[\"STEP_ID\"]",
+          "\"public\".\"DISH_STEPS\"",
+          "[\"DISH_STEPS_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DISH_STEP_INGREDIENTS.DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey",
+    "label": "Add foreign key \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey\" on \"DISH_STEP_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey",
+        "table": "DISH_STEP_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey",
+          "public",
+          "\"public\".\"DISH_STEP_INGREDIENTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey\" on \"DISH_STEP_INGREDIENTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_STEP_INGREDIENTS\"\nADD CONSTRAINT \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey\"\nFOREIGN KEY (\"INGREDIENT_ID\")\nREFERENCES \"public\".\"INGREDIENTS\" (\"INGREDIENTS_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DISH_STEP_INGREDIENTS_INGREDIENT_ID_fkey",
+          "public",
+          "\"public\".\"DISH_STEP_INGREDIENTS\"",
+          "f",
+          "[\"INGREDIENT_ID\"]",
+          "\"public\".\"INGREDIENTS\"",
+          "[\"INGREDIENTS_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MEDALS.MEDALS_DISH_ID_fkey",
+    "label": "Add foreign key \"MEDALS_DISH_ID_fkey\" on \"MEDALS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MEDALS_DISH_ID_fkey",
+        "table": "MEDALS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MEDALS_DISH_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MEDALS_DISH_ID_fkey",
+          "public",
+          "\"public\".\"MEDALS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MEDALS_DISH_ID_fkey\" on \"MEDALS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MEDALS_DISH_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MEDALS\"\nADD CONSTRAINT \"MEDALS_DISH_ID_fkey\"\nFOREIGN KEY (\"DISH_ID\")\nREFERENCES \"public\".\"DISHES\" (\"DISHES_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MEDALS_DISH_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MEDALS_DISH_ID_fkey",
+          "public",
+          "\"public\".\"MEDALS\"",
+          "f",
+          "[\"DISH_ID\"]",
+          "\"public\".\"DISHES\"",
+          "[\"DISHES_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MEDALS.MEDALS_PLAYER_ID_fkey",
+    "label": "Add foreign key \"MEDALS_PLAYER_ID_fkey\" on \"MEDALS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MEDALS_PLAYER_ID_fkey",
+        "table": "MEDALS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MEDALS_PLAYER_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MEDALS_PLAYER_ID_fkey",
+          "public",
+          "\"public\".\"MEDALS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MEDALS_PLAYER_ID_fkey\" on \"MEDALS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MEDALS_PLAYER_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MEDALS\"\nADD CONSTRAINT \"MEDALS_PLAYER_ID_fkey\"\nFOREIGN KEY (\"PLAYER_ID\")\nREFERENCES \"public\".\"PLAYERS\" (\"PLAYERS_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MEDALS_PLAYER_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MEDALS_PLAYER_ID_fkey",
+          "public",
+          "\"public\".\"MEDALS\"",
+          "f",
+          "[\"PLAYER_ID\"]",
+          "\"public\".\"PLAYERS\"",
+          "[\"PLAYERS_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MEDALS.MEDALS_SESSION_ID_fkey",
+    "label": "Add foreign key \"MEDALS_SESSION_ID_fkey\" on \"MEDALS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MEDALS_SESSION_ID_fkey",
+        "table": "MEDALS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MEDALS_SESSION_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MEDALS_SESSION_ID_fkey",
+          "public",
+          "\"public\".\"MEDALS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MEDALS_SESSION_ID_fkey\" on \"MEDALS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MEDALS_SESSION_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MEDALS\"\nADD CONSTRAINT \"MEDALS_SESSION_ID_fkey\"\nFOREIGN KEY (\"SESSION_ID\")\nREFERENCES \"public\".\"COOKING_SESSIONS\" (\"COOKING_SESSIONS_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MEDALS_SESSION_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MEDALS_SESSION_ID_fkey",
+          "public",
+          "\"public\".\"MEDALS\"",
+          "f",
+          "[\"SESSION_ID\"]",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "[\"COOKING_SESSIONS_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SESSION_BASKET_ITEMS.SESSION_BASKET_ITEMS_SESSION_ID_fkey",
+    "label": "Add foreign key \"SESSION_BASKET_ITEMS_SESSION_ID_fkey\" on \"SESSION_BASKET_ITEMS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SESSION_BASKET_ITEMS_SESSION_ID_fkey",
+        "table": "SESSION_BASKET_ITEMS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SESSION_BASKET_ITEMS_SESSION_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SESSION_BASKET_ITEMS_SESSION_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_BASKET_ITEMS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SESSION_BASKET_ITEMS_SESSION_ID_fkey\" on \"SESSION_BASKET_ITEMS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SESSION_BASKET_ITEMS_SESSION_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_BASKET_ITEMS\"\nADD CONSTRAINT \"SESSION_BASKET_ITEMS_SESSION_ID_fkey\"\nFOREIGN KEY (\"SESSION_ID\")\nREFERENCES \"public\".\"COOKING_SESSIONS\" (\"COOKING_SESSIONS_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SESSION_BASKET_ITEMS_SESSION_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SESSION_BASKET_ITEMS_SESSION_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_BASKET_ITEMS\"",
+          "f",
+          "[\"SESSION_ID\"]",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "[\"COOKING_SESSIONS_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SESSION_BASKET_ITEMS.SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey",
+    "label": "Add foreign key \"SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey\" on \"SESSION_BASKET_ITEMS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey",
+        "table": "SESSION_BASKET_ITEMS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_BASKET_ITEMS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey\" on \"SESSION_BASKET_ITEMS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_BASKET_ITEMS\"\nADD CONSTRAINT \"SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey\"\nFOREIGN KEY (\"INGREDIENT_ID\")\nREFERENCES \"public\".\"INGREDIENTS\" (\"INGREDIENTS_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SESSION_BASKET_ITEMS_INGREDIENT_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_BASKET_ITEMS\"",
+          "f",
+          "[\"INGREDIENT_ID\"]",
+          "\"public\".\"INGREDIENTS\"",
+          "[\"INGREDIENTS_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SESSION_GARNISHES.SESSION_GARNISHES_SESSION_ID_fkey",
+    "label": "Add foreign key \"SESSION_GARNISHES_SESSION_ID_fkey\" on \"SESSION_GARNISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SESSION_GARNISHES_SESSION_ID_fkey",
+        "table": "SESSION_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SESSION_GARNISHES_SESSION_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SESSION_GARNISHES_SESSION_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_GARNISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SESSION_GARNISHES_SESSION_ID_fkey\" on \"SESSION_GARNISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SESSION_GARNISHES_SESSION_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_GARNISHES\"\nADD CONSTRAINT \"SESSION_GARNISHES_SESSION_ID_fkey\"\nFOREIGN KEY (\"SESSION_ID\")\nREFERENCES \"public\".\"COOKING_SESSIONS\" (\"COOKING_SESSIONS_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SESSION_GARNISHES_SESSION_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SESSION_GARNISHES_SESSION_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_GARNISHES\"",
+          "f",
+          "[\"SESSION_ID\"]",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "[\"COOKING_SESSIONS_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SESSION_GARNISHES.SESSION_GARNISHES_GARNISH_ID_fkey",
+    "label": "Add foreign key \"SESSION_GARNISHES_GARNISH_ID_fkey\" on \"SESSION_GARNISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SESSION_GARNISHES_GARNISH_ID_fkey",
+        "table": "SESSION_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SESSION_GARNISHES_GARNISH_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SESSION_GARNISHES_GARNISH_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_GARNISHES\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SESSION_GARNISHES_GARNISH_ID_fkey\" on \"SESSION_GARNISHES\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SESSION_GARNISHES_GARNISH_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_GARNISHES\"\nADD CONSTRAINT \"SESSION_GARNISHES_GARNISH_ID_fkey\"\nFOREIGN KEY (\"GARNISH_ID\")\nREFERENCES \"public\".\"DISH_GARNISHES\" (\"DISH_GARNISHES_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SESSION_GARNISHES_GARNISH_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SESSION_GARNISHES_GARNISH_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_GARNISHES\"",
+          "f",
+          "[\"GARNISH_ID\"]",
+          "\"public\".\"DISH_GARNISHES\"",
+          "[\"DISH_GARNISHES_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SESSION_STEP_RESULTS.SESSION_STEP_RESULTS_SESSION_ID_fkey",
+    "label": "Add foreign key \"SESSION_STEP_RESULTS_SESSION_ID_fkey\" on \"SESSION_STEP_RESULTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SESSION_STEP_RESULTS_SESSION_ID_fkey",
+        "table": "SESSION_STEP_RESULTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SESSION_STEP_RESULTS_SESSION_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SESSION_STEP_RESULTS_SESSION_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_STEP_RESULTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SESSION_STEP_RESULTS_SESSION_ID_fkey\" on \"SESSION_STEP_RESULTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SESSION_STEP_RESULTS_SESSION_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_STEP_RESULTS\"\nADD CONSTRAINT \"SESSION_STEP_RESULTS_SESSION_ID_fkey\"\nFOREIGN KEY (\"SESSION_ID\")\nREFERENCES \"public\".\"COOKING_SESSIONS\" (\"COOKING_SESSIONS_ID\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SESSION_STEP_RESULTS_SESSION_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SESSION_STEP_RESULTS_SESSION_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_STEP_RESULTS\"",
+          "f",
+          "[\"SESSION_ID\"]",
+          "\"public\".\"COOKING_SESSIONS\"",
+          "[\"COOKING_SESSIONS_ID\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SESSION_STEP_RESULTS.SESSION_STEP_RESULTS_STEP_ID_fkey",
+    "label": "Add foreign key \"SESSION_STEP_RESULTS_STEP_ID_fkey\" on \"SESSION_STEP_RESULTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SESSION_STEP_RESULTS_STEP_ID_fkey",
+        "table": "SESSION_STEP_RESULTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SESSION_STEP_RESULTS_STEP_ID_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SESSION_STEP_RESULTS_STEP_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_STEP_RESULTS\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SESSION_STEP_RESULTS_STEP_ID_fkey\" on \"SESSION_STEP_RESULTS\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SESSION_STEP_RESULTS_STEP_ID_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_STEP_RESULTS\"\nADD CONSTRAINT \"SESSION_STEP_RESULTS_STEP_ID_fkey\"\nFOREIGN KEY (\"STEP_ID\")\nREFERENCES \"public\".\"DISH_STEPS\" (\"DISH_STEPS_ID\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SESSION_STEP_RESULTS_STEP_ID_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SESSION_STEP_RESULTS_STEP_ID_fkey",
+          "public",
+          "\"public\".\"SESSION_STEP_RESULTS\"",
+          "f",
+          "[\"STEP_ID\"]",
+          "\"public\".\"DISH_STEPS\"",
+          "[\"DISH_STEPS_ID\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.COOKING_SESSIONS",
+    "label": "Enable row-level security on \"COOKING_SESSIONS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "COOKING_SESSIONS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"COOKING_SESSIONS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "COOKING_SESSIONS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"COOKING_SESSIONS\"",
+        "sql": "ALTER TABLE \"public\".\"COOKING_SESSIONS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"COOKING_SESSIONS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "COOKING_SESSIONS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.DISHES",
+    "label": "Enable row-level security on \"DISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "DISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"DISHES\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DISHES"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"DISHES\"",
+        "sql": "ALTER TABLE \"public\".\"DISHES\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"DISHES\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "DISHES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.DISH_GARNISHES",
+    "label": "Enable row-level security on \"DISH_GARNISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "DISH_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"DISH_GARNISHES\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_GARNISHES"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"DISH_GARNISHES\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_GARNISHES\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"DISH_GARNISHES\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_GARNISHES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.DISH_INGREDIENTS",
+    "label": "Enable row-level security on \"DISH_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "DISH_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"DISH_INGREDIENTS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_INGREDIENTS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"DISH_INGREDIENTS\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_INGREDIENTS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"DISH_INGREDIENTS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_INGREDIENTS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.DISH_STEPS",
+    "label": "Enable row-level security on \"DISH_STEPS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "DISH_STEPS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"DISH_STEPS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_STEPS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"DISH_STEPS\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_STEPS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"DISH_STEPS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_STEPS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.DISH_STEP_INGREDIENTS",
+    "label": "Enable row-level security on \"DISH_STEP_INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "DISH_STEP_INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"DISH_STEP_INGREDIENTS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_STEP_INGREDIENTS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"DISH_STEP_INGREDIENTS\"",
+        "sql": "ALTER TABLE \"public\".\"DISH_STEP_INGREDIENTS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"DISH_STEP_INGREDIENTS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "DISH_STEP_INGREDIENTS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.INGREDIENTS",
+    "label": "Enable row-level security on \"INGREDIENTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "INGREDIENTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"INGREDIENTS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "INGREDIENTS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"INGREDIENTS\"",
+        "sql": "ALTER TABLE \"public\".\"INGREDIENTS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"INGREDIENTS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "INGREDIENTS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.MEDALS",
+    "label": "Enable row-level security on \"MEDALS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "MEDALS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"MEDALS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "MEDALS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"MEDALS\"",
+        "sql": "ALTER TABLE \"public\".\"MEDALS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"MEDALS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "MEDALS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.PLAYERS",
+    "label": "Enable row-level security on \"PLAYERS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "PLAYERS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"PLAYERS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PLAYERS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"PLAYERS\"",
+        "sql": "ALTER TABLE \"public\".\"PLAYERS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"PLAYERS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "PLAYERS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.SESSION_BASKET_ITEMS",
+    "label": "Enable row-level security on \"SESSION_BASKET_ITEMS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "SESSION_BASKET_ITEMS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"SESSION_BASKET_ITEMS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SESSION_BASKET_ITEMS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"SESSION_BASKET_ITEMS\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_BASKET_ITEMS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"SESSION_BASKET_ITEMS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "SESSION_BASKET_ITEMS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.SESSION_GARNISHES",
+    "label": "Enable row-level security on \"SESSION_GARNISHES\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "SESSION_GARNISHES"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"SESSION_GARNISHES\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SESSION_GARNISHES"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"SESSION_GARNISHES\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_GARNISHES\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"SESSION_GARNISHES\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "SESSION_GARNISHES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.SESSION_STEP_RESULTS",
+    "label": "Enable row-level security on \"SESSION_STEP_RESULTS\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "SESSION_STEP_RESULTS"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"SESSION_STEP_RESULTS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SESSION_STEP_RESULTS"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"SESSION_STEP_RESULTS\"",
+        "sql": "ALTER TABLE \"public\".\"SESSION_STEP_RESULTS\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"SESSION_STEP_RESULTS\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "SESSION_STEP_RESULTS"
+        ]
+      }
+    ]
+  }
+]

@@ -4,8 +4,9 @@ import { contractFromJson } from '@prisma/orm-postgres/static';
 import type { Contract } from './contract.d';
 import contractJson from './contract.json' with { type: 'json' };
 
-const url = process.env['SUPABASE_URL'];
-if (!url) throw new Error('Invalid environment configuration: SUPABASE_URL');
+// The direct connection: Neon's pooled one rejects the lc_monetary setting this library sends on connect.
+const url = process.env['DATABASE_URL_UNPOOLED'];
+if (!url) throw new Error('Invalid environment configuration: DATABASE_URL_UNPOOLED');
 
 export const contract = contractFromJson<Contract>(contractJson);
 
